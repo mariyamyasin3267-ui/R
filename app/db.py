@@ -82,7 +82,7 @@ def render(request: Request, template_name: str, context: dict = None):
     }
     if context:
         ctx.update(context)
-    return templates.TemplateResponse(template_name, ctx)
+    return templates.TemplateResponse(request=request, name=template_name, context=ctx)
 
 
 # ========================
@@ -138,9 +138,11 @@ def generate_referral_code() -> str:
 
 def extract_youtube_id(url: str) -> str:
     patterns = [
-        r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
+        r"(?:[?&]v=)([0-9A-Za-z_-]{11})",
         r"youtu\.be\/([0-9A-Za-z_-]{11})",
         r"shorts\/([0-9A-Za-z_-]{11})",
+        r"embed\/([0-9A-Za-z_-]{11})",
+        r"live\/([0-9A-Za-z_-]{11})",
     ]
     for pattern in patterns:
         match = re.search(pattern, url.strip())
@@ -149,7 +151,14 @@ def extract_youtube_id(url: str) -> str:
     return url.strip()[:11]
 
 
-def update_user_balance(user_id: str, amount: float, tx_type: str, description: str, ref_id: str = None, is_earned: bool = True):
+def update_user_balance(
+    user_id: str,
+    amount: float,
+    tx_type: str,
+    description: str,
+    ref_id: str = None,
+    is_earned: bool = True,
+):
     res = supabase.table("users").select("balance, total_earned").eq("id", user_id).limit(1).execute()
     if not res.data:
         return False
