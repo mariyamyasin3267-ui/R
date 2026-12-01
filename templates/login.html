@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}লগইন — RushEarn{% endblock %}
+
+{% block content %}
+<div class="min-h-[75vh] flex items-center justify-center py-6">
+  <div class="w-full max-w-4xl grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+    <!-- বাম পাশ: SVG ভেক্টর ও ওয়েলকাম টেক্সট (কার্ড ছাড়া) -->
+    <div class="hidden md:block">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-4">
+        <i class="fa-solid fa-bolt"></i> RushEarn অ্যাকাউন্ট
+      </div>
+      <h2 class="text-3xl font-bold text-gray-900 leading-snug">
+        আবারও স্বাগতম! <br>
+        <span class="text-orange-500">দ্রুত আয় শুরু করুন</span>
+      </h2>
+      <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+        লগইন করে আপনার দৈনন্দিন মাইক্রো টাস্ক, YouTube ভিডিও ভিউ এবং ব্যালেন্স ড্যাশবোর্ড অ্যাক্সেস করুন।
+      </p>
+
+      <!-- Custom SVG Speed Login Vector -->
+      <svg viewBox="0 0 320 210" class="w-72 h-auto mt-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="155" cy="105" r="85" fill="#FFEDD5" opacity="0.65"/>
+        <circle cx="235" cy="55" r="28" fill="#FEF3C7"/>
+        <!-- Shield / Lock Vector -->
+        <path d="M155 32L95 58V106C95 144 120.5 178.5 155 188C189.5 178.5 215 144 215 106V58L155 32Z" fill="#FFFFFF" stroke="#FB923C" stroke-width="3"/>
+        <rect x="131" y="96" width="48" height="38" rx="10" fill="#F97316"/>
+        <path d="M141 96V84C141 76.268 147.268 70 155 70C162.732 70 169 76.268 169 84V96" stroke="#F97316" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="155" cy="113" r="4.5" fill="#FFFFFF"/>
+        <path d="M155 116V124" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        <!-- Floating Check -->
+        <circle cx="222" cy="145" r="18" fill="#10B981"/>
+        <path d="M214 145L219 150L230 139" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- ডান পাশ: ওপেন, কার্ডবিহীন লগইন ফর্ম -->
+    <div class="w-full max-w-md mx-auto">
+      <div class="mb-7">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-orange-200 mb-4 md:hidden">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">লগইন করুন</h1>
+        <p class="text-sm text-gray-500 mt-1">আপনার ইমেইল এবং পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+      </div>
+
+      <form method="POST" action="/login" class="space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">ইমেইল অ্যাড্রেস</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="email" name="email" required placeholder="example@gmail.com"
+                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide">পাসওয়ার্ড</label>
+            <a href="{{ settings.telegram_support }}" target="_blank" class="text-[11px] font-semibold text-orange-600 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</a>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="password" name="password" id="loginPassword" required placeholder="আপনার পাসওয়ার্ড লিখুন"
+                   class="w-full pl-11 pr-11 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+            <button type="button" onclick="togglePass()" class="absolute right-4 top-3.5 text-gray-400 hover:text-orange-500">
+              <i class="fa-solid fa-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>অ্যাকাউন্টে প্রবেশ করুন</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-orange-200/60 flex items-center justify-between text-sm">
+        <span class="text-gray-500">নতুন ইউজার?</span>
+        <a href="/join" class="font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1">
+          ফ্রি অ্যাকাউন্ট খুলুন <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePass() {
+    const inp = document.getElementById('loginPassword');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      inp.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+</script>
+{% endblock %}
