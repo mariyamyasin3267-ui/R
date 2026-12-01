@@ -1,0 +1,221 @@
+import os
+import re
+import json
+import base64
+import secrets
+import string
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import bcrypt
+import jwt
+import httpx
+from dotenv import load_dotenv
+from fastapi import Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from supabase import create_client, Client
+
+load_dotenv()
+
+# Environment Variables
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "rushearn-super-secret-change-in-prod")
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+
+# Supabase Client (Service Role Key দিয়ে RLS বাইপাস করে কাজ করবে)
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
+
+# Templates Directory
+BASE_DIR = Path(__file__).resolve().parent.parent
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+# ========================
+# ১. Flash Message (Top-Left Animated Toast)
+# ========================
+def set_flash(response: RedirectResponse, message: str, category: str = "success"):
+    payload = base64.urlsafe_b64encode(
+        json.dumps({"msg": message, "type": category}).encode("utf-8")
+    ).decode("utf-8")
+    response.set_cookie(key="rush_flash", value=payload, max_age=30, httponly=True, samesite="lax")
+    return response
+
+
+def redirect_with_flash(url: str, message: str, category: str = "success"):
+    resp = RedirectResponse(url=url, status_code=303)
+    return set_flash(resp, message, category)
+
+
+# ========================
+# ২. Site Settings & Template Render Helper
+# ========================
+def get_site_settings() -> dict:
+    try:
+        res = supabase.table("site_settings").select("*").eq("id", 1).limit(1).execute()
+        if res.data:
+            s = res.data[0]
+            s.setdefault("gmail_rate", 15.0)
+            s.setdefault("fb_rate", 20.0)
+            return s
+    except Exception:
+        pass
+    return {
+        "referred_user_bonus": 10.0,
+        "referrer_bonus": 5.0,
+        "withdraw_commission_percent": 10.0,
+        "min_withdraw": 50.0,
+        "gmail_rate": 15.0,
+        "fb_rate": 20.0,
+        "telegram_channel": "https://t.me/rushearn_official",
+        "telegram_support": "https://t.me/rushearn_support",
+    }
+
+
+def render(request: Request, template_name: str, context: dict = None):
+    ctx = {
+        "request": request,
+        "flash": getattr(request.state, "flash", None),
+        "settings": get_site_settings(),
+        "current_path": request.url.path,
+    }
+    if context:
+        ctx.update(context)
+    return templates.TemplateResponse(template_name, ctx)
+
+
+# ========================
+# ৩. Security (Password & JWT Auth)
+# ========================
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def create_jwt(data: dict, days: int = 30) -> str:
+    payload = data.copy()
+    payload["exp"] = datetime.now(timezone.utc) + timedelta(days=days)
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def decode_jwt(token: str) -> dict | None:
+    try:
+        return jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except Exception:
+        return None
+
+
+def get_current_user(request: Request) -> dict | None:
+    token = request.cookies.get("rush_token")
+    if not token:
+        return None
+    payload = decode_jwt(token)
+    if not payload or "sub" not in payload:
+        return None
+    res = supabase.table("users").select("*").eq("id", payload["sub"]).limit(1).execute()
+    if not res.data:
+        return None
+    user = res.data[0]
+    if user.get("is_banned"):
+        return None
+    return user
+
+
+# ========================
+# ৪. Wallet & Helpers
+# ========================
+def generate_referral_code() -> str:
+    chars = string.ascii_uppercase + string.digits
+    return "RE" + "".join(secrets.choice(chars) for _ in range(6))
+
+
+def extract_youtube_id(url: str) -> str:
+    patterns = [
+        r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
+        r"youtu\.be\/([0-9A-Za-z_-]{11})",
+        r"shorts\/([0-9A-Za-z_-]{11})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url.strip())
+        if match:
+            return match.group(1)
+    return url.strip()[:11]
+
+
+def update_user_balance(user_id: str, amount: float, tx_type: str, description: str, ref_id: str = None, is_earned: bool = True):
+    res = supabase.table("users").select("balance, total_earned").eq("id", user_id).limit(1).execute()
+    if not res.data:
+        return False
+    u = res.data[0]
+    new_balance = round(float(u["balance"]) + float(amount), 2)
+    if new_balance < 0:
+        return False
+
+    update_data = {"balance": new_balance}
+    if amount > 0 and is_earned:
+        update_data["total_earned"] = round(float(u["total_earned"]) + float(amount), 2)
+
+    supabase.table("users").update(update_data).eq("id", user_id).execute()
+    supabase.table("transactions").insert({
+        "user_id": user_id,
+        "type": tx_type,
+        "amount": round(float(amount), 2),
+        "description": description,
+        "reference_id": str(ref_id) if ref_id else None,
+    }).execute()
+    return True
+
+
+# ========================
+# ৫. ImgBB Load Balancer + Dummy Fallback
+# ========================
+async def upload_to_imgbb(image_bytes: bytes) -> dict:
+    """
+    অ্যাক্টিভ ImgBB API key গুলো usage_count অনুযায়ী এক এক করে ব্যবহার করে।
+    কোনোটা ফেইল করলে পরেরটা ট্রাই করে।
+    সব ফেইল করলে বা কোনো Key না থাকলে Dummy Submit (url=None, is_dummy=True) রিটার্ন করে।
+    """
+    keys_res = (
+        supabase.table("imgbb_api_keys")
+        .select("*")
+        .eq("is_active", True)
+        .order("usage_count", desc=False)
+        .execute()
+    )
+    keys = keys_res.data or []
+    if not keys:
+        return {"url": None, "is_dummy": True}
+
+    b64_img = base64.b64encode(image_bytes).decode("utf-8")
+
+    async with httpx.AsyncClient(timeout=12.0) as client:
+        for key_row in keys:
+            try:
+                resp = await client.post(
+                    "https://api.imgbb.com/1/upload",
+                    data={"key": key_row["api_key"], "image": b64_img},
+                )
+                data = resp.json()
+                if resp.status_code == 200 and data.get("success"):
+                    supabase.table("imgbb_api_keys").update({
+                        "usage_count": int(key_row["usage_count"]) + 1,
+                        "last_used_at": datetime.now(timezone.utc).isoformat(),
+                    }).eq("id", key_row["id"]).execute()
+                    return {"url": data["data"]["url"], "is_dummy": False}
+                else:
+                    raise Exception("ImgBB API rejected")
+            except Exception:
+                supabase.table("imgbb_api_keys").update({
+                    "fail_count": int(key_row["fail_count"]) + 1,
+                }).eq("id", key_row["id"]).execute()
+                continue
+
+    # সব API ফেইল হলে Dummy সাবমিট
+    return {"url": None, "is_dummy": True}
