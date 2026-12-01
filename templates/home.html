@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block title %}ড্যাশবোর্ড — RushEarn{% endblock %}
+
+{% block content %}
+{% set bal = user.balance|float %}
+{% set min_w = settings.min_withdraw|float %}
+{% set raw_pct = ((bal / min_w) * 100) if min_w > 0 else 100 %}
+{% set progress_pct = 100 if raw_pct > 100 else raw_pct|round(0, 'floor')|int %}
+
+<!-- ১. টপ গ্রিটিং ও স্ট্যাটাস বার -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div>
+    <p class="text-xs font-semibold text-gray-500">স্বাগতম ফিরে আসার জন্য 👋</p>
+    <h1 class="text-xl sm:text-2xl font-bold text-gray-900">{{ user.name }}</h1>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ০৳ ডিপোজিট ভেরিফাইড
+    </span>
+    {% if user.role == 'admin' %}
+    <a href="/admin" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition">
+      <i class="fa-solid fa-shield-halved text-orange-400"></i> Admin
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ২. মেইন হিরো ওয়ালেট কার্ড + Withdraw প্রোগ্রেস বার -->
+<div class="bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-orange-200/80 mb-6 relative overflow-hidden">
+  <!-- Background Decorative SVG Circles -->
+  <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+    <circle cx="160" cy="40" r="90" fill="white"/>
+    <circle cx="190" cy="150" r="60" fill="white"/>
+  </svg>
+
+  <div class="relative z-10 grid md:grid-cols-5 gap-6 items-center">
+    <div class="md:col-span-3">
+      <div class="flex items-center gap-2 text-orange-100 text-xs font-bold uppercase tracking-wider">
+        <i class="fa-solid fa-wallet"></i> বর্তমান উত্তোলনযোগ্য ব্যালেন্স
+      </div>
+      <div class="flex items-baseline gap-2 mt-1.5">
+        <h2 class="text-4xl sm:text-5xl font-bold tracking-tight">{{ "%.2f"|format(bal) }}৳</h2>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-semibold">BDT</span>
+      </div>
+
+      <!-- Withdraw Progress Bar -->
+      <div class="mt-4 bg-black/15 rounded-2xl p-3 backdrop-blur-xs border border-white/15 max-w-md">
+        <div class="flex justify-between items-center text-[11px] font-semibold mb-1.5">
+          <span>উইথড্র লক্ষ্যমাত্রা ({{ min_w|int }}৳)</span>
+          <span>{{ progress_pct }}%</span>
+        </div>
+        <div class="w-full h-2 bg-white/25 rounded-full overflow-hidden">
+          <div class="h-full bg-white rounded-full transition-all duration-500" style="width: {{ progress_pct }}%"></div>
+        </div>
+        <p class="text-[11px] text-orange-50 mt-1.5">
+          {% if bal >= min_w %}
+            <i class="fa-solid fa-circle-check text-emerald-200 mr-1"></i> অভিনন্দন! আপনি এখনই কোনো ডিপোজিট ছাড়া Withdraw করতে পারবেন।
+          {% else %}
+            আর মাত্র <b>{{ "%.2f"|format(min_w - bal) }}৳</b> আয় করলেই Withdraw করতে পারবেন!
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="md:col-span-2 flex flex-col sm:flex-row md:flex-col gap-2.5 justify-end">
+      <a href="/work" class="w-full py-3 px-5 rounded-2xl bg-white text-orange-600 font-bold text-sm shadow-md hover:bg-orange-50 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-bolt"></i> নতুন কাজ শুরু করুন
+      </a>
+      <a href="/withdraw" class="w-full py-3 px-5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-money-bill-transfer"></i> টাকা উত্তোলন (Withdraw)
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ৩. ৪টি স্ট্যাটাস কার্ড -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+  <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-xs flex items-center gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+      <i class="fa-solid fa-sack-dollar"></i>
+    </div>
+    <div>
+      <p class="text-[11px] font-semibold text-gray-400">মোট আয়</p>
+      <p class="text-base sm:text-lg font-bold text-gray-900">{{ "%.2f"|format(user.total_earned) }}৳</p>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-xs flex items-center gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg shrink-0">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+    <div>
+      <p class="text-[11px] font-semibold text-gray-400">মোট উইথড্র</p>
+      <p class="text-base sm:text-lg font-bold text-gray-900">{{ "%.2f"|format(user.total_withdrawn) }}৳</p>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-xs flex items-center gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+      <i class="fa-solid fa-fire"></i>
+    </div>
+    <div>
+      <p class="text-[11px] font-semibold text-gray-400">অ্যাক্টিভ টাস্ক</p>
+      <p class="text-base sm:text-lg font-bold text-gray-900">{{ active_tasks }} টি</p>
+    </div>
+  </div>
+
+  <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-xs flex items-center gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg shrink-0">
+      <i class="fa-solid fa-users"></i>
+    </div>
+    <div>
+      <p class="text-[11px] font-semibold text-gray-400">মোট রেফার</p>
+      <p class="text-base sm:text-lg font-bold text-gray-900">{{ ref_count }} জন</p>
+    </div>
+  </div>
+</div>
+
+<!-- ৪. সব কাজের কুইক অ্যাক্সেস গ্রিড -->
+<div class="flex items-center justify-between mb-3">
+  <h3 class="font-bold text-gray-900 text-base sm:text-lg flex items-center gap-2">
+    <i class="fa-solid fa-rocket text-orange-500"></i> আয়ের মাধ্যমসমূহ
+  </h3>
+  <a href="/work" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন →</a>
+</div>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-6">
+  <a href="/task?category=micro_task" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-orange-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-solid fa-list-check"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">HOT</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">মাইক্রো টাস্ক</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">সহজ ছোট ছোট কাজ</p>
+  </a>
+
+  <a href="/youtube" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-red-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-red-100 text-red-500 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-brands fa-youtube"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-500">40s View</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">YouTube ভিডিও</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">দেখেই ইনস্ট্যান্ট ক্লেইম</p>
+  </a>
+
+  <a href="/task?category=typing_task" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-purple-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-solid fa-keyboard"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">Easy</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">টাইপিং টাস্ক</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">টেক্সট লিখে আয় করুন</p>
+  </a>
+
+  <a href="/task?category=google_map_review" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-emerald-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-solid fa-map-location-dot"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">High Pay</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">Map রিভিউ</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">Google Map ৫★ রিভিউ</p>
+  </a>
+
+  <a href="/gmail-sell" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-amber-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-solid fa-envelope"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">{{ settings.gmail_rate|int }}৳+</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">Gmail সেল</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">ফ্রেশ জিমেইল বিক্রি</p>
+  </a>
+
+  <a href="/fb-sell" class="bg-white p-4 rounded-2xl border border-orange-100 hover:border-blue-300 hover:shadow-md transition group">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+        <i class="fa-brands fa-facebook"></i>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">{{ settings.fb_rate|int }}৳+</span>
+    </div>
+    <p class="font-bold text-sm text-gray-900">Facebook সেল</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">FB আইডি বিক্রি করুন</p>
+  </a>
+</div>
+
+<!-- ৫. কুইক রেফারেল ইনভাইট ব্যানার -->
+<div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-3xl p-5 border border-orange-200/80 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <div class="flex items-center gap-3.5">
+    <div class="w-12 h-12 rounded-2xl bg-white border border-orange-200 text-orange-500 flex items-center justify-center text-xl shrink-0 shadow-xs">
+      <i class="fa-solid fa-gift"></i>
+    </div>
+    <div>
+      <h4 class="font-bold text-gray-900 text-sm sm:text-base">বন্ধুদের শেয়ার করুন & {{ settings.withdraw_commission_percent|int }}% কমিশন পান!</h4>
+      <p class="text-xs text-gray-600">প্রতি জয়েনে আপনি {{ settings.referrer_bonus|int }}৳ ও আপনার বন্ধু {{ settings.referred_user_bonus|int }}৳ পাবে।</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 w-full sm:w-auto">
+    <input type="text" id="dashRefInput" readonly value="{{ request.base_url }}join?ref={{ user.referral_code }}"
+           class="flex-1 sm:w-52 px-3 py-2 rounded-xl bg-white border border-orange-200 text-xs font-semibold text-gray-700 outline-none" />
+    <button onclick="copyDashRef(this)" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shrink-0 transition">
+      কপি করুন
+    </button>
+  </div>
+</div>
+
+<!-- ৬. সাম্প্রতিক লেনদেন + টেলিগ্রাম কমিউনিটি -->
+<div class="grid md:grid-cols-3 gap-5">
+  <div class="md:col-span-2 bg-white rounded-3xl p-5 border border-orange-100 shadow-xs">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> সাম্প্রতিক লেনদেন
+      </h3>
+      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব হিস্ট্রি →</a>
+    </div>
+
+    {% if recent_tx %}
+    <div class="divide-y divide-gray-100">
+      {% for tx in recent_tx %}
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm {% if tx.amount >= 0 %}bg-emerald-50 text-emerald-600{% else %}bg-red-50 text-red-500{% endif %}">
+            <i class="fa-solid {% if tx.amount >= 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-gray-800 truncate">{{ tx.description }}</p>
+            <p class="text-[11px] text-gray-400">{{ tx.created_at[:10] }} • {{ tx.type }}</p>
+          </div>
+        </div>
+        <span class="font-bold text-sm shrink-0 {% if tx.amount >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
+          {% if tx.amount >= 0 %}+{% endif %}{{ "%.2f"|format(tx.amount) }}৳
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-xl mb-2">
+        <i class="fa-solid fa-receipt"></i>
+      </div>
+      <p class="text-sm font-medium text-gray-500">এখনো কোনো লেনদেন হয়নি।</p>
+      <a href="/work" class="inline-block mt-2 text-xs font-bold text-orange-600 hover:underline">প্রথম কাজটি শুরু করুন →</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Telegram Community & Support Card -->
+  <div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-xs flex flex-col justify-between">
+    <div>
+      <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-brands fa-telegram"></i>
+      </div>
+      <h3 class="font-bold text-gray-900">অফিসিয়াল কমিউনিটি</h3>
+      <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+        নতুন কাজের আপডেট, পেমেন্ট প্রুফ এবং জরুরি সাপোর্টের জন্য আমাদের টেলিগ্রাম গ্রুপ ও চ্যানেলে যুক্ত থাকুন।
+      </p>
+    </div>
+    <div class="space-y-2.5 mt-5">
+      <a href="{{ settings.telegram_channel }}" target="_blank" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+        <i class="fa-brands fa-telegram"></i> অফিসিয়াল চ্যানেল
+      </a>
+      <a href="{{ settings.telegram_support }}" target="_blank" class="w-full py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 text-xs font-bold flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-headset"></i> লাইভ সাপোর্ট
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyDashRef(btn) {
+    const inp = document.getElementById('dashRefInput');
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    const oldText = btn.innerText;
+    btn.innerText = 'কপি হয়েছে ✓';
+    btn.classList.replace('bg-orange-500', 'bg-emerald-500');
+    setTimeout(() => {
+      btn.innerText = oldText;
+      btn.classList.replace('bg-emerald-500', 'bg-orange-500');
+    }, 2000);
+  }
+</script>
+{% endblock %}
