@@ -160,7 +160,101 @@ def login_submit(request: Request, email: str = Form(...), password: str = Form(
     resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
     return set_flash(resp, f"স্বাগতম {user['name']}!", "success")
 
+# ========================
+# ৮. FB Group Job Post Task (/job-post)
+# ========================
+@router.get("/job-post")
+def job_post_page(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
 
+    jobs = supabase.table("job_posts").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
+    all_subs = supabase.table("job_post_submissions").select("job_id, user_id, status").execute().data or []
+    my_history = (
+        supabase.table("job_post_submissions")
+        .select("*, job_posts(title, reward)")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .execute()
+        .data or []
+    )
+
+    available_jobs = []
+    for job in jobs:
+        jid = job["id"]
+        # Approved + Pending মিলে মোট স্লট গণনা (Rejected বাদ)
+        filled = sum(1 for s in all_subs if s["job_id"] == jid and s["status"] in ("pending", "approved"))
+        remaining = max(0, int(job["total_needed"]) - filled)
+        already_done = any(s["job_id"] == jid and s["user_id"] == user["id"] for s in all_subs)
+
+        if remaining > 0 and not already_done:
+            job["filled"] = filled
+            job["remaining"] = remaining
+            available_jobs.append(job)
+
+    return render(request, "job_post.html", {
+        "user": user,
+        "jobs": available_jobs,
+        "history": my_history,
+    })
+
+
+@router.post("/job-post/{job_id}")
+async def job_post_submit(
+    request: Request,
+    job_id: int,
+    note: str = Form(""),
+    proof_image: UploadFile = File(...),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    job_res = supabase.table("job_posts").select("*").eq("id", job_id).eq("is_active", True).limit(1).execute()
+    if not job_res.data:
+        return redirect_with_flash("/job-post", "কাজটি পাওয়া যায়নি!", "error")
+    job = job_res.data[0]
+
+    # একই ইউজার আগে করেছে কি না চেক
+    dup = supabase.table("job_post_submissions").select("id").eq("job_id", job_id).eq("user_id", user["id"]).limit(1).execute()
+    if dup.data:
+        return redirect_with_flash("/job-post", "আপনি এই কাজটি আগেই সাবমিট করেছেন!", "error")
+
+    # Approved + Pending মিলে Full হয়ে গেছে কি না চেক
+    active_subs = (
+        supabase.table("job_post_submissions")
+        .select("id")
+        .eq("job_id", job_id)
+        .in_("status", ["pending", "approved"])
+        .execute()
+        .data or []
+    )
+    if len(active_subs) >= int(job["total_needed"]):
+        return redirect_with_flash("/job-post", "দুঃখিত, এই কাজের সবগুলো স্লট পূর্ণ হয়ে গেছে!", "error")
+
+    # ImgBB Load Balancer + Dummy Submit
+    proof_url = None
+    is_dummy = False
+    if proof_image and proof_image.filename:
+        img_bytes = await proof_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            proof_url = up["url"]
+            is_dummy = up["is_dummy"]
+
+    supabase.table("job_post_submissions").insert({
+        "job_id": job_id,
+        "user_id": user["id"],
+        "proof_image_url": proof_url,
+        "is_dummy_proof": is_dummy,
+        "note": note.strip(),
+        "reward_amount": job["reward"],
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/job-post", "স্ক্রিনশট সফলভাবে সাবমিট হয়েছে! অ্যাপ্রুভ হলেই পেমেন্ট পাবেন।", "success")
+    
 @router.get("/logout")
 def logout():
     resp = RedirectResponse("/login", status_code=303)
