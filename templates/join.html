@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}সাইনআপ — RushEarn{% endblock %}
+
+{% block content %}
+<div class="min-h-[78vh] flex items-center justify-center py-6">
+  <div class="w-full max-w-4xl grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+    <!-- বাম পাশ: SVG ভেক্টর ও বোনাস হাইলাইট (কার্ড ছাড়া) -->
+    <div class="hidden md:block">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4">
+        <i class="fa-solid fa-shield-check"></i> ০৳ ডিপোজিট • ১০০% ফ্রি Withdraw গ্যারান্টি
+      </div>
+      <h2 class="text-3xl font-bold text-gray-900 leading-snug">
+        ফ্রি অ্যাকাউন্ট খুলুন, <br>
+        <span class="text-orange-500">আজ থেকেই আয় শুরু!</span>
+      </h2>
+      <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+        রেফারেল কোড দিয়ে জয়েন করলে সাথে সাথে পাবেন <b>{{ settings.referred_user_bonus|int }}৳ বোনাস</b> এবং প্রতি উইথড্রতে থাকবে <b>{{ settings.withdraw_commission_percent|int }}% রেফারেল কমিশন</b>।
+      </p>
+
+      <!-- Custom SVG Rocket & Gift Vector -->
+      <svg viewBox="0 0 320 220" class="w-72 h-auto mt-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="160" cy="110" r="88" fill="#FFEDD5" opacity="0.65"/>
+        <circle cx="70" cy="60" r="24" fill="#FEF3C7"/>
+        <!-- User / Rocket Card Vector -->
+        <rect x="75" y="42" width="170" height="135" rx="22" fill="#FFFFFF" stroke="#FB923C" stroke-width="3"/>
+        <circle cx="160" cy="86" r="22" fill="#FFF7ED" stroke="#F97316" stroke-width="2.5"/>
+        <path d="M160 76V96M150 86H170" stroke="#F97316" stroke-width="3" stroke-linecap="round"/>
+        <rect x="105" y="122" width="110" height="10" rx="5" fill="#FED7AA"/>
+        <rect x="122" y="142" width="76" height="10" rx="5" fill="#FFEDD5"/>
+        <!-- Floating Bonus Badge -->
+        <g transform="translate(198, 28)">
+          <rect x="0" y="0" width="74" height="34" rx="17" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+          <text x="15" y="21" fill="#FFFFFF" font-size="12" font-weight="bold">+{{ settings.referred_user_bonus|int }}৳</text>
+        </g>
+        <!-- Bottom Lightning Badge -->
+        <circle cx="82" cy="166" r="19" fill="#F97316" stroke="#FFFFFF" stroke-width="3"/>
+        <path d="M84 156L75 167H82L80 176L89 165H82L84 156Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+
+    <!-- ডান পাশ: ওপেন, কার্ডবিহীন সাইনআপ ফর্ম -->
+    <div class="w-full max-w-md mx-auto">
+      <div class="mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-orange-200 mb-4 md:hidden">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">নতুন অ্যাকাউন্ট খুলুন</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          রেফার কোড থাকলে পাবেন <span class="text-orange-600 font-bold">{{ settings.referred_user_bonus|int }}৳</span> জয়েনিং বোনাস
+        </p>
+      </div>
+
+      <form method="POST" action="/join" id="joinForm" class="space-y-4">
+        <input type="hidden" name="device_fingerprint" id="device_fingerprint" />
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">আপনার নাম</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="text" name="name" required placeholder="পূর্ণ নাম লিখুন"
+                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">ইমেইল অ্যাড্রেস</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="email" name="email" required placeholder="example@gmail.com"
+                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">পাসওয়ার্ড</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="password" name="password" id="joinPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
+                   class="w-full pl-11 pr-11 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+            <button type="button" onclick="toggleJoinPass()" class="absolute right-4 top-3.5 text-gray-400 hover:text-orange-500">
+              <i class="fa-solid fa-eye" id="joinEyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">রেফারেল কোড (অপশনাল)</label>
+          <div class="relative">
+            <i class="fa-solid fa-gift absolute left-4 top-3.5 text-orange-400"></i>
+            <input type="text" name="referral_code" value="{{ ref_code }}" placeholder="যেমন: RE84X92A"
+                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm uppercase transition" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-orange-700 py-1">
+          <i class="fa-solid fa-mobile-screen-button text-orange-500"></i>
+          <span>নিরাপত্তার জন্য একটি ডিভাইসে মাত্র একটি অ্যাকাউন্ট খোলা যাবে।</span>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-bolt"></i>
+          <span>ফ্রি অ্যাকাউন্ট তৈরি করুন</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-orange-200/60 flex items-center justify-between text-sm">
+        <span class="text-gray-500">আগেই অ্যাকাউন্ট আছে?</span>
+        <a href="/login" class="font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1">
+          লগইন করুন <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleJoinPass() {
+    const inp = document.getElementById('joinPassword');
+    const icon = document.getElementById('joinEyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      inp.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  // ব্রাউজার ও হার্ডওয়্যার দিয়ে স্থায়ী Device Fingerprint তৈরি (HTTP ও HTTPS উভয়ে কাজ করে)
+  (function generateDeviceFingerprint() {
+    function simpleHash(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    let canvasSig = "";
+    try {
+      const c = document.createElement("canvas");
+      const ctx = c.getContext("2d");
+      ctx.textBaseline = "top";
+      ctx.font = "14px Arial";
+      ctx.fillText("RushEarn-FP-2026", 2, 2);
+      canvasSig = c.toDataURL().slice(-40);
+    } catch (e) {}
+
+    const raw = [
+      navigator.platform || "",
+      navigator.hardwareConcurrency || "",
+      screen.width + "x" + screen.height + "x" + screen.colorDepth,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      canvasSig
+    ].join("|");
+
+    const hwHash = "fp_" + simpleHash(raw) + "_" + simpleHash(raw.split("").reverse().join(""));
+    document.getElementById("device_fingerprint").value = hwHash;
+  })();
+</script>
+{% endblock %}
