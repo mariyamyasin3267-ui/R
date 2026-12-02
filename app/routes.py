@@ -367,6 +367,82 @@ def live_payouts_page(request: Request):
     })
 
 
+# ========================
+# ১০. User & Public Reviews (/reviews)
+# ========================
+@router.get("/reviews")
+def reviews_page(request: Request):
+    user = get_current_user(request)
+
+    # অ্যাডমিনের তৈরি করা সব রিভিউ (সবাই দেখতে পাবে)
+    admin_reviews = (
+        supabase.table("reviews")
+        .select("*")
+        .eq("is_admin_created", True)
+        .order("custom_created_at", desc=True)
+        .execute()
+        .data or []
+    )
+
+    # লগইন থাকা ইউজারের নিজস্ব রিভিউ (শুধু সে নিজেই দেখবে)
+    my_reviews = []
+    if user:
+        my_reviews = (
+            supabase.table("reviews")
+            .select("*")
+            .eq("user_id", user["id"])
+            .eq("is_admin_created", False)
+            .order("created_at", desc=True)
+            .execute()
+            .data or []
+        )
+
+    # ইউজারের রিভিউগুলো সবার উপরে থাকবে, এরপর অ্যাডমিনের রিভিউ
+    all_visible_reviews = my_reviews + admin_reviews
+
+    return render(request, "reviews.html", {
+        "user": user,
+        "reviews": all_visible_reviews,
+        "my_reviews": my_reviews,
+    })
+
+
+@router.post("/reviews/submit")
+async def review_user_submit(
+    request: Request,
+    rating: int = Form(...),
+    comment: str = Form(...),
+    proof_image: UploadFile = File(None),
+):
+    user = get_current_user(request)
+    if not user:
+        return redirect_with_flash("/login", "রিভিউ দিতে আগে লগইন করুন!", "error")
+
+    clean_comment = comment.strip()
+    if not clean_comment:
+        return redirect_with_flash("/reviews", "মন্তব্য খালি রাখা যাবে না!", "error")
+
+    rating_val = max(1, min(5, int(rating)))
+
+    # ইমেজ আপলোড (ImgBB Balancer)
+    image_url = None
+    if proof_image and proof_image.filename:
+        img_bytes = await proof_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            image_url = up.get("url")
+
+    supabase.table("reviews").insert({
+        "user_id": user["id"],
+        "author_name": user["name"],
+        "rating": rating_val,
+        "comment": clean_comment,
+        "image_url": image_url,
+        "is_admin_created": False, # ইউজারের রিভিউ তাই এটি শুধু এই ইউজারই দেখবে
+    }).execute()
+
+    return redirect_with_flash("/reviews", "আপনার মূল্যবান রিভিউ জমা হয়েছে! ধন্যবাদ।", "success")
+    
 @router.get("/api/live-stream")
 def api_live_stream(request: Request):
     user = get_current_user(request)
