@@ -197,21 +197,47 @@ def work_hub(request: Request):
         return RedirectResponse("/login", status_code=303)
     return render(request, "work.html", {"user": user})
 
-
 @router.get("/history")
 def history_page(request: Request):
     user = get_current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)
 
-    txs = supabase.table("transactions").select("*").eq("user_id", user["id"]).order("created_at", desc=True).limit(50).execute().data or []
-    task_subs = supabase.table("task_submissions").select("*, tasks(title, category)").eq("user_id", user["id"]).order("created_at", desc=True).limit(30).execute().data or []
+    txs = (
+        supabase.table("transactions")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(100)
+        .execute()
+        .data or []
+    )
+    withdrawals = (
+        supabase.table("withdrawals")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(50)
+        .execute()
+        .data or []
+    )
+    task_subs = (
+        supabase.table("task_submissions")
+        .select("*, tasks(title, category)")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(30)
+        .execute()
+        .data or []
+    )
 
     return render(request, "history.html", {
         "user": user,
         "transactions": txs,
+        "withdrawals": withdrawals,
         "task_submissions": task_subs,
     })
+    
 
 
 @router.get("/profile")
