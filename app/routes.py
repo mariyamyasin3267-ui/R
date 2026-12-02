@@ -1,5 +1,6 @@
 import hashlib
 import time
+import random
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Request, Form, File, UploadFile
 from fastapi.responses import RedirectResponse, JSONResponse
@@ -260,6 +261,152 @@ def profile_page(request: Request):
         "ref_link": ref_link,
     })
 
+
+def generate_simulated_withdraw():
+    """
+    ইউজারের দেওয়া হুবহু ডিস্ট্রিবিউশন:
+    স্ট্যাটাস: 49% Success, 48% Requested, 3% Reject
+    অ্যামাউন্ট: 60% (300-500), 20% (500-1000), 10% (1000-1500), 6% (100-700 non-round), 4% (50-300)
+    """
+    # স্ট্যাটাস নির্ধারণ (49%, 48%, 3%)
+    st_roll = random.random() * 100
+    if st_roll < 49:
+        status = "approved"
+    elif st_roll < 97:
+        status = "pending"
+    else:
+        status = "rejected"
+
+    # অ্যামাউন্ট নির্ধারণ
+    amt_roll = random.random() * 100
+    if amt_roll < 60:
+        # 60%: 300 - 500
+        amount = random.choice([300, 320, 350, 380, 400, 420, 450, 480, 500])
+    elif amt_roll < 80:
+        # 20%: 500 - 1000
+        amount = random.choice([500, 550, 600, 650, 700, 750, 800, 900, 1000])
+    elif amt_roll < 90:
+        # 10%: 1000 - 1500
+        amount = random.choice([1000, 1050, 1100, 1200, 1250, 1300, 1400, 1500])
+    elif amt_roll < 96:
+        # 6%: 100 - 700 (Not round figure)
+        amount = random.randint(101, 699)
+    else:
+        # 4%: 50 - 300
+        amount = random.choice([50, 70, 100, 120, 150, 180, 200, 220, 250, 280, 300])
+
+    methods = ["bkash", "nagad", "rocket", "upay"]
+    method_weights = [45, 40, 10, 5]
+    method = random.choices(methods, weights=method_weights)[0]
+
+    prefixes = ["017", "018", "019", "016", "013", "015"]
+    pref = random.choice(prefixes)
+    masked_num = f"{pref}*****{random.randint(100, 999)}"
+    uid = random.randint(100000, 999999)
+
+    names = ["রাকিবুল", "তানভীর", "সাকিব", "মেহেদী", "আরিফ", "নাঈম", "সুমন", "হাসান", "ইমরান", "ফারুক", "শিমুল", "রোকেয়া", "আফরোজা", "নুসরাত", "সাদিয়া", "রিমন", "আকাশ", "জাহিদ", "শফিক", "সোহেল"]
+    name = random.choice(names)
+
+    return {
+        "uid": str(uid),
+        "name": name,
+        "method": method,
+        "account_masked": masked_num,
+        "amount": amount,
+        "status": status,
+        "is_user": False,
+        "time_str": "এইমাত্র",
+    }
+
+
+@router.get("/live-payouts")
+def live_payouts_page(request: Request):
+    user = get_current_user(request)
+    my_uid = None
+    if user:
+        # ইউজার থাকলে তার ৬ ডিজিট UID নিশ্চিত করা
+        if not user.get("uid_number"):
+            new_uid = random.randint(100000, 999999)
+            supabase.table("users").update({"uid_number": new_uid}).eq("id", user["id"]).execute()
+            user["uid_number"] = new_uid
+        my_uid = str(user.get("uid_number"))
+
+    # আসল রিয়েল উইথড্রগুলো ডাটাবেস থেকে আনা (সর্বশেষ ২৫টি)
+    real_wds = (
+        supabase.table("withdrawals")
+        .select("id, user_id, method, account_number, amount, status, created_at, users(name, uid_number)")
+        .order("created_at", desc=True)
+        .limit(25)
+        .execute()
+        .data or []
+    )
+
+    payouts = []
+    for w in real_wds:
+        u_info = w.get("users") or {}
+        uid_val = str(u_info.get("uid_number") or random.randint(100000, 999999))
+        num = str(w["account_number"])
+        masked = (num[:3] + "*****" + num[-3:]) if len(num) >= 7 else (num[:2] + "***" + num[-2:])
+        is_me = bool(user and str(w["user_id"]) == str(user["id"]))
+
+        payouts.append({
+            "uid": uid_val,
+            "name": u_info.get("name", "ইউজার"),
+            "method": w["method"],
+            "account_masked": masked,
+            "amount": float(w["amount"]),
+            "status": w["status"],
+            "is_user": is_me,
+            "time_str": w["created_at"][11:16],
+        })
+
+    # যদি আসল উইথড্র কম থাকে, প্রাথমিক তালিকার জন্য সিমুলেটেড ডাটা যোগ করা
+    while len(payouts) < 20:
+        payouts.append(generate_simulated_withdraw())
+
+    return render(request, "live_payouts.html", {
+        "user": user,
+        "my_uid": my_uid,
+        "initial_payouts": payouts,
+    })
+
+
+@router.get("/api/live-stream")
+def api_live_stream(request: Request):
+    user = get_current_user(request)
+
+    # আসল কোনো নতুন উইথড্র আছে কি না চেক (সর্বশেষ ১টি)
+    real = (
+        supabase.table("withdrawals")
+        .select("id, user_id, method, account_number, amount, status, created_at, users(name, uid_number)")
+        .order("created_at", desc=True)
+        .limit(1)
+        .execute()
+        .data or []
+    )
+
+    # ৩০% সম্ভাবনা থাকবে আসল ডাটা দেখানোর (যদি থাকে), বাকি ৭০% রেশিও অনুযায়ী সিমুলেট হবে
+    if real and random.random() < 0.35:
+        w = real[0]
+        u_info = w.get("users") or {}
+        uid_val = str(u_info.get("uid_number") or random.randint(100000, 999999))
+        num = str(w["account_number"])
+        masked = (num[:3] + "*****" + num[-3:]) if len(num) >= 7 else (num[:2] + "***" + num[-2:])
+        is_me = bool(user and str(w["user_id"]) == str(user["id"]))
+        return JSONResponse({
+            "uid": uid_val,
+            "name": u_info.get("name", "ইউজার"),
+            "method": w["method"],
+            "account_masked": masked,
+            "amount": float(w["amount"]),
+            "status": w["status"],
+            "is_user": is_me,
+            "time_str": "এইমাত্র",
+        })
+
+    # অন্যথায় হুবহু আপনার পারসেন্টেজ মেনে সিমুলেটেড উইথড্র
+    return JSONResponse(generate_simulated_withdraw())
+    
 
 @router.post("/profile/update")
 def profile_update(
