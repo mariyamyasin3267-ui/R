@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}প্রোফাইল ও অ্যাভাটার — RushEarn{% endblock %}
 
+{% block content %}
 {% macro avatar_svg(av_id, size_cls="w-16 h-16") %}
   {% if av_id == 'av2' %}
     <!-- Cute Girl Orange -->
@@ -104,7 +105,6 @@
     </div>
 
     <form method="POST" action="/profile/update" class="space-y-4">
-      <!-- Avatar Picker Grid -->
       <div>
         <label class="block text-xs font-bold text-gray-600 mb-2">পছন্দের অ্যাভাটার (Avatar) বাছাই করুন</label>
         <div class="grid grid-cols-4 gap-2.5">
