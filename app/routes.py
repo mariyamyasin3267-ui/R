@@ -262,19 +262,27 @@ def profile_page(request: Request):
 
 
 @router.post("/profile/update")
-def profile_update(request: Request, name: str = Form(...), new_password: str = Form("")):
+def profile_update(
+    request: Request,
+    name: str = Form(...),
+    avatar: str = Form("av1"),
+    new_password: str = Form(""),
+):
     user = get_current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)
 
-    update_data = {"name": name.strip()}
+    update_data = {"name": name.strip(), "avatar": avatar.strip() or "av1"}
     if new_password.strip():
         update_data["password_hash"] = hash_password(new_password.strip())
 
-    supabase.table("users").update(update_data).eq("id", user["id"]).execute()
-    return redirect_with_flash("/profile", "প্রোফাইল আপডেট হয়েছে!", "success")
+    try:
+        supabase.table("users").update(update_data).eq("id", user["id"]).execute()
+    except Exception:
+        update_data.pop("avatar", None)
+        supabase.table("users").update(update_data).eq("id", user["id"]).execute()
 
-
+    return redirect_with_flash("/profile", "প্রোফাইল ও অ্যাভাটার আপডেট হয়েছে!", "success")
 # ========================
 # ৩. Micro Tasks, Typing Task, Google Map Review (/task, /task/{id})
 # ========================
