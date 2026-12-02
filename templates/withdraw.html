@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}উইথড্র — RushEarn{% endblock %}
+
+{% block content %}
+{% set min_w = min_withdraw|default(settings.free_min_withdraw|default(300))|float %}
+{% set fee_pct = fee_percent|default(settings.free_withdraw_fee_percent|default(2))|float %}
+{% set req_ref = required_refers|default(settings.free_required_refers|default(4))|int %}
+{% set cur_ref = ref_count|default(0)|int %}
+{% set bal = user.balance|float %}
+{% set refer_ok = (req_ref == 0) or (cur_ref >= req_ref) %}
+
+<!-- টপ হেডার ও অ্যাকাউন্ট টায়ার -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+      <i class="fa-solid fa-wallet text-orange-500"></i> টাকা উত্তোলন (Withdraw)
+    </h1>
+    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">কোনো ডিপোজিট ছাড়াই আপনার অর্জিত টাকা সরাসরি ওয়ালেটে নিন</p>
+  </div>
+
+  {% if active_boost %}
+  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-sm">
+    <i class="fa-solid fa-crown"></i> {{ active_boost.boost_packages.name }} Active
+  </span>
+  {% else %}
+  <a href="/boost" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold hover:bg-orange-100 transition">
+    <i class="fa-solid fa-rocket"></i> Free Account (Boost নিন)
+  </a>
+  {% endif %}
+</div>
+
+<!-- ৩টি শর্ত কার্ড (Min Withdraw, Charge, Referral) -->
+<div class="grid grid-cols-3 gap-3 mb-6">
+  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-orange-100 shadow-xs text-center">
+    <p class="text-[11px] text-gray-400 font-semibold">সর্বনিম্ন উইথড্র</p>
+    <p class="text-base sm:text-xl font-bold text-gray-900 mt-0.5">{{ min_w|int }}৳</p>
+  </div>
+  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-orange-100 shadow-xs text-center">
+    <p class="text-[11px] text-gray-400 font-semibold">সার্ভিস চার্জ</p>
+    <p class="text-base sm:text-xl font-bold text-orange-600 mt-0.5">{{ fee_pct }}%</p>
+  </div>
+  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border {% if refer_ok %}border-emerald-200 bg-emerald-50/30{% else %}border-amber-200 bg-amber-50/40{% endif %} shadow-xs text-center">
+    <p class="text-[11px] text-gray-400 font-semibold">রেফার শর্ত</p>
+    {% if req_ref == 0 %}
+    <p class="text-sm sm:text-base font-bold text-emerald-600 mt-1">লাগবে না ✓</p>
+    {% else %}
+    <p class="text-base sm:text-xl font-bold {% if refer_ok %}text-emerald-600{% else %}text-amber-600{% endif %} mt-0.5">
+      {{ cur_ref }} / {{ req_ref }}
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- রেফার শর্ত পূরণ না হলে সতর্কতা ও Boost অপশন -->
+{% if not refer_ok %}
+<div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 rounded-2xl bg-white text-amber-500 border border-amber-200 flex items-center justify-center text-lg shrink-0">
+      <i class="fa-solid fa-user-plus"></i>
+    </div>
+    <div>
+      <h3 class="text-sm font-bold text-gray-900">উইথড্র করতে আরও {{ req_ref - cur_ref }}টি রেফার প্রয়োজন!</h3>
+      <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+        ফ্রি অ্যাকাউন্ট থেকে টাকা তুলতে <b>{{ req_ref }}টি রেফার</b> লাগে (আপনার আছে {{ cur_ref }}টি)। অথবা মাত্র ১৫০৳ থেকে শুরু <b>Boost প্যাক</b> নিলে কোনো রেফার ছাড়াই টাকা তুলতে পারবেন।
+      </p>
+    </div>
+  </div>
+  <div class="flex gap-2 shrink-0">
+    <a href="/profile" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-gray-800 text-xs font-bold hover:bg-amber-100 transition">রেফার লিংক</a>
+    <a href="/boost" class="px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition">Boost দেখুন</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid md:grid-cols-2 gap-6">
+  <!-- বাম পাশ: Withdraw Form + Live Fee Calculator -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+      <span class="text-sm font-bold text-gray-700">আপনার ব্যালেন্স</span>
+      <span class="text-2xl font-bold text-orange-600">{{ "%.2f"|format(bal) }}৳</span>
+    </div>
+
+    <form method="POST" action="/withdraw" class="space-y-4">
+      <!-- Payment Method Cards -->
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-2">পেমেন্ট মেথড সিলেক্ট করুন</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="bkash" class="peer sr-only" checked required />
+            <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-pink-500 peer-checked:bg-pink-50 text-center text-xs font-bold text-gray-700 peer-checked:text-pink-600 transition">
+              bKash
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="nagad" class="peer sr-only" required />
+            <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 text-center text-xs font-bold text-gray-700 peer-checked:text-orange-600 transition">
+              Nagad
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="rocket" class="peer sr-only" required />
+            <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center text-xs font-bold text-gray-700 peer-checked:text-purple-600 transition">
+              Rocket
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="upay" class="peer sr-only" required />
+            <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-sky-500 peer-checked:bg-sky-50 text-center text-xs font-bold text-gray-700 peer-checked:text-sky-600 transition">
+              Upay
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">পার্সোনাল নম্বর দিন</label>
+        <div class="relative">
+          <i class="fa-solid fa-mobile-screen-button absolute left-3.5 top-3.5 text-gray-400"></i>
+          <input type="text" name="account_number" required placeholder="01XXXXXXXXX"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">পরিমাণ (সর্বনিম্ন {{ min_w|int }}৳)</label>
+        <div class="relative">
+          <i class="fa-solid fa-bangladeshi-taka-sign absolute left-3.5 top-3.5 text-gray-400"></i>
+          <input type="number" step="0.01" min="{{ min_w }}" max="{{ bal }}" name="amount" id="withdrawAmount" required
+                 placeholder="{{ min_w|int }}" oninput="calcWithdraw()"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm font-bold" />
+        </div>
+      </div>
+
+      <!-- Live Charge & Net Receive Calculator -->
+      <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 space-y-1.5 text-xs">
+        <div class="flex justify-between text-gray-600">
+          <span>সার্ভিস চার্জ ({{ fee_pct }}%):</span>
+          <span class="font-bold text-red-500" id="feeDisplay">0.00৳</span>
+        </div>
+        <div class="flex justify-between text-gray-900 text-sm pt-1.5 border-t border-orange-200/70">
+          <span class="font-bold">আপনি পাবেন (Net):</span>
+          <span class="font-bold text-emerald-600" id="netDisplay">0.00৳</span>
+        </div>
+      </div>
+
+      <button type="submit" {% if not refer_ok or bal < min_w %}disabled{% endif %}
+              class="w-full py-3.5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2
+              {% if not refer_ok or bal < min_w %}bg-gray-200 text-gray-400 cursor-not-allowed{% else %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200 hover:opacity-95{% endif %}">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>
+          {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন (অথবা Boost নিন)
+          {% elif bal < min_w %}মিনিমাম {{ min_w|int }}৳ প্রয়োজন
+          {% else %}উইথড্র রিকোয়েস্ট পাঠান{% endif %}
+        </span>
+      </button>
+    </form>
+  </div>
+
+  <!-- ডান পাশ: Withdraw History -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> উইথড্র হিস্ট্রি
+    </h2>
+    {% if history %}
+    <div class="divide-y divide-gray-100 max-h-[420px] overflow-y-auto pr-1">
+      {% for w in history %}
+      <div class="py-3.5 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-sm font-bold text-gray-800 uppercase">{{ w.method }} • {{ w.account_number }}</p>
+          <p class="text-[11px] text-gray-500 mt-0.5">{{ w.admin_note if w.admin_note else w.created_at[:10] }}</p>
+          <p class="text-[10px] text-gray-400">{{ w.created_at[:10] }}</p>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="text-sm font-bold text-gray-900">{{ "%.2f"|format(w.amount) }}৳</p>
+          <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold
+            {% if w.status == 'approved' %}bg-emerald-50 text-emerald-600
+            {% elif w.status == 'rejected' %}bg-red-50 text-red-500
+            {% else %}bg-amber-50 text-amber-600{% endif %}">
+            {{ w.status|upper }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-xl mb-2">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <p class="text-sm text-gray-400">এখনো কোনো উইথড্র করেননি।</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const FEE_PCT = {{ fee_pct }};
+  function calcWithdraw() {
+    const val = parseFloat(document.getElementById('withdrawAmount').value) || 0;
+    const fee = +(val * (FEE_PCT / 100)).toFixed(2);
+    const net = Math.max(0, +(val - fee).toFixed(2));
+    document.getElementById('feeDisplay').innerText = fee.toFixed(2) + '৳';
+    document.getElementById('netDisplay').innerText = net.toFixed(2) + '৳';
+  }
+</script>
+{% endblock %}
