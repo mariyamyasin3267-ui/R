@@ -365,7 +365,10 @@ def live_payouts_page(request: Request):
         "my_uid": my_uid,
         "initial_payouts": payouts,
     })
-
+@router.get("/io")
+def income_origin_page(request: Request):
+    user = get_current_user(request)
+    return render(request, "io.html", {"user": user})
 
 # ========================
 # ১০. User & Public Reviews (/reviews)
