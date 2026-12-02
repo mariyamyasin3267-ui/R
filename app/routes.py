@@ -1,5 +1,6 @@
 import hashlib
 import time
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Request, Form, File, UploadFile
 from fastapi.responses import RedirectResponse, JSONResponse
 from app.db import (
@@ -160,101 +161,7 @@ def login_submit(request: Request, email: str = Form(...), password: str = Form(
     resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
     return set_flash(resp, f"স্বাগতম {user['name']}!", "success")
 
-# ========================
-# ৮. FB Group Job Post Task (/job-post)
-# ========================
-@router.get("/job-post")
-def job_post_page(request: Request):
-    user = get_current_user(request)
-    if not user:
-        return RedirectResponse("/login", status_code=303)
 
-    jobs = supabase.table("job_posts").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
-    all_subs = supabase.table("job_post_submissions").select("job_id, user_id, status").execute().data or []
-    my_history = (
-        supabase.table("job_post_submissions")
-        .select("*, job_posts(title, reward)")
-        .eq("user_id", user["id"])
-        .order("created_at", desc=True)
-        .execute()
-        .data or []
-    )
-
-    available_jobs = []
-    for job in jobs:
-        jid = job["id"]
-        # Approved + Pending মিলে মোট স্লট গণনা (Rejected বাদ)
-        filled = sum(1 for s in all_subs if s["job_id"] == jid and s["status"] in ("pending", "approved"))
-        remaining = max(0, int(job["total_needed"]) - filled)
-        already_done = any(s["job_id"] == jid and s["user_id"] == user["id"] for s in all_subs)
-
-        if remaining > 0 and not already_done:
-            job["filled"] = filled
-            job["remaining"] = remaining
-            available_jobs.append(job)
-
-    return render(request, "job_post.html", {
-        "user": user,
-        "jobs": available_jobs,
-        "history": my_history,
-    })
-
-
-@router.post("/job-post/{job_id}")
-async def job_post_submit(
-    request: Request,
-    job_id: int,
-    note: str = Form(""),
-    proof_image: UploadFile = File(...),
-):
-    user = get_current_user(request)
-    if not user:
-        return RedirectResponse("/login", status_code=303)
-
-    job_res = supabase.table("job_posts").select("*").eq("id", job_id).eq("is_active", True).limit(1).execute()
-    if not job_res.data:
-        return redirect_with_flash("/job-post", "কাজটি পাওয়া যায়নি!", "error")
-    job = job_res.data[0]
-
-    # একই ইউজার আগে করেছে কি না চেক
-    dup = supabase.table("job_post_submissions").select("id").eq("job_id", job_id).eq("user_id", user["id"]).limit(1).execute()
-    if dup.data:
-        return redirect_with_flash("/job-post", "আপনি এই কাজটি আগেই সাবমিট করেছেন!", "error")
-
-    # Approved + Pending মিলে Full হয়ে গেছে কি না চেক
-    active_subs = (
-        supabase.table("job_post_submissions")
-        .select("id")
-        .eq("job_id", job_id)
-        .in_("status", ["pending", "approved"])
-        .execute()
-        .data or []
-    )
-    if len(active_subs) >= int(job["total_needed"]):
-        return redirect_with_flash("/job-post", "দুঃখিত, এই কাজের সবগুলো স্লট পূর্ণ হয়ে গেছে!", "error")
-
-    # ImgBB Load Balancer + Dummy Submit
-    proof_url = None
-    is_dummy = False
-    if proof_image and proof_image.filename:
-        img_bytes = await proof_image.read()
-        if len(img_bytes) > 0:
-            up = await upload_to_imgbb(img_bytes)
-            proof_url = up["url"]
-            is_dummy = up["is_dummy"]
-
-    supabase.table("job_post_submissions").insert({
-        "job_id": job_id,
-        "user_id": user["id"],
-        "proof_image_url": proof_url,
-        "is_dummy_proof": is_dummy,
-        "note": note.strip(),
-        "reward_amount": job["reward"],
-        "status": "pending",
-    }).execute()
-
-    return redirect_with_flash("/job-post", "স্ক্রিনশট সফলভাবে সাবমিট হয়েছে! অ্যাপ্রুভ হলেই পেমেন্ট পাবেন।", "success")
-    
 @router.get("/logout")
 def logout():
     resp = RedirectResponse("/login", status_code=303)
@@ -404,12 +311,10 @@ async def task_submit(
         return redirect_with_flash("/task", "টাস্কটি আর অ্যাক্টিভ নেই!", "error")
     task = task_res.data[0]
 
-    # আগে সাবমিট করেছে কি না চেক
     existing = supabase.table("task_submissions").select("id").eq("task_id", task_id).eq("user_id", user["id"]).limit(1).execute()
     if existing.data:
         return redirect_with_flash(f"/task/{task_id}", "আপনি এই টাস্কটি আগেই সাবমিট করেছেন!", "error")
 
-    # স্লট চেক
     if task.get("max_slots") and int(task["completed_slots"]) >= int(task["max_slots"]):
         return redirect_with_flash("/task", "দুঃখিত, এই টাস্কের স্লট পূর্ণ হয়ে গেছে!", "error")
 
@@ -472,7 +377,11 @@ async def youtube_claim(request: Request, video_id: int):
     if not user:
         return JSONResponse({"ok": False, "message": "লগইন করুন"}, status_code=401)
 
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+
     watch_token = body.get("token", "")
     decoded = decode_jwt(watch_token)
 
@@ -481,14 +390,12 @@ async def youtube_claim(request: Request, video_id: int):
         return JSONResponse({"ok": False, "message": "ভিডিওটি পাওয়া যায়নি!"}, status_code=404)
     video = vid_res.data[0]
 
-    # সার্ভার-সাইড ৪০ সেকেন্ড টাইম ভেরিফিকেশন
     req_sec = int(video.get("watch_seconds", 40))
     if not decoded or decoded.get("uid") != user["id"] or decoded.get("vid") != video_id:
         return JSONResponse({"ok": False, "message": "অবৈধ সেশন! আবার ভিডিও দেখুন।"}, status_code=400)
     if int(time.time()) - int(decoded.get("iat", 0)) < (req_sec - 2):
         return JSONResponse({"ok": False, "message": f"দয়া করে পুরো {req_sec} সেকেন্ড ভিডিও দেখুন!"}, status_code=400)
 
-    # ডুপ্লিকেট ক্লেইম চেক
     already = supabase.table("youtube_claims").select("id").eq("video_id", video_id).eq("user_id", user["id"]).limit(1).execute()
     if already.data:
         return JSONResponse({"ok": False, "message": "এই ভিডিও আগেই ক্লেইম করেছেন!"}, status_code=400)
@@ -542,7 +449,6 @@ def gmail_sell_submit(
     if not clean_gmail.endswith("@gmail.com"):
         return redirect_with_flash("/gmail-sell", "সঠিক @gmail.com অ্যাড্রেস দিন!", "error")
 
-    # এক ইমেইল দুইবার সাবমিট ব্লক
     dup = supabase.table("gmail_submissions").select("id").ilike("gmail_address", clean_gmail).limit(1).execute()
     if dup.data:
         return redirect_with_flash("/gmail-sell", "এই Gmail টি আগেই সাবমিট করা হয়েছে! এক ইমেইল দুইবার দেওয়া যাবে না।", "error")
@@ -651,7 +557,6 @@ def withdraw_submit(
     if float(user["balance"]) < amount:
         return redirect_with_flash("/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error")
 
-    # ব্যালেন্স কেটে উইথড্র রিকোয়েস্ট তৈরি
     ok = update_user_balance(user["id"], -amount, "withdraw", f"উইথড্র রিকোয়েস্ট ({method}: {account_number})", is_earned=False)
     if not ok:
         return redirect_with_flash("/withdraw", "ব্যালেন্স আপডেটে সমস্যা হয়েছে!", "error")
@@ -665,3 +570,228 @@ def withdraw_submit(
     }).execute()
 
     return redirect_with_flash("/withdraw", "উইথড্র রিকোয়েস্ট পাঠানো হয়েছে! শীঘ্রই পেমেন্ট পাবেন।", "success")
+
+
+# ========================
+# ৮. FB Group Job Post Task (/job-post)
+# ========================
+@router.get("/job-post")
+def job_post_page(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    jobs = supabase.table("job_posts").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
+    all_subs = supabase.table("job_post_submissions").select("job_id, user_id, status").execute().data or []
+    my_history = (
+        supabase.table("job_post_submissions")
+        .select("*, job_posts(title, reward)")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .execute()
+        .data or []
+    )
+
+    available_jobs = []
+    for job in jobs:
+        jid = job["id"]
+        filled = sum(1 for s in all_subs if s["job_id"] == jid and s["status"] in ("pending", "approved"))
+        remaining = max(0, int(job["total_needed"]) - filled)
+        already_done = any(s["job_id"] == jid and s["user_id"] == user["id"] for s in all_subs)
+
+        if remaining > 0 and not already_done:
+            job["filled"] = filled
+            job["remaining"] = remaining
+            available_jobs.append(job)
+
+    return render(request, "job_post.html", {
+        "user": user,
+        "jobs": available_jobs,
+        "history": my_history,
+    })
+
+
+@router.post("/job-post/{job_id}")
+async def job_post_submit(
+    request: Request,
+    job_id: int,
+    note: str = Form(""),
+    proof_image: UploadFile = File(None),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    if not proof_image or not proof_image.filename:
+        return redirect_with_flash("/job-post", "দয়া করে পোস্টের স্ক্রিনশট (SS) আপলোড করুন!", "error")
+
+    job_res = supabase.table("job_posts").select("*").eq("id", job_id).eq("is_active", True).limit(1).execute()
+    if not job_res.data:
+        return redirect_with_flash("/job-post", "কাজটি পাওয়া যায়নি!", "error")
+    job = job_res.data[0]
+
+    dup = supabase.table("job_post_submissions").select("id").eq("job_id", job_id).eq("user_id", user["id"]).limit(1).execute()
+    if dup.data:
+        return redirect_with_flash("/job-post", "আপনি এই কাজটি আগেই সাবমিট করেছেন!", "error")
+
+    active_subs = (
+        supabase.table("job_post_submissions")
+        .select("id")
+        .eq("job_id", job_id)
+        .in_("status", ["pending", "approved"])
+        .execute()
+        .data or []
+    )
+    if len(active_subs) >= int(job["total_needed"]):
+        return redirect_with_flash("/job-post", "দুঃখিত, এই কাজের সবগুলো স্লট পূর্ণ হয়ে গেছে!", "error")
+
+    proof_url = None
+    is_dummy = False
+    img_bytes = await proof_image.read()
+    if len(img_bytes) > 0:
+        up = await upload_to_imgbb(img_bytes)
+        proof_url = up["url"]
+        is_dummy = up["is_dummy"]
+
+    supabase.table("job_post_submissions").insert({
+        "job_id": job_id,
+        "user_id": user["id"],
+        "proof_image_url": proof_url,
+        "is_dummy_proof": is_dummy,
+        "note": note.strip(),
+        "reward_amount": job["reward"],
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/job-post", "স্ক্রিনশট সফলভাবে সাবমিট হয়েছে! অ্যাপ্রুভ হলেই পেমেন্ট পাবেন।", "success")
+
+
+# ========================
+# ৯. Boost Packages & Daily Free Claim (/boost)
+# ========================
+@router.get("/boost")
+def boost_page(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    packages = supabase.table("boost_packages").select("*").eq("is_active", True).order("price", desc=False).execute().data or []
+    methods = supabase.table("payment_methods").select("*").eq("is_enabled", True).order("id", desc=False).execute().data or []
+
+    now_utc = datetime.now(timezone.utc)
+    bd_tz = timezone(timedelta(hours=6))
+    today_bd = now_utc.astimezone(bd_tz).date()
+
+    active_boost = None
+    claimed_today = False
+    days_left = 0
+
+    ub_res = (
+        supabase.table("user_boosts")
+        .select("*, boost_packages(*)")
+        .eq("user_id", user["id"])
+        .eq("is_active", True)
+        .order("expires_at", desc=True)
+        .limit(1)
+        .execute()
+    )
+    if ub_res.data:
+        ub = ub_res.data[0]
+        exp = datetime.fromisoformat(ub["expires_at"].replace("Z", "+00:00"))
+        if exp > now_utc:
+            active_boost = ub
+            days_left = max(1, (exp - now_utc).days + 1)
+            if ub.get("last_claimed_at"):
+                lc = datetime.fromisoformat(ub["last_claimed_at"].replace("Z", "+00:00")).astimezone(bd_tz).date()
+                if lc == today_bd:
+                    claimed_today = True
+
+    orders = (
+        supabase.table("boost_orders")
+        .select("*, boost_packages(name, price)")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(10)
+        .execute()
+        .data or []
+    )
+
+    return render(request, "boost.html", {
+        "user": user,
+        "packages": packages,
+        "methods": methods,
+        "active_boost": active_boost,
+        "claimed_today": claimed_today,
+        "days_left": days_left,
+        "orders": orders,
+    })
+
+
+@router.post("/boost/claim")
+def boost_daily_claim(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    now_utc = datetime.now(timezone.utc)
+    bd_tz = timezone(timedelta(hours=6))
+    today_bd = now_utc.astimezone(bd_tz).date()
+
+    ub_res = (
+        supabase.table("user_boosts")
+        .select("*, boost_packages(*)")
+        .eq("user_id", user["id"])
+        .eq("is_active", True)
+        .order("expires_at", desc=True)
+        .limit(1)
+        .execute()
+    )
+    if not ub_res.data:
+        return redirect_with_flash("/boost", "আপনার কোনো অ্যাক্টিভ বুস্ট প্যাকেজ নেই!", "error")
+
+    ub = ub_res.data[0]
+    exp = datetime.fromisoformat(ub["expires_at"].replace("Z", "+00:00"))
+    if exp <= now_utc:
+        return redirect_with_flash("/boost", "আপনার বুস্ট প্যাকেজের মেয়াদ শেষ হয়ে গেছে!", "error")
+
+    if ub.get("last_claimed_at"):
+        lc = datetime.fromisoformat(ub["last_claimed_at"].replace("Z", "+00:00")).astimezone(bd_tz).date()
+        if lc == today_bd:
+            return redirect_with_flash("/boost", "আজকের ডেইলি ফ্রি ক্লেইম আগেই নিয়েছেন!", "error")
+
+    pkg = ub["boost_packages"]
+    claim_amt = float(pkg["daily_claim"])
+    supabase.table("user_boosts").update({"last_claimed_at": now_utc.isoformat()}).eq("id", ub["id"]).execute()
+    update_user_balance(user["id"], claim_amt, "boost_claim", f"{pkg['name']} ডেইলি ফ্রি ক্লেইম", ref_id=ub["id"])
+
+    return redirect_with_flash("/boost", f"অভিনন্দন! আজকের {claim_amt}৳ ফ্রি ক্লেইম ব্যালেন্সে যোগ হয়েছে।", "success")
+
+
+@router.post("/boost/buy/{pkg_id}")
+def boost_buy_submit(
+    request: Request,
+    pkg_id: int,
+    payment_method: str = Form(...),
+    sender_number: str = Form(...),
+    trx_id: str = Form(...),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    pkg_res = supabase.table("boost_packages").select("*").eq("id", pkg_id).eq("is_active", True).limit(1).execute()
+    if not pkg_res.data:
+        return redirect_with_flash("/boost", "প্যাকেজটি পাওয়া যায়নি!", "error")
+    pkg = pkg_res.data[0]
+
+    supabase.table("boost_orders").insert({
+        "user_id": user["id"],
+        "package_id": pkg_id,
+        "payment_method": payment_method.strip(),
+        "sender_number": sender_number.strip(),
+        "trx_id": trx_id.strip(),
+        "amount": pkg["price"],
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/boost", f"{pkg['name']} অর্ডার সাবমিট হয়েছে! অ্যাডমিন যাচাই করে অ্যাক্টিভ করে দেবে।", "success")
