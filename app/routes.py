@@ -524,18 +524,65 @@ def fb_sell_submit(
 
     return redirect_with_flash("/fb-sell", "Facebook আইডি সফলভাবে সাবমিট হয়েছে!", "success")
 
+# হেল্পার: ইউজারের অ্যাক্টিভ বুস্ট ও উইথড্র শর্ত বের করা
+def get_user_withdraw_rules(user_id: str) -> dict:
+    settings = get_site_settings()
+    now_utc = datetime.now(timezone.utc)
+    active_boost = None
 
-# ========================
-# ৭. Withdraw (/withdraw)
-# ========================
+    try:
+        ub_res = (
+            supabase.table("user_boosts")
+            .select("*, boost_packages(*)")
+            .eq("user_id", user_id)
+            .eq("is_active", True)
+            .order("expires_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        if ub_res.data:
+            ub = ub_res.data[0]
+            exp = datetime.fromisoformat(ub["expires_at"].replace("Z", "+00:00"))
+            if exp > now_utc:
+                active_boost = ub
+    except Exception:
+        pass
+
+    ref_count = len(supabase.table("users").select("id").eq("referred_by", user_id).execute().data or [])
+
+    if active_boost and active_boost.get("boost_packages"):
+        pkg = active_boost["boost_packages"]
+        return {
+            "active_boost": active_boost,
+            "ref_count": ref_count,
+            "min_withdraw": float(pkg["min_withdraw"]),
+            "fee_percent": float(pkg["withdraw_fee_percent"]),
+            "required_refers": 0 if not pkg.get("requires_refer", False) else int(settings.get("free_required_refers", 4)),
+        }
+
+    return {
+        "active_boost": None,
+        "ref_count": ref_count,
+        "min_withdraw": float(settings.get("free_min_withdraw", 300.0)),
+        "fee_percent": float(settings.get("free_withdraw_fee_percent", 2.0)),
+        "required_refers": int(settings.get("free_required_refers", 4)),
+    }
+
+
 @router.get("/withdraw")
 def withdraw_page(request: Request):
     user = get_current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)
 
+    rules = get_user_withdraw_rules(user["id"])
     history = supabase.table("withdrawals").select("*").eq("user_id", user["id"]).order("created_at", desc=True).execute().data or []
-    return render(request, "withdraw.html", {"user": user, "history": history})
+
+    return render(request, "withdraw.html", {
+        "user": user,
+        "history": history,
+        **rules,
+    })
 
 
 @router.post("/withdraw")
@@ -549,15 +596,24 @@ def withdraw_submit(
     if not user:
         return RedirectResponse("/login", status_code=303)
 
-    settings = get_site_settings()
-    min_w = float(settings.get("min_withdraw", 50.0))
+    rules = get_user_withdraw_rules(user["id"])
+    min_w = rules["min_withdraw"]
+    fee_pct = rules["fee_percent"]
+    req_ref = rules["required_refers"]
+    ref_count = rules["ref_count"]
 
+    if req_ref > 0 and ref_count < req_ref:
+        return redirect_with_flash("/withdraw", f"ফ্রি অ্যাকাউন্ট থেকে উইথড্র করতে {req_ref}টি রেফার লাগবে (আছে {ref_count}টি)! অথবা Boost নিন।", "error")
     if amount < min_w:
         return redirect_with_flash("/withdraw", f"সর্বনিম্ন উইথড্র {min_w}৳!", "error")
     if float(user["balance"]) < amount:
         return redirect_with_flash("/withdraw", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই!", "error")
 
-    ok = update_user_balance(user["id"], -amount, "withdraw", f"উইথড্র রিকোয়েস্ট ({method}: {account_number})", is_earned=False)
+    fee_amt = round(amount * (fee_pct / 100.0), 2)
+    net_amt = round(amount - fee_amt, 2)
+    note = f"চার্জ: {fee_amt}৳ ({fee_pct}%) • প্রাপ্য: {net_amt}৳"
+
+    ok = update_user_balance(user["id"], -amount, "withdraw", f"উইথড্র ({method}: {account_number}) • {note}", is_earned=False)
     if not ok:
         return redirect_with_flash("/withdraw", "ব্যালেন্স আপডেটে সমস্যা হয়েছে!", "error")
 
@@ -566,12 +622,12 @@ def withdraw_submit(
         "method": method,
         "account_number": account_number.strip(),
         "amount": round(amount, 2),
+        "admin_note": note,
         "status": "pending",
     }).execute()
 
-    return redirect_with_flash("/withdraw", "উইথড্র রিকোয়েস্ট পাঠানো হয়েছে! শীঘ্রই পেমেন্ট পাবেন।", "success")
-
-
+    return redirect_with_flash("/withdraw", f"উইথড্র রিকোয়েস্ট সফল! চার্জ বাদে {net_amt}৳ পাবেন।", "success")
+    
 # ========================
 # ৮. FB Group Job Post Task (/job-post)
 # ========================
