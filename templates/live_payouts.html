@@ -1,61 +1,85 @@
 {% extends "base.html" %}
-{% block title %}লাইভ পেমেন্ট ফিড — RushEarn{% endblock %}
+{% block title %}লাইভ পেমেন্ট ট্র্যাকার — RushEarn{% endblock %}
 
 {% block content %}
 <style>
-  @keyframes slideDownIn {
+  /* মসৃণ ইন এবং আউট অ্যানিমেশন */
+  @keyframes liveDropIn {
     0% {
       opacity: 0;
-      transform: translateY(-24px) scale(0.97);
+      transform: translateY(-28px) scale(0.96);
     }
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
   }
-  .feed-enter {
-    animation: slideDownIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  @keyframes liveSlideOut {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 90px;
+      margin-bottom: 0.75rem;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(16px) scale(0.94);
+      max-height: 0;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+  }
+
+  .item-enter {
+    animation: liveDropIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .item-exit {
+    animation: liveSlideOut 0.4s ease-out forwards;
   }
 </style>
 
-<div class="max-w-3xl mx-auto">
-  <!-- Top Live Header -->
+<div class="max-w-3xl mx-auto py-2">
+  <!-- Top Live Indicator & Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-2 shadow-xs">
         <span class="relative flex h-2.5 w-2.5">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
         </span>
-        <span>সরাসরি ডাটাবেস লাইভ স্ট্রিম</span>
+        <span>সরাসরি সার্ভার লাইভ ফিড</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">লাইভ উইথড্রয়াল ফিড</h1>
-      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">প্ল্যাটফর্মের সকল লেনদেন সরাসরি রিয়েল-টাইমে আপডেট হচ্ছে</p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">লাইভ উইথড্রয়াল স্ট্রিম</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">প্ল্যাটফর্মের সকল সচল উইথড্র রিকোয়েস্ট ও সফল পেমেন্টের তাৎক্ষণিক দৃশ্য</p>
     </div>
 
     {% if user %}
     <div class="bg-gradient-to-r from-orange-50 to-amber-50 px-4 py-2.5 rounded-2xl border border-orange-200/80 shadow-xs flex items-center gap-3 self-start sm:self-auto">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-        <i class="fa-solid fa-fingerprint"></i>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+        <i class="fa-solid fa-fingerprint text-base"></i>
       </div>
       <div>
-        <p class="text-[10px] text-orange-700 font-bold uppercase tracking-wider">আপনার নিজস্ব UID</p>
-        <p class="text-base font-bold text-gray-900 tracking-wider">#{{ my_uid }}</p>
+        <p class="text-[10px] text-orange-700 font-bold uppercase tracking-wider">আপনার ইউনিক UID</p>
+        <p class="text-base font-bold text-gray-900 tracking-wider font-mono">#{{ my_uid }}</p>
       </div>
     </div>
     {% endif %}
   </div>
 
-  <!-- Main Card Container -->
-  <div class="bg-white rounded-3xl p-5 sm:p-7 border border-orange-100 shadow-sm">
-    <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
+  <!-- Main Feed Container -->
+  <div class="bg-white rounded-3xl p-4 sm:p-7 border border-orange-100 shadow-sm">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
       <div class="flex items-center gap-2.5">
         <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></div>
-        <span class="text-sm font-bold text-gray-800">সর্বশেষ লেনদেন তালিকা</span>
+        <span class="text-sm font-bold text-gray-800">সর্বশেষ পেমেন্ট ট্রানজেকশন</span>
       </div>
       <div class="flex items-center gap-2 text-xs font-bold text-gray-400">
-        <i class="fa-solid fa-arrows-rotate fa-spin text-orange-500 text-[10px]"></i>
-        <span>রিয়েলটাইম আপডেট</span>
+        <i class="fa-solid fa-bolt text-orange-500 text-[11px]"></i>
+        <span>রিয়েল-টাইম কানেক্টেড</span>
       </div>
     </div>
 
@@ -63,29 +87,34 @@
     <div id="payoutFeed" class="space-y-3">
       {% for p in initial_payouts %}
       {% set is_me = p.is_user %}
-      <div class="payout-row p-4 rounded-2xl border transition-all duration-300 flex items-center justify-between gap-3
+      <div class="payout-card p-3.5 sm:p-4 rounded-2xl border transition-all duration-300 flex items-center justify-between gap-3
         {% if is_me %}
           bg-gradient-to-r from-orange-50 to-amber-50 border-orange-400 ring-2 ring-orange-300/70 shadow-md
         {% else %}
-          bg-white hover:bg-orange-50/30 border-orange-100/80
+          bg-white hover:bg-orange-50/20 border-orange-100/80
         {% endif %}">
 
         <div class="flex items-center gap-3.5 min-w-0">
-          <!-- Method Icon Badge -->
-          <div class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center font-bold text-xs uppercase shadow-xs
-            {% if p.method == 'bkash' %}bg-pink-50 border border-pink-200 text-pink-600
-            {% elif p.method == 'nagad' %}bg-orange-50 border border-orange-200 text-orange-600
-            {% elif p.method == 'rocket' %}bg-purple-50 border border-purple-200 text-purple-600
-            {% else %}bg-sky-50 border border-sky-200 text-sky-600{% endif %}">
-            {% if p.method == 'bkash' %}bKash
-            {% elif p.method == 'nagad' %}Nagad
-            {% elif p.method == 'rocket' %}Rocket
-            {% else %}Upay{% endif %}
+          <!-- Gateway Official Logo Container -->
+          <div class="w-12 h-12 rounded-2xl shrink-0 p-1.5 flex items-center justify-center border shadow-2xs overflow-hidden
+            {% if p.method == 'bkash' %}bg-white border-pink-100
+            {% elif p.method == 'nagad' %}bg-white border-orange-100
+            {% elif p.method == 'rocket' %}bg-white border-purple-100
+            {% else %}bg-sky-50 border-sky-200 text-sky-600 font-bold text-xs{% endif %}">
+            {% if p.method == 'bkash' %}
+              <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-full h-full object-contain" />
+            {% elif p.method == 'nagad' %}
+              <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-full h-full object-contain" />
+            {% elif p.method == 'rocket' %}
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-full h-full object-contain" />
+            {% else %}
+              <span>Upay</span>
+            {% endif %}
           </div>
 
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="font-mono text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-lg">
+              <span class="font-mono text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-lg border border-gray-200/60">
                 UID: #{{ p.uid }}
               </span>
               {% if is_me %}
@@ -96,7 +125,7 @@
             </div>
             <p class="text-xs font-semibold text-gray-500 mt-1 flex items-center gap-1.5">
               <i class="fa-solid fa-shield-halved text-[11px] text-orange-400"></i>
-              <span class="tracking-wide text-gray-700 font-bold">{{ p.account_masked }}</span>
+              <span class="tracking-wide text-gray-800 font-bold font-mono">{{ p.account_masked }}</span>
               <span class="text-[11px] text-gray-400">• {{ p.time_str }}</span>
             </p>
           </div>
@@ -104,7 +133,7 @@
 
         <!-- Right Side: Amount & Status Badge -->
         <div class="text-right shrink-0">
-          <p class="text-base sm:text-lg font-bold text-gray-900">{{ "%.2f"|format(p.amount) }}৳</p>
+          <p class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">{{ "%.2f"|format(p.amount) }}৳</p>
           {% if p.status == 'approved' %}
           <span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             <i class="fa-solid fa-check text-[9px]"></i> পেইড (Success)
@@ -130,22 +159,34 @@
 <script>
   const myUid = "{{ my_uid if my_uid else '' }}";
 
-  function createPayoutCard(data) {
-    const isUser = (myUid && data.uid === myUid) || data.is_user;
+  // লোগো ইউআরএল ম্যাপ
+  const LOGOS = {
+    bkash: "https://i.ibb.co.com/sJFLsk86/images.png",
+    nagad: "https://i.ibb.co.com/PGK30M24/images-1.png",
+    rocket: "https://i.ibb.co.com/gMLVbnfV/images-2.png"
+  };
 
-    let methodLabel = 'bKash';
-    let methodClass = 'bg-pink-50 border border-pink-200 text-pink-600';
-    if (data.method === 'nagad') {
-      methodLabel = 'Nagad';
-      methodClass = 'bg-orange-50 border border-orange-200 text-orange-600';
+  function createPayoutCard(data) {
+    const isUser = (myUid && String(data.uid) === String(myUid)) || data.is_user;
+
+    // মেথড অনুযায়ী অফিসিয়াল লোগো নির্বাচন
+    let logoHtml = '';
+    let logoBorder = 'border-gray-200';
+    if (data.method === 'bkash') {
+      logoBorder = 'border-pink-100';
+      logoHtml = `<img src="${LOGOS.bkash}" alt="bKash" class="w-full h-full object-contain" />`;
+    } else if (data.method === 'nagad') {
+      logoBorder = 'border-orange-100';
+      logoHtml = `<img src="${LOGOS.nagad}" alt="Nagad" class="w-full h-full object-contain" />`;
     } else if (data.method === 'rocket') {
-      methodLabel = 'Rocket';
-      methodClass = 'bg-purple-50 border border-purple-200 text-purple-600';
-    } else if (data.method === 'upay') {
-      methodLabel = 'Upay';
-      methodClass = 'bg-sky-50 border border-sky-200 text-sky-600';
+      logoBorder = 'border-purple-100';
+      logoHtml = `<img src="${LOGOS.rocket}" alt="Rocket" class="w-full h-full object-contain" />`;
+    } else {
+      logoBorder = 'bg-sky-50 border-sky-200 text-sky-600 font-bold text-xs';
+      logoHtml = `<span>Upay</span>`;
     }
 
+    // স্ট্যাটাস ব্যাজ
     let statusBadge = '<span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-regular fa-clock text-[9px]"></i> রিকোয়েস্ট (Pending)</span>';
     if (data.status === 'approved') {
       statusBadge = '<span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check text-[9px]"></i> পেইড (Success)</span>';
@@ -154,20 +195,20 @@
     }
 
     const card = document.createElement('div');
-    card.className = `payout-row feed-enter p-4 rounded-2xl border transition-all duration-300 flex items-center justify-between gap-3 ${
+    card.className = `payout-card item-enter p-3.5 sm:p-4 rounded-2xl border transition-all duration-300 flex items-center justify-between gap-3 ${
       isUser
         ? 'bg-gradient-to-r from-orange-50 to-amber-50 border-orange-400 ring-2 ring-orange-300/70 shadow-md'
-        : 'bg-white hover:bg-orange-50/30 border-orange-100/80'
+        : 'bg-white hover:bg-orange-50/20 border-orange-100/80'
     }`;
 
     card.innerHTML = `
       <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center font-bold text-xs uppercase shadow-xs ${methodClass}">
-          ${methodLabel}
+        <div class="w-12 h-12 rounded-2xl shrink-0 p-1.5 flex items-center justify-center bg-white border ${logoBorder} shadow-2xs overflow-hidden">
+          ${logoHtml}
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-mono text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-lg">
+            <span class="font-mono text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-lg border border-gray-200/60">
               UID: #${data.uid}
             </span>
             ${
@@ -178,13 +219,13 @@
           </div>
           <p class="text-xs font-semibold text-gray-500 mt-1 flex items-center gap-1.5">
             <i class="fa-solid fa-shield-halved text-[11px] text-orange-400"></i>
-            <span class="tracking-wide text-gray-700 font-bold">${data.account_masked}</span>
+            <span class="tracking-wide text-gray-800 font-bold font-mono">${data.account_masked}</span>
             <span class="text-[11px] text-gray-400">• ${data.time_str}</span>
           </p>
         </div>
       </div>
       <div class="text-right shrink-0">
-        <p class="text-base sm:text-lg font-bold text-gray-900">${parseFloat(data.amount).toFixed(2)}৳</p>
+        <p class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">${parseFloat(data.amount).toFixed(2)}৳</p>
         ${statusBadge}
       </div>
     `;
@@ -192,7 +233,7 @@
     return card;
   }
 
-  // প্রতি ৩ থেকে ৫.৫ সেকেন্ড পর পর নতুন লাইভ উইথড্র ড্রপ হবে
+  // প্রতি ৩ থেকে ৫.৫ সেকেন্ড অন্তর নতুন উইথড্র আসবে ও শেষেরটা আউট-অ্যানিমেশনে রিমুভ হবে
   async function pollLiveStream() {
     try {
       const res = await fetch('/api/live-stream');
@@ -201,14 +242,25 @@
         const container = document.getElementById('payoutFeed');
         const newCard = createPayoutCard(item);
 
+        // ইন-অ্যানিমেশন সহ উপরে যোগ করা
         container.insertBefore(newCard, container.firstChild);
 
-        // স্ক্রিনে সর্বোচ্চ ২৫টি কার্ড থাকবে
-        if (container.children.length > 25) {
-          container.removeChild(container.lastChild);
+        // স্ক্রিনে ২০টির বেশি কার্ড হলে নিচেরটা আউট-অ্যানিমেশন দিয়ে স্মুথলি মুছে দেওয়া
+        if (container.children.length > 20) {
+          const lastCard = container.lastElementChild;
+          if (lastCard && !lastCard.classList.contains('item-exit')) {
+            lastCard.classList.add('item-exit');
+            setTimeout(() => {
+              if (lastCard && lastCard.parentNode) {
+                lastCard.parentNode.removeChild(lastCard);
+              }
+            }, 380);
+          }
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      // নেটওয়ার্ক ফেইল হলে সফটলি ইগনোর করবে
+    }
 
     const nextInterval = Math.floor(Math.random() * 2500) + 3000;
     setTimeout(pollLiveStream, nextInterval);
