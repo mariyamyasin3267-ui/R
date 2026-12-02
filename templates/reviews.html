@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}ইউজার রিভিউ ও মতামত — RushEarn{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-2">
+  <!-- Top Header & Write Review Trigger -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-2">
+        <i class="fa-solid fa-star text-amber-500"></i>
+        <span>বিশ্বস্ত ইউজার অভিজ্ঞতা</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">ইউজার রিভিউ ও ফিডব্যাক</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">RushEarn-এ কাজ করে আমাদের মেম্বারদের বাস্তব অনুভূতি ও মন্তব্য</p>
+    </div>
+
+    {% if user %}
+    <button onclick="document.getElementById('reviewFormBox').scrollIntoView({behavior: 'smooth'})"
+            class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs shadow-md shadow-orange-200 hover:opacity-95 transition self-start sm:self-auto flex items-center gap-2">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>একটি রিভিউ লিখুন</span>
+    </button>
+    {% else %}
+    <a href="/login" class="px-4 py-2.5 rounded-2xl bg-white border border-orange-200 text-orange-600 font-bold text-xs hover:bg-orange-50 transition self-start sm:self-auto flex items-center gap-2">
+      <i class="fa-solid fa-right-to-bracket"></i>
+      <span>রিভিউ দিতে লগইন করুন</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Review Cards Grid -->
+  {% if reviews %}
+  <div class="grid sm:grid-cols-2 gap-4 mb-8">
+    {% for r in reviews %}
+    {% set is_my = (user and r.user_id == user.id and not r.is_admin_created) %}
+    <div class="bg-white rounded-3xl p-5 border transition-all duration-300 flex flex-col justify-between
+      {% if is_my %}
+        border-orange-400 ring-2 ring-orange-200 shadow-md bg-gradient-to-b from-orange-50/40 to-white
+      {% else %}
+        border-orange-100 shadow-xs hover:shadow-md hover:border-orange-200
+      {% endif %}">
+      
+      <div>
+        <!-- Card Header: User Avatar & Rating -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              {{ r.author_name[0]|upper }}
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-bold text-sm text-gray-900">{{ r.author_name }}</h3>
+                <i class="fa-solid fa-circle-check text-emerald-500 text-[11px]" title="Verified"></i>
+              </div>
+              <p class="text-[11px] text-gray-400">
+                {{ r.custom_created_at[:10] if r.is_admin_created else r.created_at[:10] }}
+              </p>
+            </div>
+          </div>
+
+          {% if is_my %}
+          <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold border border-orange-200">
+            আপনার রিভিউ (Only You)
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Star Rating -->
+        <div class="flex items-center gap-1 text-amber-400 text-xs mb-2.5">
+          {% for i in range(1, 6) %}
+            {% if i <= r.rating %}
+              <i class="fa-solid fa-star"></i>
+            {% else %}
+              <i class="fa-regular fa-star text-gray-300"></i>
+            {% endif %}
+          {% endfor %}
+          <span class="text-[11px] font-bold text-gray-600 ml-1">({{ r.rating }}.0)</span>
+        </div>
+
+        <!-- Review Text -->
+        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line mb-3">
+          {{ r.comment }}
+        </p>
+
+        <!-- Attached Image (if available) -->
+        {% if r.image_url %}
+        <div class="mt-2 mb-3">
+          <a href="{{ r.image_url }}" target="_blank" class="inline-block relative group">
+            <img src="{{ r.image_url }}" alt="Proof Image" class="max-h-48 rounded-2xl border border-orange-100 object-cover shadow-2xs group-hover:scale-102 transition" />
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/60 text-white text-[10px] font-bold backdrop-blur-xs">
+              <i class="fa-solid fa-expand mr-0.5"></i> জুম করুন
+            </span>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white rounded-3xl p-10 text-center border border-orange-100 mb-8">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
+      <i class="fa-regular fa-comment-dots"></i>
+    </div>
+    <h3 class="font-bold text-gray-800">এখনো কোনো রিভিউ যোগ করা হয়নি</h3>
+    <p class="text-xs text-gray-500 mt-1">প্রথম রিভিউ দিয়ে আপনার মূল্যবান অভিজ্ঞতা জানান!</p>
+  </div>
+  {% endif %}
+
+  <!-- User Review Submission Form -->
+  {% if user %}
+  <div id="reviewFormBox" class="bg-white rounded-3xl p-6 sm:p-7 border border-orange-100 shadow-sm">
+    <div class="flex items-center gap-3 pb-4 border-b border-gray-100 mb-5">
+      <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg shrink-0">
+        <i class="fa-solid fa-pen-nib"></i>
+      </div>
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-gray-900">আপনার মতামত বা রিভিউ দিন</h2>
+        <p class="text-xs text-gray-500">আপনার মতামতটি আপনার ড্যাশবোর্ডে নিরাপদে সংরক্ষিত থাকবে</p>
+      </div>
+    </div>
+
+    <form method="POST" action="/reviews/submit" enctype="multipart/form-data" class="space-y-4">
+      <!-- Star Rating Picker -->
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-2">রেটিং নির্বাচন করুন:</label>
+        <div class="flex items-center gap-3" id="starPicker">
+          <input type="hidden" name="rating" id="ratingInput" value="5" />
+          <div class="flex gap-1.5 text-2xl text-amber-400 cursor-pointer">
+            <i class="fa-solid fa-star star-btn" onclick="setRating(1)"></i>
+            <i class="fa-solid fa-star star-btn" onclick="setRating(2)"></i>
+            <i class="fa-solid fa-star star-btn" onclick="setRating(3)"></i>
+            <i class="fa-solid fa-star star-btn" onclick="setRating(4)"></i>
+            <i class="fa-solid fa-star star-btn" onclick="setRating(5)"></i>
+          </div>
+          <span class="text-xs font-bold text-gray-600" id="ratingText">৫ স্টার (চমৎকার)</span>
+        </div>
+      </div>
+
+      <!-- Comment Box -->
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1.5">আপনার অনুভূতি বা পেমেন্ট এক্সপেরিয়েন্স *</label>
+        <textarea name="comment" rows="3" required placeholder="RushEarn কেমন লাগছে? পেমেন্ট ঠিকমতো পেয়েছেন কি না লিখুন..."
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm transition"></textarea>
+      </div>
+
+      <!-- Image Upload (Optional) -->
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1.5">স্ক্রিনশট বা প্রুফ ইমেজ (অপশনাল)</label>
+        <input type="file" name="proof_image" accept="image/*"
+               class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100 border border-gray-200 rounded-2xl p-1.5" />
+      </div>
+
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
+        রিভিউ জমা দিন
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {
+    1: '১ স্টার (খুব খারাপ)',
+    2: '২ স্টার (মোটামুটি)',
+    3: '৩ স্টার (ভালো)',
+    4: '৪ স্টার (অনেক ভালো)',
+    5: '৫ স্টার (চমৎকার)'
+  };
+
+  function setRating(val) {
+    document.getElementById('ratingInput').value = val;
+    document.getElementById('ratingText').innerText = labels[val];
+    const stars = document.querySelectorAll('.star-btn');
+    stars.forEach((s, idx) => {
+      if (idx < val) {
+        s.className = 'fa-solid fa-star star-btn';
+      } else {
+        s.className = 'fa-regular fa-star star-btn text-gray-300';
+      }
+    });
+  }
+</script>
+{% endblock %}
