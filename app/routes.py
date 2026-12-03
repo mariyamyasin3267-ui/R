@@ -546,7 +546,14 @@ def task_detail(request: Request, task_id: int):
         "submission": submission,
     })
 
-
+# ========================
+# ১১. Help & FAQ Page (/help)
+# ========================
+@router.get("/help")
+def help_page(request: Request):
+    user = get_current_user(request)
+    return render(request, "help.html", {"user": user})
+    
 @router.post("/task/{task_id}")
 async def task_submit(
     request: Request,
