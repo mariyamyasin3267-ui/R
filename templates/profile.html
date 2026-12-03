@@ -2,150 +2,192 @@
 {% block title %}প্রোফাইল — RushEarn{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto pb-6">
+<style>
+  @keyframes fadeSlideUp {
+    0% { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes modalScaleIn {
+    0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35); }
+    50% { box-shadow: 0 0 20px 4px rgba(249, 115, 22, 0.22); }
+  }
+  .anim-up-1 { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .anim-up-2 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+  .anim-up-3 { animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+  .anim-up-4 { animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+  .modal-anim { animation: modalScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .avatar-glow { animation: pulseGlow 3s infinite; }
+</style>
 
-  <!-- ১. টপ মিনিমাল অ্যাকশন বার (Back, Share Referral, Logout/Menu) -->
-  <div class="flex items-center justify-between mb-4 pt-1">
+<div class="max-w-md mx-auto pb-8">
+
+  <!-- ১. টপ মিনিমাল অ্যাকশন বার -->
+  <div class="flex items-center justify-between mb-5 pt-1 anim-up-1">
     <a href="/app" title="হোমে ফিরুন"
-       class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-orange-600 flex items-center justify-center transition">
+       class="w-10 h-10 rounded-full bg-white/90 backdrop-blur-xs border border-orange-100 shadow-sm text-gray-700 hover:text-orange-600 hover:-translate-y-0.5 hover:shadow-md flex items-center justify-center transition-all duration-200">
       <i class="fa-solid fa-arrow-left text-sm"></i>
     </a>
 
+    <div class="px-3 py-1 rounded-full bg-gradient-to-r from-orange-100/80 to-amber-100/80 border border-orange-200/60 text-orange-700 text-[11px] font-bold">
+      <i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i> Verified Profile
+    </div>
+
     <div class="flex items-center gap-2">
       <button type="button" onclick="copyShareLink(this)" title="রেফারেল লিংক শেয়ার করুন"
-              class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-orange-600 flex items-center justify-center transition">
+              class="w-10 h-10 rounded-full bg-white/90 backdrop-blur-xs border border-orange-100 shadow-sm text-gray-700 hover:text-orange-600 hover:-translate-y-0.5 hover:shadow-md flex items-center justify-center transition-all duration-200">
         <i class="fa-solid fa-share-nodes text-sm"></i>
       </button>
       <a href="/logout" title="লগআউট"
-         class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-red-500 flex items-center justify-center transition">
+         class="w-10 h-10 rounded-full bg-white/90 backdrop-blur-xs border border-red-100 shadow-sm text-gray-600 hover:text-red-500 hover:bg-red-50 hover:-translate-y-0.5 flex items-center justify-center transition-all duration-200">
         <i class="fa-solid fa-right-from-bracket text-sm"></i>
       </a>
     </div>
   </div>
 
-  <!-- ২. সেন্টার্ড গোল প্রোফাইল ছবি + ব্যাজ + নাম + বায়ো -->
-  <div class="text-center">
+  <!-- ২. সেন্টার্ড প্রোফাইল কার্ড + গ্লোয়িং গ্রেডিয়েন্ট রিং -->
+  <div class="text-center anim-up-1 relative">
     <form method="POST" action="/profile/photo" enctype="multipart/form-data" id="photoUploadForm" class="relative inline-block">
       <input type="file" name="profile_image" id="profilePicInput" accept="image/*" class="hidden" onchange="submitProfilePhoto(this)" />
-      
+
+      <!-- Glowing Gradient Ring -->
       <div onclick="document.getElementById('profilePicInput').click()"
-           class="w-24 h-24 mx-auto rounded-full bg-white p-1 border-2 border-orange-100 shadow-sm cursor-pointer overflow-hidden hover:scale-105 transition">
-        {% if user.profile_pic %}
-          <img src="{{ user.profile_pic }}" alt="Profile" class="w-full h-full object-cover rounded-full" />
-        {% else %}
-          <div class="w-full h-full rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-3xl font-bold">
-            {{ user.name[0]|upper }}
-          </div>
-        {% endif %}
+           class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-orange-500 via-amber-400 to-rose-400 avatar-glow cursor-pointer hover:scale-105 transition-transform duration-300">
+        <div class="w-full h-full rounded-full bg-white p-1 overflow-hidden">
+          {% if user.profile_pic %}
+            <img src="{{ user.profile_pic }}" alt="Profile" class="w-full h-full object-cover rounded-full" />
+          {% else %}
+            <div class="w-full h-full rounded-full bg-gradient-to-br from-orange-500 via-orange-400 to-amber-500 text-white flex items-center justify-center text-3xl font-bold">
+              {{ user.name[0]|upper }}
+            </div>
+          {% endif %}
+        </div>
       </div>
 
-      <!-- Small Dark Camera Badge (স্ক্রিনশটের মতো নিচে ডান কোণায়) -->
+      <!-- Camera Upload Badge -->
       <button type="button" onclick="document.getElementById('profilePicInput').click()" id="camBtn"
-              class="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-gray-900 hover:bg-orange-600 text-white border-2 border-white flex items-center justify-center text-[10px] shadow-sm transition">
+              class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-gradient-to-r from-gray-900 to-gray-700 hover:from-orange-500 hover:to-amber-500 text-white border-2 border-white flex items-center justify-center text-xs shadow-md transition-all duration-300 hover:scale-110">
         <i class="fa-solid fa-camera"></i>
       </button>
     </form>
 
-    <h1 class="text-xl font-bold text-gray-900 mt-3">{{ user.name }}</h1>
-    <p class="text-xs text-gray-500 mt-1 max-w-xs mx-auto leading-relaxed">
-      {{ user.email }} <br>
-      <span class="font-mono font-semibold text-orange-600">
-        {% if user.uid_number %}UID #{{ user.uid_number }} • {% endif %}Code: {{ user.referral_code }}
-      </span>
-    </p>
+    <h1 class="text-2xl font-bold text-gray-900 mt-3.5 tracking-tight">{{ user.name }}</h1>
+    <p class="text-xs text-gray-500 mt-1 leading-relaxed">{{ user.email }}</p>
+
+    <div class="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-white border border-orange-100 shadow-2xs text-[11px] font-mono font-bold text-orange-600">
+      {% if user.uid_number %}<span>UID #{{ user.uid_number }}</span><span class="text-gray-300">|</span>{% endif %}
+      <span>CODE: {{ user.referral_code }}</span>
+    </div>
   </div>
 
-  <!-- ৩. ৩-কলাম ক্লিন স্ট্যাটস (কার্ড ছাড়া ওপেন মিনিমাল ডিজাইন) -->
-  <div class="grid grid-cols-3 gap-2 text-center my-6 px-2">
-    <div>
+  <!-- ৩. গ্রেডিয়েন্ট ৩-কলাম স্ট্যাটস কার্ড -->
+  <div class="anim-up-2 my-6 bg-gradient-to-r from-orange-50/90 via-white to-amber-50/90 rounded-3xl p-4 border border-orange-200/70 shadow-sm grid grid-cols-3 gap-2 text-center">
+    <div class="p-2 rounded-2xl hover:bg-white/80 transition">
       <p class="text-lg font-bold text-gray-900">{{ "%.0f"|format(user.balance) }}৳</p>
-      <p class="text-[11px] text-gray-400 font-medium">ব্যালেন্স</p>
+      <p class="text-[11px] text-gray-500 font-semibold">ব্যালেন্স</p>
     </div>
-    <div>
-      <p class="text-lg font-bold text-gray-900">{{ referrals|length }}</p>
-      <p class="text-[11px] text-gray-400 font-medium">রেফারেল</p>
+    <div class="p-2 rounded-2xl border-x border-orange-100 hover:bg-white/80 transition">
+      <p class="text-lg font-bold text-orange-600">{{ referrals|length }}</p>
+      <p class="text-[11px] text-gray-500 font-semibold">রেফারেল</p>
     </div>
-    <div>
-      <p class="text-lg font-bold text-gray-900">{{ "%.0f"|format(user.total_earned) }}৳</p>
-      <p class="text-[11px] text-gray-400 font-medium">মোট আয়</p>
+    <div class="p-2 rounded-2xl hover:bg-white/80 transition">
+      <p class="text-lg font-bold text-emerald-600">{{ "%.0f"|format(user.total_earned) }}৳</p>
+      <p class="text-[11px] text-gray-500 font-semibold">মোট আয়</p>
     </div>
   </div>
 
-  <!-- ৪. Edit Profile Pill Button + Gear (Change Password) Button -->
-  <div class="flex items-center gap-2.5 mb-6">
+  <!-- ৪. Edit Profile (Gradient Pill) + Rotating Gear (Change Password) -->
+  <div class="flex items-center gap-3 mb-6 anim-up-2">
     <button type="button" onclick="openEditModal()"
-            class="flex-1 py-3.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white font-bold text-sm shadow-md transition">
-      Edit Profile
+            class="flex-1 py-3.5 rounded-full bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-sm shadow-lg shadow-gray-200 hover:shadow-orange-200 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2">
+      <i class="fa-solid fa-pen-to-square text-xs"></i>
+      <span>Edit Profile</span>
     </button>
     <button type="button" onclick="openPassModal()" title="Change Password"
-            class="w-12 h-12 rounded-full bg-white border border-gray-200 hover:border-orange-300 text-gray-700 hover:text-orange-600 shadow-2xs flex items-center justify-center transition shrink-0">
-      <i class="fa-solid fa-gear text-base"></i>
+            class="group w-12 h-12 rounded-full bg-gradient-to-br from-white to-orange-50 border border-orange-200 hover:border-orange-400 text-gray-700 hover:text-orange-600 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 shrink-0">
+      <i class="fa-solid fa-gear text-base group-hover:rotate-90 transition-transform duration-500"></i>
     </button>
   </div>
 
-  <!-- ৫. পাশাপাশি ২টি মিনি কার্ড (Wallet ও Referral Insights) -->
-  <div class="grid grid-cols-2 gap-3.5 mb-6">
-    <a href="/withdraw" class="bg-white rounded-2xl p-4 border border-orange-100/80 shadow-2xs hover:border-orange-300 transition block">
-      <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm mb-3">
+  <!-- ৫. পাশাপাশি ২টি অ্যানিমেটেড গ্রেডিয়েন্ট মিনি কার্ড (Wallet ও Referral) -->
+  <div class="grid grid-cols-2 gap-3.5 mb-7 anim-up-3">
+    <!-- Wallet Gradient Card -->
+    <a href="/withdraw"
+       class="relative overflow-hidden rounded-3xl p-4 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200/80 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 block group">
+      <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15 group-hover:scale-125 transition-transform duration-500"></div>
+      <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-sm mb-3">
         <i class="fa-solid fa-wallet"></i>
       </div>
-      <p class="text-sm font-bold text-gray-900">Wallet</p>
-      <p class="text-xs font-semibold text-gray-400 mt-0.5">{{ "%.2f"|format(user.balance) }}৳</p>
+      <p class="text-sm font-bold">Wallet</p>
+      <p class="text-xs font-semibold text-orange-50 mt-0.5">{{ "%.2f"|format(user.balance) }}৳</p>
     </a>
 
-    <button type="button" onclick="openRefModal()" class="bg-white rounded-2xl p-4 border border-orange-100/80 shadow-2xs hover:border-orange-300 transition text-left w-full">
-      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm mb-3">
+    <!-- Referral Insights Gradient Card -->
+    <button type="button" onclick="openRefModal()"
+            class="relative overflow-hidden rounded-3xl p-4 bg-gradient-to-br from-emerald-50 via-white to-teal-50 border border-emerald-200/80 shadow-md shadow-emerald-100/50 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 text-left w-full group">
+      <div class="absolute -right-4 -top-4 w-16 h-16 rounded-full bg-emerald-200/30 group-hover:scale-125 transition-transform duration-500"></div>
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center text-sm mb-3 shadow-xs">
         <i class="fa-solid fa-chart-line"></i>
       </div>
       <p class="text-sm font-bold text-gray-900">Referral</p>
-      <p class="text-xs font-semibold text-emerald-600 mt-0.5">+{{ "%.2f"|format(total_ref_comm) }}৳ Earned</p>
+      <p class="text-xs font-bold text-emerald-600 mt-0.5">+{{ "%.2f"|format(total_ref_comm) }}৳ Earned</p>
     </button>
   </div>
 
-  <!-- ৬. Recent Activity সেকশন (হুবহু স্ক্রিনশট স্টাইল) -->
-  <div>
+  <!-- ৬. Recent Activity অ্যানিমেটেড কার্ড লিস্ট -->
+  <div class="anim-up-4">
     <div class="flex items-center justify-between mb-3 px-1">
-      <h2 class="text-sm font-bold text-gray-900">Recent Activity</h2>
-      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন</a>
+      <h2 class="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-orange-500"></span> Recent Activity
+      </h2>
+      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন →</a>
     </div>
 
-    <div class="bg-white rounded-3xl border border-orange-100/80 shadow-2xs divide-y divide-gray-100 overflow-hidden">
+    <div class="bg-white rounded-3xl border border-orange-100 shadow-sm divide-y divide-gray-100 overflow-hidden">
       {% set acts = recent_tx|default([]) %}
       {% if acts %}
         {% for tx in acts %}
-        <div class="p-4 flex items-center justify-between gap-3">
+        <div class="p-4 flex items-center justify-between gap-3 hover:bg-gradient-to-r hover:from-orange-50/70 hover:to-transparent transition-all duration-200">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm shrink-0">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-sm shrink-0 shadow-2xs
+              {% if tx.amount >= 0 %}bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 border border-emerald-100
+              {% else %}bg-gradient-to-br from-orange-50 to-red-50 text-red-500 border border-red-100{% endif %}">
               <i class="fa-solid {% if tx.amount >= 0 %}fa-bolt{% else %}fa-arrow-up-right-from-square{% endif %}"></i>
             </div>
             <div class="min-w-0">
               <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">{{ tx.description }}</p>
-              <p class="text-[11px] text-gray-400 truncate mt-0.5">
-                {% if tx.amount >= 0 %}+{% endif %}{{ "%.2f"|format(tx.amount) }}৳ • {{ tx.type|upper }}
+              <p class="text-[11px] font-semibold mt-0.5 {% if tx.amount >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
+                {% if tx.amount >= 0 %}+{% endif %}{{ "%.2f"|format(tx.amount) }}৳ • <span class="text-gray-400">{{ tx.type|upper }}</span>
               </p>
             </div>
           </div>
-          <span class="text-[10px] text-gray-400 font-medium shrink-0">{{ tx.created_at[:10] }}</span>
+          <span class="text-[10px] text-gray-400 font-semibold bg-gray-50 px-2 py-1 rounded-lg shrink-0">{{ tx.created_at[:10] }}</span>
         </div>
         {% endfor %}
       {% elif referrals %}
         {% for r in referrals[:4] %}
-        <div class="p-4 flex items-center justify-between gap-3">
+        <div class="p-4 flex items-center justify-between gap-3 hover:bg-orange-50/40 transition">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center text-sm shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 text-orange-600 border border-orange-100 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-user-plus"></i>
             </div>
             <div class="min-w-0">
               <p class="text-xs sm:text-sm font-bold text-gray-900">New Referral</p>
-              <p class="text-[11px] text-gray-400 truncate mt-0.5">{{ r.name }} আপনার লিংকে জয়েন করেছে</p>
+              <p class="text-[11px] text-gray-500 truncate mt-0.5">{{ r.name }} আপনার লিংকে জয়েন করেছে</p>
             </div>
           </div>
-          <span class="text-[10px] text-gray-400 font-medium shrink-0">{{ r.created_at[:10] }}</span>
+          <span class="text-[10px] text-gray-400 font-semibold bg-gray-50 px-2 py-1 rounded-lg shrink-0">{{ r.created_at[:10] }}</span>
         </div>
         {% endfor %}
       {% else %}
-        <div class="p-6 text-center text-xs text-gray-400">
-          এখনো কোনো অ্যাক্টিভিটি নেই। কাজ শুরু করুন!
+        <div class="p-8 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-orange-500 flex items-center justify-center text-lg mb-2">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+          <p class="text-xs font-semibold text-gray-500">এখনো কোনো অ্যাক্টিভিটি নেই। কাজ শুরু করুন!</p>
         </div>
       {% endif %}
     </div>
@@ -153,53 +195,53 @@
 
 </div>
 
-<!-- পপআপ ১: Edit Profile Modal (নাম পরিবর্তন + প্রোফাইল ছবি আপলোড) -->
+<!-- পপআপ ১: Edit Profile Modal -->
 <div id="editModal" onclick="if(event.target===this) closeModal('editModal')"
-     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
-    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-      <h3 class="font-bold text-gray-900">Edit Profile</h3>
-      <button type="button" onclick="closeModal('editModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+     class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 modal-anim">
+    <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white flex items-center justify-between">
+      <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-user-pen"></i> Edit Profile</h3>
+      <button type="button" onclick="closeModal('editModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
         <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
 
-    <div class="mb-4 pb-4 border-b border-gray-100">
-      <p class="text-xs font-bold text-gray-500 mb-2">প্রোফাইল পিকচার পরিবর্তন</p>
-      <button type="button" onclick="document.getElementById('profilePicInput').click()"
-              class="w-full py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 text-xs font-bold transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-camera"></i> গ্যালারি থেকে ছবি আপলোড করুন
-      </button>
-    </div>
+    <div class="p-6">
+      <div class="mb-4 pb-4 border-b border-gray-100">
+        <p class="text-xs font-bold text-gray-500 mb-2">প্রোফাইল পিকচার পরিবর্তন</p>
+        <button type="button" onclick="document.getElementById('profilePicInput').click()"
+                class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50 hover:from-orange-100 hover:to-amber-100 text-orange-600 border border-orange-200 text-xs font-bold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-camera"></i> গ্যালারি থেকে ছবি আপলোড করুন
+        </button>
+      </div>
 
-    <form method="POST" action="/profile/update" class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-gray-600 mb-1.5">আপনার নাম</label>
-        <input type="text" name="name" value="{{ user.name }}" required
-               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm font-semibold" />
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal('editModal')" class="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">বাতিল</button>
-        <button type="submit" class="flex-1 py-2.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition">Save Changes</button>
-      </div>
-    </form>
+      <form method="POST" action="/profile/update" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1.5">আপনার নাম</label>
+          <input type="text" name="name" value="{{ user.name }}" required
+                 class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm font-semibold" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('editModal')" class="flex-1 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-md shadow-orange-200 hover:opacity-95 transition">Save Changes</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
-<!-- পপআপ ২: Change Password Modal (Gear বাটনে ক্লিক করলে খুলবে) -->
+<!-- পপআপ ২: Change Password Modal -->
 <div id="passModal" onclick="if(event.target===this) closeModal('passModal')"
-     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
-    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-      <h3 class="font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-lock text-orange-500"></i> Change Password
-      </h3>
-      <button type="button" onclick="closeModal('passModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+     class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 modal-anim">
+    <div class="bg-gradient-to-r from-gray-900 to-gray-800 p-5 text-white flex items-center justify-between">
+      <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-lock text-orange-400"></i> Change Password</h3>
+      <button type="button" onclick="closeModal('passModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
         <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
 
-    <form method="POST" action="/profile/change-password" class="space-y-3.5">
+    <form method="POST" action="/profile/change-password" class="p-6 space-y-3.5">
       <div>
         <label class="block text-xs font-bold text-gray-600 mb-1">বর্তমান পাসওয়ার্ড *</label>
         <input type="password" name="current_password" required placeholder="••••••••"
@@ -217,48 +259,48 @@
       </div>
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal('passModal')" class="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">বাতিল</button>
-        <button type="submit" class="flex-1 py-2.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition">Update Password</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-md shadow-orange-200 transition">Update Password</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- পপআপ ৩: Referral Link & Team Modal (Referral কার্ডে ক্লিক করলে খুলবে) -->
+<!-- পপআপ ৩: Referral Modal -->
 <div id="refModal" onclick="if(event.target===this) closeModal('refModal')"
-     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
-    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-      <h3 class="font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-gift text-orange-500"></i> রেফারেল প্রোগ্রাম
-      </h3>
-      <button type="button" onclick="closeModal('refModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+     class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 modal-anim">
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-white flex items-center justify-between">
+      <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-gift"></i> রেফারেল প্রোগ্রাম</h3>
+      <button type="button" onclick="closeModal('refModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
         <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
 
-    <p class="text-xs text-gray-500 mb-3 leading-relaxed">
-      প্রতি রেফারে পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>, বন্ধু পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং উইথড্রতে <b>{{ settings.withdraw_commission_percent|int }}% কমিশন</b>!
-    </p>
+    <div class="p-6">
+      <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+        প্রতি রেফারে পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>, বন্ধু পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং উইথড্রতে <b>{{ settings.withdraw_commission_percent|int }}% কমিশন</b>!
+      </p>
 
-    <div class="flex items-center gap-2 mb-4">
-      <input type="text" id="refLinkInput" value="{{ ref_link }}" readonly
-             class="flex-1 bg-orange-50/70 px-3 py-2 rounded-xl border border-orange-200 text-xs font-semibold text-gray-700 outline-none" />
-      <button type="button" onclick="copyRefBtn(this)" class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold">কপি</button>
-    </div>
-
-    <h4 class="text-[11px] font-bold text-gray-400 uppercase mb-2">টিম মেম্বার ({{ referrals|length }})</h4>
-    {% if referrals %}
-    <div class="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
-      {% for r in referrals %}
-      <div class="py-2 flex justify-between">
-        <span class="font-semibold text-gray-800">{{ r.name }}</span>
-        <span class="text-gray-400">{{ r.created_at[:10] }}</span>
+      <div class="flex items-center gap-2 mb-4">
+        <input type="text" id="refLinkInput" value="{{ ref_link }}" readonly
+               class="flex-1 bg-orange-50/70 px-3 py-2 rounded-xl border border-orange-200 text-xs font-semibold text-gray-700 outline-none" />
+        <button type="button" onclick="copyRefBtn(this)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-xs">কপি</button>
       </div>
-      {% endfor %}
+
+      <h4 class="text-[11px] font-bold text-gray-400 uppercase mb-2">টিম মেম্বার ({{ referrals|length }})</h4>
+      {% if referrals %}
+      <div class="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
+        {% for r in referrals %}
+        <div class="py-2 flex justify-between">
+          <span class="font-semibold text-gray-800">{{ r.name }}</span>
+          <span class="text-gray-400">{{ r.created_at[:10] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-xs text-gray-400 text-center py-3">এখনো কেউ জয়েন করেনি।</p>
+      {% endif %}
     </div>
-    {% else %}
-    <p class="text-xs text-gray-400 text-center py-3">এখনো কেউ জয়েন করেনি।</p>
-    {% endif %}
   </div>
 </div>
 {% endblock %}
