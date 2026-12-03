@@ -241,26 +241,68 @@ def history_page(request: Request):
     
 
 
-@router.get("/profile")
-def profile_page(request: Request):
+@router.post("/profile/photo")
+async def profile_photo_upload(request: Request, profile_image: UploadFile = File(None)):
     user = get_current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=303)
 
-    referrals = supabase.table("users").select("name, created_at").eq("referred_by", user["id"]).order("created_at", desc=True).execute().data or []
-    comm_res = supabase.table("referral_commissions").select("amount").eq("referrer_id", user["id"]).execute().data or []
-    total_ref_comm = sum(float(c["amount"]) for c in comm_res)
+    if not profile_image or not profile_image.filename:
+        return redirect_with_flash("/profile", "দয়া করে একটি ছবি সিলেক্ট করুন!", "error")
 
-    base_url = str(request.base_url).rstrip("/")
-    ref_link = f"{base_url}/join?ref={user['referral_code']}"
+    img_bytes = await profile_image.read()
+    if len(img_bytes) == 0:
+        return redirect_with_flash("/profile", "সঠিক ছবি আপলোড করুন!", "error")
 
-    return render(request, "profile.html", {
-        "user": user,
-        "referrals": referrals,
-        "total_ref_comm": round(total_ref_comm, 2),
-        "ref_link": ref_link,
-    })
+    up = await upload_to_imgbb(img_bytes)
+    if not up.get("url"):
+        return redirect_with_flash("/profile", "ছবি আপলোড ব্যর্থ হয়েছে! অ্যাডমিন প্যানেলে ImgBB API Key চেক করুন।", "error")
 
+    try:
+        supabase.table("users").update({"profile_pic": up["url"]}).eq("id", user["id"]).execute()
+    except Exception:
+        return redirect_with_flash("/profile", "ডাটাবেসে profile_pic কলাম পাওয়া যায়নি!", "error")
+
+    return redirect_with_flash("/profile", "প্রোফাইল পিকচার সফলভাবে আপডেট হয়েছে!", "success")
+
+
+@router.post("/profile/update")
+def profile_update(request: Request, name: str = Form(...)):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    clean_name = name.strip()
+    if not clean_name:
+        return redirect_with_flash("/profile", "নাম খালি রাখা যাবে না!", "error")
+
+    supabase.table("users").update({"name": clean_name}).eq("id", user["id"]).execute()
+    return redirect_with_flash("/profile", "আপনার নাম সফলভাবে পরিবর্তন হয়েছে!", "success")
+
+
+@router.post("/profile/change-password")
+def profile_change_password(
+    request: Request,
+    current_password: str = Form(...),
+    new_password: str = Form(...),
+    confirm_password: str = Form(...),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    if not verify_password(current_password, user["password_hash"]):
+        return redirect_with_flash("/profile", "বর্তমান পাসওয়ার্ডটি সঠিক নয়!", "error")
+
+    if len(new_password.strip()) < 6:
+        return redirect_with_flash("/profile", "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!", "error")
+
+    if new_password != confirm_password:
+        return redirect_with_flash("/profile", "নতুন পাসওয়ার্ড দুটি মিলেনি!", "error")
+
+    supabase.table("users").update({"password_hash": hash_password(new_password.strip())}).eq("id", user["id"]).execute()
+    return redirect_with_flash("/profile", "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!", "success")
+    
 
 def generate_simulated_withdraw():
     """
@@ -479,28 +521,6 @@ def api_live_stream(request: Request):
 
     return JSONResponse(generate_simulated_withdraw())    
 
-@router.post("/profile/update")
-def profile_update(
-    request: Request,
-    name: str = Form(...),
-    avatar: str = Form("av1"),
-    new_password: str = Form(""),
-):
-    user = get_current_user(request)
-    if not user:
-        return RedirectResponse("/login", status_code=303)
-
-    update_data = {"name": name.strip(), "avatar": avatar.strip() or "av1"}
-    if new_password.strip():
-        update_data["password_hash"] = hash_password(new_password.strip())
-
-    try:
-        supabase.table("users").update(update_data).eq("id", user["id"]).execute()
-    except Exception:
-        update_data.pop("avatar", None)
-        supabase.table("users").update(update_data).eq("id", user["id"]).execute()
-
-    return redirect_with_flash("/profile", "প্রোফাইল ও অ্যাভাটার আপডেট হয়েছে!", "success")
 # ========================
 # ৩. Micro Tasks, Typing Task, Google Map Review (/task, /task/{id})
 # ========================
