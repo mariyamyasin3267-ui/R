@@ -2,260 +2,263 @@
 {% block title %}প্রোফাইল — RushEarn{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto py-2 space-y-6">
+<div class="max-w-md mx-auto pb-6">
 
-  <!-- ১. প্রিমিয়াম কভার ও প্রোফাইল হেডার কার্ড -->
-  <div class="bg-white rounded-3xl border border-orange-100 shadow-xs overflow-hidden">
-    <!-- Top Gradient Cover Banner -->
-    <div class="h-28 sm:h-36 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-400 relative overflow-hidden">
-      <svg class="absolute right-0 top-0 h-full opacity-20 pointer-events-none" viewBox="0 0 300 120" fill="none">
-        <circle cx="240" cy="20" r="70" fill="white"/>
-        <circle cx="150" cy="110" r="50" fill="white"/>
-      </svg>
-      <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs border border-white/30 text-white text-[11px] font-bold uppercase">
-        {{ user.role }} ACCOUNT
-      </span>
-    </div>
+  <!-- ১. টপ মিনিমাল অ্যাকশন বার (Back, Share Referral, Logout/Menu) -->
+  <div class="flex items-center justify-between mb-4 pt-1">
+    <a href="/app" title="হোমে ফিরুন"
+       class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-orange-600 flex items-center justify-center transition">
+      <i class="fa-solid fa-arrow-left text-sm"></i>
+    </a>
 
-    <!-- Profile Info & Pic Upload -->
-    <div class="px-5 sm:px-8 pb-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-5">
-        <div class="flex items-end gap-4">
-          <!-- Profile Picture + Camera Upload Button -->
-          <form method="POST" action="/profile/photo" enctype="multipart/form-data" id="photoUploadForm" class="relative group shrink-0">
-            <input type="file" name="profile_image" id="profilePicInput" accept="image/*" class="hidden" onchange="submitProfilePhoto(this)" />
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-1.5 shadow-lg border border-orange-100">
-              {% if user.profile_pic %}
-                <img src="{{ user.profile_pic }}" id="profilePicImg" alt="Profile" class="w-full h-full object-cover rounded-2xl" />
-              {% else %}
-                <div id="profilePicFallback" class="w-full h-full rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-3xl font-bold">
-                  {{ user.name[0]|upper }}
-                </div>
-              {% endif %}
-            </div>
-            <!-- Camera Trigger Button -->
-            <button type="button" onclick="document.getElementById('profilePicInput').click()" id="camBtn"
-                    title="প্রোফাইল পিকচার পরিবর্তন করুন"
-                    class="absolute -bottom-1 -right-1 w-9 h-9 rounded-xl bg-gray-900 hover:bg-orange-600 text-white border-2 border-white shadow-md flex items-center justify-center text-xs transition">
-              <i class="fa-solid fa-camera"></i>
-            </button>
-          </form>
-
-          <!-- Name & UID -->
-          <div class="pb-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">{{ user.name }}</h1>
-              <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">
-                <i class="fa-solid fa-circle-check mr-0.5"></i> Verified
-              </span>
-            </div>
-            <p class="text-xs text-gray-500 truncate mt-0.5">{{ user.email }}</p>
-            {% if user.uid_number %}
-            <p class="text-[11px] font-mono font-bold text-orange-600 mt-1">UID: #{{ user.uid_number }}</p>
-            {% endif %}
-          </div>
-        </div>
-
-        <!-- Quick Action Pills -->
-        <div class="flex items-center gap-2">
-          <a href="/withdraw" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition">
-            <i class="fa-solid fa-wallet mr-1"></i> Withdraw
-          </a>
-          <a href="/logout" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i> লগআউট
-          </a>
-        </div>
-      </div>
-
-      <!-- 3 Stats Row -->
-      <div class="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
-        <div class="p-3 sm:p-4 rounded-2xl bg-orange-50/60 border border-orange-100 text-center">
-          <p class="text-[11px] font-semibold text-gray-500">বর্তমান ব্যালেন্স</p>
-          <p class="text-base sm:text-xl font-bold text-orange-600 mt-0.5">{{ "%.2f"|format(user.balance) }}৳</p>
-        </div>
-        <div class="p-3 sm:p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-center">
-          <p class="text-[11px] font-semibold text-gray-500">মোট আয়</p>
-          <p class="text-base sm:text-xl font-bold text-emerald-600 mt-0.5">{{ "%.2f"|format(user.total_earned) }}৳</p>
-        </div>
-        <div class="p-3 sm:p-4 rounded-2xl bg-gray-50 border border-gray-100 text-center">
-          <p class="text-[11px] font-semibold text-gray-500">মোট উইথড্র</p>
-          <p class="text-base sm:text-xl font-bold text-gray-900 mt-0.5">{{ "%.2f"|format(user.total_withdrawn) }}৳</p>
-        </div>
-      </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="copyShareLink(this)" title="রেফারেল লিংক শেয়ার করুন"
+              class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-orange-600 flex items-center justify-center transition">
+        <i class="fa-solid fa-share-nodes text-sm"></i>
+      </button>
+      <a href="/logout" title="লগআউট"
+         class="w-10 h-10 rounded-full bg-white border border-orange-100 shadow-2xs text-gray-700 hover:text-red-500 flex items-center justify-center transition">
+        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+      </a>
     </div>
   </div>
 
-  <!-- ২. অ্যাকাউন্ট সেটিংস ও রেফারেল সেকশন -->
-  <div class="grid md:grid-cols-2 gap-6">
-
-    <!-- বাম পাশ: অ্যাকাউন্ট তথ্য (Edit ক্লিকে নাম পরিবর্তন + Change Password পপআপ) -->
-    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs flex flex-col justify-between">
-      <div>
-        <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <i class="fa-solid fa-user-gear text-orange-500"></i> অ্যাকাউন্ট ও সিকিউরিটি
-        </h2>
-
-        <div class="space-y-4">
-          <!-- Name Row with Inline Edit Toggle -->
-          <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
-            <div class="flex items-center justify-between" id="nameViewBox">
-              <div>
-                <p class="text-[11px] font-bold text-gray-400 uppercase">আপনার নাম</p>
-                <p class="text-sm font-bold text-gray-900 mt-0.5">{{ user.name }}</p>
-              </div>
-              <button type="button" onclick="toggleNameEdit(true)"
-                      class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                <i class="fa-solid fa-pen"></i> Edit
-              </button>
-            </div>
-
-            <!-- Hidden Inline Edit Form -->
-            <form method="POST" action="/profile/update" id="nameEditForm" class="hidden space-y-2.5">
-              <label class="block text-[11px] font-bold text-orange-600 uppercase">নতুন নাম লিখুন</label>
-              <input type="text" name="name" value="{{ user.name }}" required
-                     class="w-full px-3.5 py-2 rounded-xl bg-white border border-orange-300 focus:border-orange-500 outline-none text-sm font-semibold" />
-              <div class="flex gap-2">
-                <button type="submit" class="px-4 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">
-                  Save
-                </button>
-                <button type="button" onclick="toggleNameEdit(false)" class="px-4 py-1.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold transition">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Email Row -->
-          <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex items-center justify-between">
-            <div class="min-w-0">
-              <p class="text-[11px] font-bold text-gray-400 uppercase">ইমেইল অ্যাড্রেস</p>
-              <p class="text-sm font-bold text-gray-800 truncate mt-0.5">{{ user.email }}</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-600 text-[10px] font-bold shrink-0">সংযুক্ত</span>
-          </div>
-
-          <!-- Password Change Row -> Opens Popup Modal -->
-          <div class="p-4 rounded-2xl bg-orange-50/60 border border-orange-100 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-[11px] font-bold text-gray-500 uppercase">অ্যাকাউন্ট পাসওয়ার্ড</p>
-              <p class="text-sm font-bold text-gray-800 tracking-widest mt-0.5">••••••••</p>
-            </div>
-            <button type="button" onclick="openPassModal()"
-                    class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-xs">
-              <i class="fa-solid fa-key"></i> Change Password
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
-        <span><i class="fa-regular fa-calendar mr-1"></i> জয়েন তারিখ: {{ user.created_at[:10] }}</span>
-        <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-mobile-screen mr-1"></i>Device Verified</span>
-      </div>
-    </div>
-
-    <!-- ডান পাশ: রেফারেল প্রোগ্রাম ও টিম -->
-    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs flex flex-col justify-between">
-      <div>
-        <h2 class="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2">
-          <i class="fa-solid fa-gift text-orange-500"></i> রেফার করে আয় করুন
-        </h2>
-        <p class="text-xs text-gray-500 mb-4 leading-relaxed">
-          প্রতি রেফারে আপনি পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>, আপনার বন্ধু পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং তার প্রতিটি উইথড্রতে পাবেন <b>{{ settings.withdraw_commission_percent|int }}% কমিশন!</b>
-        </p>
-
-        <div class="p-4 rounded-2xl bg-orange-50/80 border border-orange-200 mb-4">
-          <p class="text-[11px] font-bold text-orange-700 mb-1.5">আপনার রেফারেল লিংক:</p>
-          <div class="flex items-center gap-2">
-            <input type="text" id="refLinkInput" value="{{ ref_link }}" readonly
-                   class="flex-1 bg-white px-3 py-2 rounded-xl border border-orange-200 text-xs font-semibold text-gray-700 outline-none" />
-            <button type="button" onclick="copyRef(this)" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition shrink-0">
-              কপি
-            </button>
-          </div>
-          <p class="text-xs text-gray-600 mt-2.5">রেফার কোড: <b class="text-orange-600 select-all bg-white px-2.5 py-0.5 rounded-lg border border-orange-200">{{ user.referral_code }}</b></p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mb-5 text-center">
-          <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-100">
-            <p class="text-xl font-bold text-gray-900">{{ referrals|length }}</p>
-            <p class="text-[11px] text-gray-500 font-semibold">মোট রেফার</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
-            <p class="text-xl font-bold text-emerald-600">{{ "%.2f"|format(total_ref_comm) }}৳</p>
-            <p class="text-[11px] text-gray-500 font-semibold">রেফারেল আয়</p>
-          </div>
-        </div>
-
-        <h3 class="text-xs font-bold text-gray-500 uppercase mb-2">আপনার রেফারেল টিম ({{ referrals|length }})</h3>
-        {% if referrals %}
-        <div class="max-h-40 overflow-y-auto divide-y divide-gray-100 text-sm pr-1">
-          {% for r in referrals %}
-          <div class="py-2.5 flex justify-between items-center">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-bold">{{ r.name[0]|upper }}</div>
-              <span class="font-semibold text-gray-700 text-xs sm:text-sm">{{ r.name }}</span>
-            </div>
-            <span class="text-[11px] text-gray-400">{{ r.created_at[:10] }}</span>
-          </div>
-          {% endfor %}
-        </div>
+  <!-- ২. সেন্টার্ড গোল প্রোফাইল ছবি + ব্যাজ + নাম + বায়ো -->
+  <div class="text-center">
+    <form method="POST" action="/profile/photo" enctype="multipart/form-data" id="photoUploadForm" class="relative inline-block">
+      <input type="file" name="profile_image" id="profilePicInput" accept="image/*" class="hidden" onchange="submitProfilePhoto(this)" />
+      
+      <div onclick="document.getElementById('profilePicInput').click()"
+           class="w-24 h-24 mx-auto rounded-full bg-white p-1 border-2 border-orange-100 shadow-sm cursor-pointer overflow-hidden hover:scale-105 transition">
+        {% if user.profile_pic %}
+          <img src="{{ user.profile_pic }}" alt="Profile" class="w-full h-full object-cover rounded-full" />
         {% else %}
-        <p class="text-xs text-gray-400 py-4 text-center bg-gray-50 rounded-2xl">এখনো কেউ আপনার লিংকে জয়েন করেনি।</p>
+          <div class="w-full h-full rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-3xl font-bold">
+            {{ user.name[0]|upper }}
+          </div>
         {% endif %}
       </div>
+
+      <!-- Small Dark Camera Badge (স্ক্রিনশটের মতো নিচে ডান কোণায়) -->
+      <button type="button" onclick="document.getElementById('profilePicInput').click()" id="camBtn"
+              class="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-gray-900 hover:bg-orange-600 text-white border-2 border-white flex items-center justify-center text-[10px] shadow-sm transition">
+        <i class="fa-solid fa-camera"></i>
+      </button>
+    </form>
+
+    <h1 class="text-xl font-bold text-gray-900 mt-3">{{ user.name }}</h1>
+    <p class="text-xs text-gray-500 mt-1 max-w-xs mx-auto leading-relaxed">
+      {{ user.email }} <br>
+      <span class="font-mono font-semibold text-orange-600">
+        {% if user.uid_number %}UID #{{ user.uid_number }} • {% endif %}Code: {{ user.referral_code }}
+      </span>
+    </p>
+  </div>
+
+  <!-- ৩. ৩-কলাম ক্লিন স্ট্যাটস (কার্ড ছাড়া ওপেন মিনিমাল ডিজাইন) -->
+  <div class="grid grid-cols-3 gap-2 text-center my-6 px-2">
+    <div>
+      <p class="text-lg font-bold text-gray-900">{{ "%.0f"|format(user.balance) }}৳</p>
+      <p class="text-[11px] text-gray-400 font-medium">ব্যালেন্স</p>
+    </div>
+    <div>
+      <p class="text-lg font-bold text-gray-900">{{ referrals|length }}</p>
+      <p class="text-[11px] text-gray-400 font-medium">রেফারেল</p>
+    </div>
+    <div>
+      <p class="text-lg font-bold text-gray-900">{{ "%.0f"|format(user.total_earned) }}৳</p>
+      <p class="text-[11px] text-gray-400 font-medium">মোট আয়</p>
+    </div>
+  </div>
+
+  <!-- ৪. Edit Profile Pill Button + Gear (Change Password) Button -->
+  <div class="flex items-center gap-2.5 mb-6">
+    <button type="button" onclick="openEditModal()"
+            class="flex-1 py-3.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white font-bold text-sm shadow-md transition">
+      Edit Profile
+    </button>
+    <button type="button" onclick="openPassModal()" title="Change Password"
+            class="w-12 h-12 rounded-full bg-white border border-gray-200 hover:border-orange-300 text-gray-700 hover:text-orange-600 shadow-2xs flex items-center justify-center transition shrink-0">
+      <i class="fa-solid fa-gear text-base"></i>
+    </button>
+  </div>
+
+  <!-- ৫. পাশাপাশি ২টি মিনি কার্ড (Wallet ও Referral Insights) -->
+  <div class="grid grid-cols-2 gap-3.5 mb-6">
+    <a href="/withdraw" class="bg-white rounded-2xl p-4 border border-orange-100/80 shadow-2xs hover:border-orange-300 transition block">
+      <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm mb-3">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <p class="text-sm font-bold text-gray-900">Wallet</p>
+      <p class="text-xs font-semibold text-gray-400 mt-0.5">{{ "%.2f"|format(user.balance) }}৳</p>
+    </a>
+
+    <button type="button" onclick="openRefModal()" class="bg-white rounded-2xl p-4 border border-orange-100/80 shadow-2xs hover:border-orange-300 transition text-left w-full">
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm mb-3">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <p class="text-sm font-bold text-gray-900">Referral</p>
+      <p class="text-xs font-semibold text-emerald-600 mt-0.5">+{{ "%.2f"|format(total_ref_comm) }}৳ Earned</p>
+    </button>
+  </div>
+
+  <!-- ৬. Recent Activity সেকশন (হুবহু স্ক্রিনশট স্টাইল) -->
+  <div>
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h2 class="text-sm font-bold text-gray-900">Recent Activity</h2>
+      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন</a>
     </div>
 
+    <div class="bg-white rounded-3xl border border-orange-100/80 shadow-2xs divide-y divide-gray-100 overflow-hidden">
+      {% set acts = recent_tx|default([]) %}
+      {% if acts %}
+        {% for tx in acts %}
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid {% if tx.amount >= 0 %}fa-bolt{% else %}fa-arrow-up-right-from-square{% endif %}"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">{{ tx.description }}</p>
+              <p class="text-[11px] text-gray-400 truncate mt-0.5">
+                {% if tx.amount >= 0 %}+{% endif %}{{ "%.2f"|format(tx.amount) }}৳ • {{ tx.type|upper }}
+              </p>
+            </div>
+          </div>
+          <span class="text-[10px] text-gray-400 font-medium shrink-0">{{ tx.created_at[:10] }}</span>
+        </div>
+        {% endfor %}
+      {% elif referrals %}
+        {% for r in referrals[:4] %}
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-gray-900">New Referral</p>
+              <p class="text-[11px] text-gray-400 truncate mt-0.5">{{ r.name }} আপনার লিংকে জয়েন করেছে</p>
+            </div>
+          </div>
+          <span class="text-[10px] text-gray-400 font-medium shrink-0">{{ r.created_at[:10] }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="p-6 text-center text-xs text-gray-400">
+          এখনো কোনো অ্যাক্টিভিটি নেই। কাজ শুরু করুন!
+        </div>
+      {% endif %}
+    </div>
   </div>
+
 </div>
 
-<!-- ৩. পাসওয়ার্ড পরিবর্তনের Popup Modal -->
-<div id="passModal" onclick="if(event.target===this) closePassModal()"
+<!-- পপআপ ১: Edit Profile Modal (নাম পরিবর্তন + প্রোফাইল ছবি আপলোড) -->
+<div id="editModal" onclick="if(event.target===this) closeModal('editModal')"
      class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-orange-100">
-    <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
-          <i class="fa-solid fa-lock"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-base">পাসওয়ার্ড পরিবর্তন করুন</h3>
-          <p class="text-[11px] text-orange-100">নিরাপত্তার জন্য শক্তিশালী পাসওয়ার্ড দিন</p>
-        </div>
-      </div>
-      <button type="button" onclick="closePassModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
-        <i class="fa-solid fa-xmark"></i>
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <h3 class="font-bold text-gray-900">Edit Profile</h3>
+      <button type="button" onclick="closeModal('editModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
 
-    <form method="POST" action="/profile/change-password" class="p-6 space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-gray-600 mb-1">বর্তমান পাসওয়ার্ড *</label>
-        <input type="password" name="current_password" required placeholder="আগের পাসওয়ার্ড দিন"
-               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
-      </div>
+    <div class="mb-4 pb-4 border-b border-gray-100">
+      <p class="text-xs font-bold text-gray-500 mb-2">প্রোফাইল পিকচার পরিবর্তন</p>
+      <button type="button" onclick="document.getElementById('profilePicInput').click()"
+              class="w-full py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 text-xs font-bold transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-camera"></i> গ্যালারি থেকে ছবি আপলোড করুন
+      </button>
+    </div>
 
+    <form method="POST" action="/profile/update" class="space-y-4">
       <div>
-        <label class="block text-xs font-bold text-gray-600 mb-1">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
-        <input type="password" name="new_password" required minlength="6" placeholder="নতুন পাসওয়ার্ড লিখুন"
-               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">আপনার নাম</label>
+        <input type="text" name="name" value="{{ user.name }}" required
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm font-semibold" />
       </div>
-
-      <div>
-        <label class="block text-xs font-bold text-gray-600 mb-1">নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
-        <input type="password" name="confirm_password" required minlength="6" placeholder="পুনরায় নতুন পাসওয়ার্ড দিন"
-               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
-      </div>
-
-      <div class="flex gap-2.5 pt-2">
-        <button type="button" onclick="closePassModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
-          বাতিল
-        </button>
-        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
-          আপডেট করুন
-        </button>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('editModal')" class="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">বাতিল</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition">Save Changes</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- পপআপ ২: Change Password Modal (Gear বাটনে ক্লিক করলে খুলবে) -->
+<div id="passModal" onclick="if(event.target===this) closeModal('passModal')"
+     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <h3 class="font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-lock text-orange-500"></i> Change Password
+      </h3>
+      <button type="button" onclick="closeModal('passModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <form method="POST" action="/profile/change-password" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">বর্তমান পাসওয়ার্ড *</label>
+        <input type="password" name="current_password" required placeholder="••••••••"
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">নতুন পাসওয়ার্ড *</label>
+        <input type="password" name="new_password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+        <input type="password" name="confirm_password" required minlength="6" placeholder="পুনরায় দিন"
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('passModal')" class="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">বাতিল</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-full bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- পপআপ ৩: Referral Link & Team Modal (Referral কার্ডে ক্লিক করলে খুলবে) -->
+<div id="refModal" onclick="if(event.target===this) closeModal('refModal')"
+     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <h3 class="font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-gift text-orange-500"></i> রেফারেল প্রোগ্রাম
+      </h3>
+      <button type="button" onclick="closeModal('refModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <p class="text-xs text-gray-500 mb-3 leading-relaxed">
+      প্রতি রেফারে পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>, বন্ধু পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং উইথড্রতে <b>{{ settings.withdraw_commission_percent|int }}% কমিশন</b>!
+    </p>
+
+    <div class="flex items-center gap-2 mb-4">
+      <input type="text" id="refLinkInput" value="{{ ref_link }}" readonly
+             class="flex-1 bg-orange-50/70 px-3 py-2 rounded-xl border border-orange-200 text-xs font-semibold text-gray-700 outline-none" />
+      <button type="button" onclick="copyRefBtn(this)" class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold">কপি</button>
+    </div>
+
+    <h4 class="text-[11px] font-bold text-gray-400 uppercase mb-2">টিম মেম্বার ({{ referrals|length }})</h4>
+    {% if referrals %}
+    <div class="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
+      {% for r in referrals %}
+      <div class="py-2 flex justify-between">
+        <span class="font-semibold text-gray-800">{{ r.name }}</span>
+        <span class="text-gray-400">{{ r.created_at[:10] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-xs text-gray-400 text-center py-3">এখনো কেউ জয়েন করেনি।</p>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
@@ -266,39 +269,39 @@
     if (input.files && input.files[0]) {
       const btn = document.getElementById('camBtn');
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-      btn.disabled = true;
       document.getElementById('photoUploadForm').submit();
     }
   }
 
-  function toggleNameEdit(show) {
-    document.getElementById('nameViewBox').classList.toggle('hidden', show);
-    document.getElementById('nameEditForm').classList.toggle('hidden', !show);
+  function openEditModal() {
+    const m = document.getElementById('editModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
   }
-
   function openPassModal() {
     const m = document.getElementById('passModal');
-    m.classList.remove('hidden');
-    m.classList.add('flex');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function openRefModal() {
+    const m = document.getElementById('refModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    m.classList.add('hidden'); m.classList.remove('flex');
   }
 
-  function closePassModal() {
-    const m = document.getElementById('passModal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
+  function copyShareLink(btn) {
+    navigator.clipboard.writeText("{{ ref_link }}");
+    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500 text-sm"></i>';
+    setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-share-nodes text-sm"></i>', 1800);
   }
 
-  function copyRef(btn) {
+  function copyRefBtn(btn) {
     const inp = document.getElementById('refLinkInput');
     inp.select();
     navigator.clipboard.writeText(inp.value);
-    const old = btn.innerText;
     btn.innerText = 'কপি ✓';
-    btn.classList.replace('bg-orange-500', 'bg-emerald-500');
-    setTimeout(() => {
-      btn.innerText = old;
-      btn.classList.replace('bg-emerald-500', 'bg-orange-500');
-    }, 2000);
+    setTimeout(() => btn.innerText = 'কপি', 1800);
   }
 </script>
 {% endblock %}
