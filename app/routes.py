@@ -238,6 +238,28 @@ def history_page(request: Request):
         "withdrawals": withdrawals,
         "task_submissions": task_subs,
     })
+
+@router.get("/profile")
+def profile_page(request: Request):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    referrals = supabase.table("users").select("name, created_at").eq("referred_by", user["id"]).order("created_at", desc=True).execute().data or []
+    comm_res = supabase.table("referral_commissions").select("amount").eq("referrer_id", user["id"]).execute().data or []
+    total_ref_comm = sum(float(c["amount"]) for c in comm_res)
+    recent_tx = supabase.table("transactions").select("*").eq("user_id", user["id"]).order("created_at", desc=True).limit(5).execute().data or []
+
+    base_url = str(request.base_url).rstrip("/")
+    ref_link = f"{base_url}/join?ref={user['referral_code']}"
+
+    return render(request, "profile.html", {
+        "user": user,
+        "referrals": referrals,
+        "total_ref_comm": round(total_ref_comm, 2),
+        "recent_tx": recent_tx,
+        "ref_link": ref_link,
+    })
     
 
 
