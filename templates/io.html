@@ -2,10 +2,10 @@
 {% block title %}টাকা কীভাবে দেই? — RushEarn ট্রান্সপারেন্সি{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto py-2">
+<div class="max-w-5xl mx-auto py-2 space-y-12">
 
-  <!-- ১. হিরো সেকশন: প্রধান প্রশ্ন + হাইলাইট গ্যারান্টি -->
-  <section class="py-6 sm:py-10 grid lg:grid-cols-2 gap-10 items-center">
+  <!-- ১. হিরো সেকশন: প্রধান প্রশ্ন + হাইলাইট গ্যারান্টি + SVG ডায়াগ্রাম -->
+  <section class="pt-4 sm:pt-8 grid lg:grid-cols-2 gap-10 items-center">
     <div>
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold mb-4">
         <i class="fa-solid fa-magnifying-glass-dollar"></i> ১০০% স্বচ্ছ বিজনেস মডেল
@@ -16,7 +16,7 @@
       </h1>
 
       <p class="mt-4 text-gray-600 text-sm sm:text-base leading-relaxed">
-        না! কোনো টাকা আকাশ থেকে পড়ে না এবং আমরা কোনো ভুয়া লটারিও চালাই না। <b>RushEarn</b> একটি বাস্তব ডিজিটাল সার্ভিস এজেন্সির মতো কাজ করে—যেখানে দেশ ও বিদেশের ক্লায়েন্টদের কাজ করিয়ে সেই আয়ের অংশ আপনাদের মাঝে বণ্টন করা হয়।
+        না! কোনো টাকা আকাশ থেকে পড়ে না এবং আমরা কোনো ভুয়া লটারিও চালাই না। <b>RushEarn</b> একটি বাস্তব ডিজিটাল সার্ভিস ও মার্কেটিং এজেন্সির মতো কাজ করে—যেখানে দেশ ও বিদেশের ক্লায়েন্টদের কাজ করিয়ে সেই আয়ের মূল অংশ আপনাদের মাঝে বণ্টন করা হয়।
       </p>
 
       <!-- Highlighted Zero Deposit Guarantee Box -->
@@ -25,7 +25,7 @@
           <i class="fa-solid fa-shield-check"></i>
         </div>
         <div>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-bold uppercase mb-1">১০০% গ্যারান্টি</span>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-bold uppercase mb-1">১০০% পেমেন্ট গ্যারান্টি</span>
           <p class="font-bold text-sm sm:text-base leading-snug">
             আপনি ১০০% ফ্রীতে, কোনো ডিপোজিট ছাড়াই Withdraw করতে পারবেন — গ্যারান্টি!
           </p>
@@ -34,15 +34,15 @@
 
       <div class="mt-6 flex flex-wrap gap-3">
         {% if user %}
-          <a href="/work" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
+          <a href="/work" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
             <i class="fa-solid fa-bolt mr-1.5"></i> কাজ শুরু করুন
           </a>
         {% else %}
-          <a href="/join" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
+          <a href="/join" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
             <i class="fa-solid fa-bolt mr-1.5"></i> ফ্রি অ্যাকাউন্ট খুলুন
           </a>
         {% endif %}
-        <a href="/live-payouts" class="px-6 py-3 rounded-2xl bg-white border border-orange-200 text-gray-800 font-bold text-sm hover:bg-orange-50 transition">
+        <a href="/live-payouts" class="px-6 py-3.5 rounded-2xl bg-white border border-orange-200 text-gray-800 font-bold text-sm hover:bg-orange-50 transition">
           <i class="fa-solid fa-tower-broadcast text-emerald-500 mr-1.5"></i> লাইভ পেমেন্ট দেখুন
         </a>
       </div>
@@ -51,44 +51,35 @@
     <!-- Custom SVG Revenue Ecosystem Diagram -->
     <div class="bg-gradient-to-br from-orange-100/80 via-amber-50 to-white p-6 rounded-3xl border border-orange-200 shadow-xl shadow-orange-100/50">
       <svg viewBox="0 0 420 310" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Soft Glow -->
         <circle cx="210" cy="155" r="115" fill="#FFEDD5" opacity="0.5"/>
-
-        <!-- Connecting Flow Lines -->
         <path d="M105 70 C145 70, 155 135, 190 145" stroke="#FB923C" stroke-width="2.5" stroke-dasharray="5 4"/>
         <path d="M105 155 L180 155" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 4"/>
         <path d="M105 240 C145 240, 155 175, 190 165" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="5 4"/>
         <path d="M245 155 L305 155" stroke="#F97316" stroke-width="3.5"/>
         <polygon points="303,148 316,155 303,162" fill="#F97316"/>
 
-        <!-- Left Sources -->
-        <!-- 1. Global Clients -->
         <rect x="18" y="42" width="118" height="52" rx="14" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2"/>
         <circle cx="42" cy="68" r="12" fill="#FFF7ED"/>
         <text x="36" y="72" fill="#EA580C" font-size="11" font-weight="bold">🌐</text>
         <text x="60" y="65" fill="#1F2937" font-size="10" font-weight="bold">Foreign</text>
         <text x="60" y="79" fill="#6B7280" font-size="9">Clients & Tasks</text>
 
-        <!-- 2. Map & Accounts -->
         <rect x="18" y="129" width="118" height="52" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="2"/>
         <circle cx="42" cy="155" r="12" fill="#ECFDF5"/>
         <text x="36" y="159" fill="#059669" font-size="11" font-weight="bold">📍</text>
         <text x="60" y="152" fill="#1F2937" font-size="10" font-weight="bold">Map Review</text>
         <text x="60" y="166" fill="#6B7280" font-size="9">&amp; Account Sell</text>
 
-        <!-- 3. Crypto Investment -->
         <rect x="18" y="216" width="118" height="52" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
         <circle cx="42" cy="242" r="12" fill="#EFF6FF"/>
         <text x="37" y="246" fill="#2563EB" font-size="11" font-weight="bold">₿</text>
         <text x="60" y="239" fill="#1F2937" font-size="10" font-weight="bold">Crypto Market</text>
         <text x="60" y="253" fill="#6B7280" font-size="9">Profit Share</text>
 
-        <!-- Center RushEarn Hub -->
         <circle cx="212" cy="155" r="42" fill="url(#hubGrad)" stroke="#FFFFFF" stroke-width="4"/>
         <path d="M216 135L201 157H211L208 175L223 153H213L216 135Z" fill="#FFFFFF"/>
         <text x="185" y="212" fill="#9A3412" font-size="10" font-weight="bold">RushEarn Hub</text>
 
-        <!-- Right User Payout Box -->
         <rect x="318" y="96" width="90" height="118" rx="18" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
         <circle cx="363" cy="128" r="18" fill="#DCFCE7"/>
         <path d="M355 128L360 133L371 122" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -108,8 +99,8 @@
     </div>
   </section>
 
-  <!-- ২. আমাদের ৪টি মূল আয়ের উৎস (যেভাবে আমরা টাকা উপার্জন করি) -->
-  <section class="py-8">
+  <!-- ২. আমাদের ৪টি মূল আয়ের উৎস -->
+  <section>
     <div class="text-center max-w-2xl mx-auto mb-8">
       <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">আসল সত্য জানুন</span>
       <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-3">আমাদের আয়ের ৪টি প্রধান উৎস</h2>
@@ -117,7 +108,6 @@
     </div>
 
     <div class="grid sm:grid-cols-2 gap-5">
-      <!-- Source 1: Foreign & Local Clients -->
       <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs hover:shadow-md transition">
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0">
@@ -135,7 +125,6 @@
         </div>
       </div>
 
-      <!-- Source 2: Google Map Review -->
       <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs hover:shadow-md transition">
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
@@ -153,7 +142,6 @@
         </div>
       </div>
 
-      <!-- Source 3: Account Selling -->
       <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs hover:shadow-md transition">
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
@@ -171,7 +159,6 @@
         </div>
       </div>
 
-      <!-- Source 4: Package & Crypto Investment -->
       <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs hover:shadow-md transition">
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
@@ -191,39 +178,178 @@
     </div>
   </section>
 
-  <!-- ৩. ফ্রি ইউজার বনাম ভুয়া সাইট পার্থক্য -->
-  <section class="py-6">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-orange-100 shadow-xs grid md:grid-cols-2 gap-6 items-center">
+  <!-- ৩. আয় বণ্টনের স্বচ্ছ হিসাব (Visual Breakdown) -->
+  <section class="bg-white rounded-3xl p-6 sm:p-8 border border-orange-100 shadow-xs">
+    <div class="grid md:grid-cols-2 gap-8 items-center">
       <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">কেন RushEarn অন্য সব সাইট থেকে আলাদা?</h2>
-        <ul class="space-y-3 text-xs sm:text-sm text-gray-700">
-          <li class="flex items-start gap-2.5">
-            <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
-            <span><b>বিনা ডিপোজিটে উইথড্র:</b> কোনো প্যাকেজ না কিনেও সাধারণ কাজ করে শর্ত পূরণ করলেই ১০০% Withdraw পাবেন।</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
-            <span><b>অপশনাল Boost প্যাক:</b> প্যাকেজ নেওয়া কখনোই বাধ্যতামূলক নয়—শুধু দ্রুত ও বাড়তি মুনাফা চাইলে নেবেন।</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
-            <span><b>লাইভ পেমেন্ট ও রিভিউ:</b> সাইটেই রিয়েল-টাইম উইথড্র ফিড ও ইউজার রিভিউ সরাসরি যাচাই করার সুবিধা।</span>
-          </li>
-        </ul>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">হিসাবের স্বচ্ছতা</span>
+        <h2 class="text-2xl font-bold text-gray-900 mt-3">ক্লায়েন্টের ১০০ টাকা কীভাবে ভাগ হয়?</h2>
+        <p class="text-xs sm:text-sm text-gray-500 mt-2 leading-relaxed">
+          আমরা বিশ্বাস করি ইউজারদের কাছে সবকিছু পরিষ্কার থাকলে তবেই দীর্ঘমেয়াদি বিশ্বাস তৈরি হয়। ক্লায়েন্ট প্রজেক্ট থেকে আসা প্রতিটি ১০০ টাকার বণ্টন দেখুন:
+        </p>
+
+        <div class="mt-6 space-y-4">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-gray-800">ইউজার পেমেন্ট (টাস্ক, ভিডিও ও সেল)</span>
+              <span class="text-emerald-600">৭০%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-gray-800">রেফারেল কমিশন ও ডেইলি বোনাস</span>
+              <span class="text-orange-600">১৫%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-orange-500 rounded-full" style="width: 15%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-gray-800">সার্ভার, ডাটাবেস ও সাপোর্ট খরচ</span>
+              <span class="text-amber-600">১০%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-gray-800">RushEarn প্ল্যাটফর্ম প্রফিট</span>
+              <span class="text-blue-600">৫%</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-500 rounded-full" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl p-6 text-white text-center shadow-lg shadow-orange-200">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/20 flex items-center justify-center text-2xl mb-3">
-          <i class="fa-solid fa-handshake"></i>
+      <!-- Comparison Box: Fake Sites vs RushEarn -->
+      <div class="space-y-3">
+        <div class="p-4 rounded-2xl bg-red-50/70 border border-red-100">
+          <h4 class="font-bold text-sm text-red-700 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-triangle-exclamation"></i> সাধারণ ভুয়া ও স্ক্যাম সাইট
+          </h4>
+          <ul class="space-y-1.5 text-xs text-red-700/90">
+            <li><i class="fa-solid fa-xmark mr-1.5"></i>কাজের আগে বাধ্যতামূলক টাকা ডিপোজিট চায়</li>
+            <li><i class="fa-solid fa-xmark mr-1.5"></i>আয়ের কোনো বাস্তব ক্লায়েন্ট বা উৎস থাকে না</li>
+            <li><i class="fa-solid fa-xmark mr-1.5"></i>উইথড্র দেওয়ার সময় হলে অ্যাকাউন্ট ব্লক করে</li>
+          </ul>
         </div>
-        <h3 class="font-bold text-lg">এখনই আপনার ফ্রি যাত্রা শুরু করুন</h3>
-        <p class="text-xs text-orange-50 mt-1.5 mb-5">কোনো রিস্ক ছাড়াই আজ থেকেই কাজ করে নিজের হাতখরচ আয় করুন।</p>
-        <div class="flex flex-wrap justify-center gap-2.5">
-          <a href="{% if user %}/work{% else %}/join{% endif %}" class="px-5 py-2.5 rounded-xl bg-white text-orange-600 font-bold text-xs shadow-sm hover:bg-orange-50 transition">
-            {% if user %}কাজে যান →{% else %}ফ্রি জয়েন করুন →{% endif %}
+
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 shadow-xs">
+          <h4 class="font-bold text-sm text-emerald-800 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-shield-check"></i> RushEarn (১০০% বিশ্বস্ত প্ল্যাটফর্ম)
+          </h4>
+          <ul class="space-y-1.5 text-xs text-emerald-800">
+            <li><i class="fa-solid fa-check mr-1.5"></i>কোনো ডিপোজিট ছাড়াই ফ্রি কাজ করে ১০০% Withdraw</li>
+            <li><i class="fa-solid fa-check mr-1.5"></i>বিদেশি ক্লায়েন্ট, Map রিভিউ ও Account সেলের রিয়েল আয়</li>
+            <li><i class="fa-solid fa-check mr-1.5"></i>সাইটেই লাইভ পেমেন্ট মনিটর ও ২৪/৭ টেলিগ্রাম সাপোর্ট</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৪. ৩টি নিরাপত্তা ও সিস্টেম পিলার -->
+  <section class="grid sm:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-xs text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+      <h3 class="font-bold text-gray-900 text-sm">১ ডিভাইস = ১ অ্যাকাউন্ট</h3>
+      <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+        ভুয়া বট ও স্প্যামার ঠেকাতে প্রতিটি ডিভাইসে মাত্র একটি অ্যাকাউন্ট অনুমোদিত—যাতে আসল ইউজাররা সব কাজ পায়।
+      </p>
+    </div>
+
+    <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-xs text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-vault"></i>
+      </div>
+      <h3 class="font-bold text-gray-900 text-sm">নিরাপদ রিজার্ভ ফান্ড</h3>
+      <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+        ইউজারের কাজের পেমেন্ট আগে থেকেই ক্লায়েন্ট রিজার্ভে জমা থাকে, তাই পেমেন্ট নিয়ে কোনো টেনশন নেই।
+      </p>
+    </div>
+
+    <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-xs text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-xl mb-3">
+        <i class="fa-brands fa-telegram"></i>
+      </div>
+      <h3 class="font-bold text-gray-900 text-sm">সরাসরি হেল্পলাইন</h3>
+      <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+        যেকোনো কাজের সমস্যা বা পেমেন্ট সংক্রান্ত প্রশ্ন থাকলে সরাসরি আমাদের টেলিগ্রাম সাপোর্টে মেসেজ দিতে পারবেন।
+      </p>
+    </div>
+  </section>
+
+  <!-- ৫. মনের সব প্রশ্নের উত্তর (FAQ) -->
+  <section class="max-w-3xl mx-auto">
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">সচরাচর জিজ্ঞাসিত প্রশ্ন</h2>
+      <p class="text-xs sm:text-sm text-gray-500 mt-1">কাজ শুরু করার আগে আপনার মনে আসতে পারে এমন কিছু প্রশ্নের উত্তর</p>
+    </div>
+
+    <div class="space-y-3">
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-xs group" open>
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>১. Boost প্যাকেজ না নিলে কি সত্যিই ফ্রীতে টাকা Withdraw করা যাবে?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          হ্যাঁ, ১০০% গ্যারান্টি! Boost প্যাকেজ সম্পূর্ণ অপশনাল। ফ্রি ইউজাররা কোনো ডিপোজিট ছাড়াই টাস্ক ও সেল করে মিনিমাম {{ settings.free_min_withdraw|default(300)|int }}৳ এবং সাধারণ রেফার শর্ত পূরণ করেই সরাসরি bKash/Nagad-এ টাকা তুলতে পারবেন।
+        </p>
+      </details>
+
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-xs group">
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>২. Crypto মার্কেটে যদি কখনো লস হয়, তাহলে কি আমাদের কাজের টাকা কাটবে?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          একদমই না! কাজের ওয়ালেট ফান্ড এবং ট্রেডিং ফান্ড সম্পূর্ণ আলাদা। আপনার কাজের টাকা বিদেশি ক্লায়েন্ট ও অ্যাকাউন্ট সেল থেকে আসে এবং তা সর্বদা নিরাপদ থাকে।
+        </p>
+      </details>
+
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-xs group">
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>৩. উইথড্র রিকোয়েস্ট দেওয়ার কতক্ষণের মধ্যে পেমেন্ট পাওয়া যায়?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          সাধারণত ১ থেকে ১০ ঘণ্টার মধ্যেই প্রতিটি ভেরিফাইড উইথড্র রিকোয়েস্ট ক্লিয়ার করা হয় এবং লাইভ পেমেন্ট ফিডেও আপনি তাৎক্ষণিক স্ট্যাটাস দেখতে পারবেন।
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ৬. ফাইনাল CTA ব্যানার -->
+  <section class="pb-6">
+    <div class="bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-7 sm:p-10 text-white text-center shadow-xl shadow-orange-200 relative overflow-hidden">
+      <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full"></div>
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full"></div>
+      <div class="relative z-10 max-w-2xl mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-bold">সবকিছু পরিষ্কার? এবার কাজ শুরু করার পালা!</h2>
+        <p class="text-xs sm:text-sm text-orange-50 mt-2 mb-6 leading-relaxed">
+          আজই ফ্রি অ্যাকাউন্ট খুলুন, সহজ কাজগুলো করুন এবং কোনো ডিপোজিট ছাড়াই আপনার প্রথম পেমেন্ট বুঝে নিন।
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="{% if user %}/work{% else %}/join{% endif %}" class="px-6 py-3 rounded-2xl bg-white text-orange-600 font-bold text-sm shadow-md hover:bg-orange-50 transition">
+            {% if user %}কাজের পেজে যান →{% else %}ফ্রি অ্যাকাউন্ট খুলুন →{% endif %}
           </a>
-          <a href="/reviews" class="px-5 py-2.5 rounded-xl bg-white/20 border border-white/30 text-white font-bold text-xs hover:bg-white/30 transition">
-            রিভিউ দেখুন
+          <a href="/reviews" class="px-6 py-3 rounded-2xl bg-white/20 border border-white/30 text-white font-bold text-sm hover:bg-white/30 transition">
+            ইউজার রিভিউ দেখুন
+          </a>
+          <a href="{{ settings.telegram_channel }}" target="_blank" class="px-6 py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm hover:bg-sky-600 transition flex items-center gap-1.5">
+            <i class="fa-brands fa-telegram"></i> অফিসিয়াল চ্যানেল
           </a>
         </div>
       </div>
