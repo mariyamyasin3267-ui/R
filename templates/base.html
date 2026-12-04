@@ -4,7 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}RushEarn — Trusted Online Earning{% endblock %}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RushEarn" />
+  <link rel="icon" type="image/jpeg" href="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" />
+  <link rel="apple-touch-icon" href="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
     tailwind.config = {
