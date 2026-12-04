@@ -958,7 +958,42 @@ def drive_page(request: Request, operator: str = "all"):
         "active_operator": operator,
     })
 
+# ========================
+# ১৬. Client / Advertiser Give Work Page (/give-work)
+# ========================
+@router.get("/give-work")
+def give_work_page(request: Request):
+    user = get_current_user(request)
+    return render(request, "give_work.html", {"user": user})
 
+
+@router.post("/give-work")
+def give_work_submit(
+    request: Request,
+    name: str = Form(...),
+    contact_info: str = Form(...),
+    email: str = Form(""),
+    service_type: str = Form(...),
+    quantity_budget: str = Form(""),
+    message: str = Form(...),
+):
+    try:
+        supabase.table("client_inquiries").insert({
+            "name": name.strip(),
+            "contact_info": contact_info.strip(),
+            "email": email.strip(),
+            "service_type": service_type.strip(),
+            "quantity_budget": quantity_budget.strip(),
+            "message": message.strip(),
+        }).execute()
+    except Exception:
+        pass
+
+    return redirect_with_flash(
+        "/give-work",
+        "ধন্যবাদ! আপনার কাজের রিকোয়েস্ট রিসিভ হয়েছে। আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।",
+        "success",
+    )
 @router.get("/drive/checkout")
 def drive_checkout_page(
     request: Request,
