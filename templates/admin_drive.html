@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}ড্রাইভ অফার ও অর্ডার — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6">
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-sim-card text-orange-500"></i> ড্রাইভ অফার ও পেন্ডিং অর্ডার
+      </h1>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+      পেন্ডিং অর্ডার: {{ pending_orders|length }} টি
+    </span>
+  </div>
+
+  <!-- ১. পেন্ডিং অর্ডারসমূহ (Recharge & Drive Offer) -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-clock text-amber-500"></i> পেন্ডিং অর্ডারসমূহ ({{ pending_orders|length }})
+    </h2>
+
+    {% if pending_orders %}
+    <div class="space-y-3">
+      {% for o in pending_orders %}
+      <div class="p-4 rounded-2xl border border-orange-100 bg-orange-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase {% if o.order_type == 'recharge' %}bg-purple-100 text-purple-700{% else %}bg-orange-100 text-orange-700{% endif %}">
+              {{ o.order_type }}
+            </span>
+            <span class="font-bold text-sm text-gray-900">{{ o.operator }}</span>
+            <span class="text-xs font-bold text-emerald-600">Paid: {{ o.payable_amount }}৳</span>
+            {% if o.order_type == 'recharge' %}
+            <span class="text-xs text-gray-500">(রিচার্জ করতে হবে: <b>{{ o.original_amount|int }}৳</b>)</span>
+            {% else %}
+            <span class="text-xs text-gray-700 font-semibold">({{ o.drive_packages.title if o.drive_packages else 'Offer' }})</span>
+            {% endif %}
+          </div>
+          <p class="text-xs text-gray-700">
+            টার্গেট নম্বর: <b class="select-all text-orange-600 text-sm">{{ o.target_phone }}</b> •
+            ইউজার: {{ o.users.name if o.users else 'User' }}
+          </p>
+          <p class="text-[11px] text-gray-500">
+            পেমেন্ট: <b class="uppercase">{{ o.payment_method }}</b> • সেন্ডার: <b>{{ o.sender_number }}</b> • TrxID: <b class="select-all">{{ o.trx_id }}</b>
+          </p>
+        </div>
+
+        <div class="flex gap-2 shrink-0">
+          <form method="POST" action="/admin/drive/orders/{{ o.id }}/approve">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Approve</button>
+          </form>
+          <form method="POST" action="/admin/drive/orders/{{ o.id }}/reject">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-500 hover:text-white text-xs font-bold">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-xs text-gray-400 py-6">কোনো পেন্ডিং ড্রাইভ বা রিচার্জ অর্ডার নেই।</p>
+    {% endif %}
+  </div>
+
+  <!-- ২. নতুন ড্রাইভ প্যাকেজ পাবলিশ ফর্ম -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-plus-circle text-orange-500"></i> নতুন ড্রাইভ প্যাকেজ পাবলিশ করুন
+    </h2>
+    <form method="POST" action="/admin/drive/packages/add" class="grid sm:grid-cols-2 gap-3.5">
+      <select name="operator" required class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold bg-white">
+        <option value="Grameenphone">Grameenphone</option>
+        <option value="Robi">Robi</option>
+        <option value="Airtel">Airtel</option>
+        <option value="Banglalink">Banglalink</option>
+        <option value="Teletalk">Teletalk</option>
+      </select>
+      <input type="text" name="title" required placeholder="প্যাকেজ টাইটেল (যেমন: ৪০ জিবি + ৫০০ মিনিট) *"
+             class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      <input type="number" step="0.01" name="offer_price" required placeholder="অফার মূল্য (৳) *"
+             class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+      <input type="number" step="0.01" name="regular_price" placeholder="রেগুলার মূল্য (অপশনাল ৳)"
+             class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      <input type="text" name="validity" value="৩০ দিন" placeholder="মেয়াদ (যেমন: ৩০ দিন)"
+             class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      <input type="text" name="description" placeholder="সংক্ষিপ্ত নোট (যেমন: সারা বাংলাদেশ)"
+             class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-sm">
+        প্যাকেজ পাবলিশ করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- ৩. পাবলিশ করা প্যাকেজ লিস্ট -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4">সক্রিয় ড্রাইভ প্যাকেজ ({{ packages|length }})</h2>
+    <div class="space-y-2.5">
+      {% for p in packages %}
+      <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 text-[10px] font-bold">{{ p.operator }}</span>
+          <p class="text-sm font-bold text-gray-900 mt-1">{{ p.title }} ({{ p.validity }})</p>
+          <p class="text-xs text-emerald-600 font-bold">অফার: {{ p.offer_price }}৳ {% if p.regular_price %}<span class="text-gray-400 line-through font-normal ml-1">{{ p.regular_price }}৳</span>{% endif %}</p>
+        </div>
+        <form method="POST" action="/admin/drive/packages/delete/{{ p.id }}" onsubmit="return confirm('ডিলিট করতে চান?')">
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-bold hover:bg-red-500 hover:text-white transition">Delete</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="text-xs text-gray-400 text-center py-6">কোনো ড্রাইভ প্যাকেজ নেই।</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
