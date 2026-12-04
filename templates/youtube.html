@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}YouTube ভিডিও ভিউ — RushEarn{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-bold mb-2">
+        <i class="fa-brands fa-youtube"></i> Watch &amp; Earn Instant
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">YouTube ভিডিও দেখে আয় করুন</h1>
+      <p class="text-xs sm:text-sm text-gray-600 mt-0.5">প্রতিটি ভিডিও মাত্র ৪০ সেকেন্ড দেখেই সাথে সাথে ব্যালেন্সে টাকা ক্লেইম করুন</p>
+    </div>
+
+    <div class="px-4 py-2 rounded-2xl bg-white border border-orange-100 shadow-2xs text-xs font-bold text-gray-700">
+      বাকি ভিডিও: <span class="text-orange-600 text-sm" id="remainingCount">{{ videos|length }}</span> টি
+    </div>
+  </div>
+
+  <!-- ফ্ল্যাশ / লাইভ ক্লেইম অ্যালার্ট (JS দিয়ে দেখাবে) -->
+  <div id="ytAlertBox" style="display: none;"
+       class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+      <span id="ytAlertMsg"></span>
+    </div>
+    <button type="button" onclick="this.parentElement.style.display='none'" class="text-emerald-600 hover:text-emerald-800">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- ভিডিও কার্ড গ্রিড -->
+  <div id="ytGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 {% if not videos %}hidden{% endif %}">
+    {% for v in videos %}
+    <div id="yt-card-{{ v.id }}" class="bg-white rounded-3xl border border-orange-100 shadow-2xs hover:shadow-md hover:border-red-200 transition overflow-hidden flex flex-col justify-between group">
+      <div>
+        <!-- YouTube Thumbnail -->
+        <div class="relative aspect-video bg-gray-900 overflow-hidden cursor-pointer"
+             onclick="startWatch('{{ v.id }}', '{{ v.youtube_video_id }}', '{{ v.title|e }}', '{{ v.rate }}', {{ v.watch_seconds|default(40) }})">
+          <img src="https://img.youtube.com/vi/{{ v.youtube_video_id }}/hqdefault.jpg"
+               alt="{{ v.title }}"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-300 opacity-90" />
+          <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-red-600/95 text-white flex items-center justify-center text-xl shadow-xl group-hover:scale-110 transition">
+              <i class="fa-solid fa-play ml-1"></i>
+            </div>
+          </div>
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-md">
+            +{{ "%.2f"|format(v.rate) }}৳
+          </span>
+          <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-bold backdrop-blur-xs">
+            <i class="fa-regular fa-clock mr-1"></i>{{ v.watch_seconds|default(40) }} সেকেন্ড
+          </span>
+        </div>
+
+        <div class="p-4">
+          <h2 class="font-bold text-gray-900 text-sm sm:text-base line-clamp-2 leading-snug">{{ v.title }}</h2>
+        </div>
+      </div>
+
+      <div class="px-4 pb-4">
+        <button type="button"
+                onclick="startWatch('{{ v.id }}', '{{ v.youtube_video_id }}', '{{ v.title|e }}', '{{ v.rate }}', {{ v.watch_seconds|default(40) }})"
+                class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-xs shadow-sm shadow-orange-200 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-play"></i>
+          <span>ভিডিও দেখুন (+{{ "%.2f"|format(v.rate) }}৳)</span>
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Empty State (যদি সব ভিডিও দেখা শেষ হয় বা কোনো ভিডিও না থাকে) -->
+  <div id="ytEmptyBox" class="bg-white rounded-3xl p-12 text-center border border-orange-100 shadow-2xs {% if videos %}hidden{% endif %}">
+    <div class="w-16 h-16 mx-auto rounded-3xl bg-red-50 text-red-400 flex items-center justify-center text-3xl mb-3">
+      <i class="fa-brands fa-youtube"></i>
+    </div>
+    <h3 class="font-bold text-gray-800 text-base">এই মুহূর্তে নতুন কোনো ভিডিও নেই!</h3>
+    <p class="text-xs text-gray-500 mt-1">আপনি সব ভিডিও দেখে ফেলেছেন। নতুন ভিডিও আসলে এখানে আবার দেখতে পাবেন।</p>
+    <a href="/work" class="inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">
+      অন্যান্য কাজ দেখুন →
+    </a>
+  </div>
+
+</div>
+
+<!-- এম্বেডেড YouTube Watch & 40s Claim Modal -->
+<div id="ytModal" style="display: none;"
+     class="fixed inset-0 z-[999] bg-black/65 backdrop-blur-sm items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-orange-100">
+
+    <!-- Modal Header -->
+    <div class="px-5 py-4 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-[10px] text-orange-400 font-bold uppercase tracking-wider">YouTube Watch &amp; Claim</p>
+        <h3 class="font-bold text-sm sm:text-base truncate" id="modalVidTitle">Video Title</h3>
+      </div>
+      <button type="button" onclick="closeWatchModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 cursor-pointer">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <!-- Embedded YouTube Player -->
+    <div class="w-full aspect-video bg-black">
+      <iframe id="ytPlayerFrame" src="" class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+    </div>
+
+    <!-- 40s Countdown & Claim Section -->
+    <div class="p-5 space-y-4">
+      <!-- Progress Bar -->
+      <div>
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-gray-600" id="timerStatusText">ভিডিওটি চালু রেখে অপেক্ষা করুন...</span>
+          <span class="text-orange-600 font-mono text-sm" id="timerSecDisplay">40s</span>
+        </div>
+        <div class="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden">
+          <div id="timerProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-1000 linear" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Claim Button (৪০ সেকেন্ড পর Active হবে) -->
+      <button type="button" id="claimRewardBtn" disabled onclick="claimVideoReward()"
+              class="w-full py-3.5 rounded-2xl bg-gray-200 text-gray-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
+        <i class="fa-solid fa-hourglass-half fa-spin"></i>
+        <span id="claimBtnText">দয়া করে ৪০ সেকেন্ড অপেক্ষা করুন...</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let activeVidId = null;
+  let activeWatchToken = null;
+  let activeRate = 0;
+  let totalReqSec = 40;
+  let secondsLeft = 40;
+  let watchInterval = null;
+  let isClaiming = false;
+
+  async function startWatch(vidId, ytId, title, rate, reqSec) {
+    if (watchInterval) clearInterval(watchInterval);
+    activeVidId = vidId;
+    activeRate = parseFloat(rate).toFixed(2);
+    totalReqSec = parseInt(reqSec) || 40;
+    secondsLeft = totalReqSec;
+    activeWatchToken = null;
+    isClaiming = false;
+
+    // UI রিসেট
+    document.getElementById('modalVidTitle').innerText = title;
+    document.getElementById('ytPlayerFrame').src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`;
+    document.getElementById('timerStatusText').innerText = 'ভিডিওটি দেখুন, টাইম শেষ হলে ক্লেইম বাটন আসবে...';
+    document.getElementById('timerSecDisplay').innerText = secondsLeft + 's';
+    document.getElementById('timerProgressBar').style.width = '0%';
+
+    const claimBtn = document.getElementById('claimRewardBtn');
+    claimBtn.disabled = true;
+    claimBtn.className = 'w-full py-3.5 rounded-2xl bg-gray-200 text-gray-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed';
+    claimBtn.innerHTML = `<i class="fa-solid fa-hourglass-half fa-spin"></i> <span>অপেক্ষা করুন (${secondsLeft}s)...</span>`;
+
+    // মডাল ওপেন
+    const modal = document.getElementById('ytModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // সার্ভার থেকে সেশন টোকেন নেওয়া
+    try {
+      const res = await fetch(`/youtube/start/${vidId}`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.message || 'সেশন শুরু করতে সমস্যা হয়েছে!');
+        closeWatchModal();
+        return;
+      }
+      activeWatchToken = data.token;
+    } catch (e) {
+      alert('নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।');
+      closeWatchModal();
+      return;
+    }
+
+    // ৪০ সেকেন্ড টাইমার শুরু
+    watchInterval = setInterval(() => {
+      secondsLeft--;
+      const pct = Math.min(100, Math.round(((totalReqSec - secondsLeft) / totalReqSec) * 100));
+      document.getElementById('timerProgressBar').style.width = pct + '%';
+
+      if (secondsLeft > 0) {
+        document.getElementById('timerSecDisplay').innerText = secondsLeft + 's';
+        claimBtn.innerHTML = `<i class="fa-solid fa-hourglass-half fa-spin"></i> <span>অপেক্ষা করুন (${secondsLeft}s)...</span>`;
+      } else {
+        clearInterval(watchInterval);
+        watchInterval = null;
+        document.getElementById('timerSecDisplay').innerText = 'সম্পন্ন ✓';
+        document.getElementById('timerStatusText').innerText = 'অভিনন্দন! এখন আপনার রিওয়ার্ড ক্লেইম করুন:';
+
+        claimBtn.disabled = false;
+        claimBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-emerald-200 transition flex items-center justify-center gap-2 cursor-pointer animate-pulse';
+        claimBtn.innerHTML = `<i class="fa-solid fa-gift"></i> <span>ক্লেইম করুন (+${activeRate}৳)</span>`;
+      }
+    }, 1000);
+  }
+
+  async function claimVideoReward() {
+    if (!activeVidId || !activeWatchToken || isClaiming) return;
+    isClaiming = true;
+
+    const claimBtn = document.getElementById('claimRewardBtn');
+    claimBtn.disabled = true;
+    claimBtn.classList.remove('animate-pulse');
+    claimBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>ক্লেইম হচ্ছে...</span>';
+
+    try {
+      const res = await fetch(`/youtube/claim/${activeVidId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: activeWatchToken })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        // হেডারের ব্যালেন্স আপডেট
+        const hdrBal = document.getElementById('headerBalance');
+        if (hdrBal && data.new_balance !== undefined) {
+          hdrBal.innerText = parseFloat(data.new_balance).toFixed(2) + '৳';
+        }
+
+        // ক্লেইম করা ভিডিও কার্ড হাইড/রিমুভ করা
+        const card = document.getElementById('yt-card-' + activeVidId);
+        if (card) card.remove();
+
+        // বাকি ভিডিও কাউন্ট আপডেট
+        const grid = document.getElementById('ytGrid');
+        const leftCount = grid.children.length;
+        document.getElementById('remainingCount').innerText = leftCount;
+        if (leftCount === 0) {
+          grid.classList.add('hidden');
+          document.getElementById('ytEmptyBox').classList.remove('hidden');
+        }
+
+        // সাকসেস অ্যালার্ট দেখানো
+        document.getElementById('ytAlertMsg').innerText = data.message;
+        document.getElementById('ytAlertBox').style.display = 'flex';
+
+        closeWatchModal();
+      } else {
+        alert(data.message || 'ক্লেইম করা যায়নি!');
+        isClaiming = false;
+        claimBtn.disabled = false;
+        claimBtn.innerHTML = `<i class="fa-solid fa-gift"></i> <span>আবার ক্লেইম করুন (+${activeRate}৳)</span>`;
+      }
+    } catch (e) {
+      alert('নেটওয়ার্ক এরর! আবার চেষ্টা করুন।');
+      isClaiming = false;
+      claimBtn.disabled = false;
+    }
+  }
+
+  function closeWatchModal() {
+    if (watchInterval) {
+      clearInterval(watchInterval);
+      watchInterval = null;
+    }
+    document.getElementById('ytPlayerFrame').src = '';
+    const modal = document.getElementById('ytModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    activeVidId = null;
+    activeWatchToken = null;
+  }
+</script>
+{% endblock %}
