@@ -3,7 +3,7 @@ import time
 import random
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Request, Form, File, UploadFile
-from fastapi.responses import RedirectResponse, JSONResponse
+from fastapi.responses import RedirectResponse, JSONResponse, Response
 from app.db import (
     supabase,
     ADMIN_EMAIL,
@@ -1152,3 +1152,52 @@ def boost_buy_submit(
     }).execute()
 
     return redirect_with_flash("/boost", f"{pkg['name']} অর্ডার সাবমিট হয়েছে! অ্যাডমিন যাচাই করে অ্যাক্টিভ করে দেবে।", "success")
+
+# ========================
+# ১২. Official App Config (/manifest.json, /sw.js, /install)
+# ========================
+@router.get("/manifest.json")
+def app_manifest():
+    icon_url = "https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg"
+    return JSONResponse(
+        content={
+            "name": "RushEarn",
+            "short_name": "RushEarn",
+            "description": "RushEarn — বিনা ডিপোজিটে ১০০% ফ্রি Withdraw গ্যারান্টি",
+            "start_url": "/app",
+            "scope": "/",
+            "display": "standalone",
+            "orientation": "portrait",
+            "background_color": "#fffaf5",
+            "theme_color": "#f97316",
+            "icons": [
+                {"src": icon_url, "sizes": "192x192", "type": "image/jpeg", "purpose": "any maskable"},
+                {"src": icon_url, "sizes": "512x512", "type": "image/jpeg", "purpose": "any maskable"},
+            ],
+        },
+        media_type="application/manifest+json",
+    )
+
+
+@router.get("/sw.js")
+def app_service_worker():
+    sw_code = """
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+  // লাইভ সার্ভার থেকে ফ্রেশ ডাটা নিশ্চিত করতে সরাসরি নেটওয়ার্ক রিকোয়েস্ট
+  return;
+});
+"""
+    return Response(content=sw_code.strip(), media_type="application/javascript")
+
+
+@router.get("/install")
+def install_app_page(request: Request):
+    user = get_current_user(request)
+    return render(request, "install.html", {"user": user})
+    
