@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}ভিডিও ও রিলস — RushEarn{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2">
+
+  <!-- হেডার ও ফিল্টার ট্যাব -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-2">
+        <i class="fa-solid fa-clapperboard"></i> ভিডিও গাইড ও রিলস
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">ভিডিও ও টিউটোরিয়াল গ্যালারি</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">কাজের নিয়ম, পেমেন্ট প্রুফ এবং গাইডলাইন সরাসরি দেখুন</p>
+    </div>
+
+    <!-- Aspect Ratio Filter Pills -->
+    <div class="inline-flex p-1 bg-orange-100/70 rounded-2xl border border-orange-200/70 self-start sm:self-auto">
+      <a href="/video?ratio=all"
+         class="px-3.5 py-2 rounded-xl text-xs font-bold transition {% if active_ratio == 'all' %}bg-white text-orange-600 shadow-xs{% else %}text-gray-600 hover:text-orange-600{% endif %}">
+        সব ভিডিও
+      </a>
+      <a href="/video?ratio=9:16"
+         class="px-3.5 py-2 rounded-xl text-xs font-bold transition {% if active_ratio == '9:16' %}bg-white text-orange-600 shadow-xs{% else %}text-gray-600 hover:text-orange-600{% endif %}">
+        <i class="fa-solid fa-mobile-screen mr-1"></i> Reels (9:16)
+      </a>
+      <a href="/video?ratio=16:9"
+         class="px-3.5 py-2 rounded-xl text-xs font-bold transition {% if active_ratio == '16:9' %}bg-white text-orange-600 shadow-xs{% else %}text-gray-600 hover:text-orange-600{% endif %}">
+        <i class="fa-solid fa-tv mr-1"></i> 16:9 HD
+      </a>
+    </div>
+  </div>
+
+  <!-- Video Cards Grid -->
+  {% if videos %}
+  <div class="grid md:grid-cols-2 gap-6 items-start">
+    {% for v in videos %}
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-orange-100 shadow-sm hover:shadow-md transition flex flex-col">
+
+      <!-- Top Badges -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        {% if v.platform == 'vimeo' %}
+          <span class="px-2.5 py-1 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 text-[11px] font-bold flex items-center gap-1.5">
+            <i class="fa-brands fa-vimeo-v"></i> Vimeo
+          </span>
+        {% else %}
+          <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 text-[11px] font-bold flex items-center gap-1.5">
+            <i class="fa-brands fa-facebook"></i> Facebook
+          </span>
+        {% endif %}
+
+        {% if v.aspect_ratio == '9:16' %}
+          <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-bold shadow-2xs">
+            <i class="fa-solid fa-film mr-1"></i> Reels 9:16
+          </span>
+        {% else %}
+          <span class="px-2.5 py-1 rounded-full bg-gray-900 text-white text-[10px] font-bold">
+            16:9 Widescreen
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- Video Embed Container (9:16 Reels vs 16:9 Widescreen) -->
+      {% if v.aspect_ratio == '9:16' %}
+      <div class="w-full rounded-2xl bg-gradient-to-br from-orange-50 via-amber-50/50 to-gray-100 p-3 flex justify-center border border-orange-100/80 mb-4">
+        <div class="w-full max-w-[280px] aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-lg ring-2 ring-white">
+          <iframe src="{{ v.embed_url }}"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen; web-share"
+                  allowfullscreen></iframe>
+        </div>
+      </div>
+      {% else %}
+      <div class="w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-sm border border-gray-200 mb-4">
+        <iframe src="{{ v.embed_url }}"
+                class="w-full h-full border-0"
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen; web-share"
+                allowfullscreen></iframe>
+      </div>
+      {% endif %}
+
+      <!-- Title, Description & Direct Fallback Link -->
+      <div class="flex-1 flex flex-col justify-between">
+        <div>
+          <h2 class="font-bold text-gray-900 text-base sm:text-lg leading-snug">{{ v.title }}</h2>
+          {% if v.description %}
+          <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">{{ v.description }}</p>
+          {% endif %}
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
+          <span class="text-gray-400 font-medium">{{ v.created_at[:10] }}</span>
+          <a href="{{ v.video_url }}" target="_blank" rel="noopener noreferrer"
+             class="font-bold text-orange-600 hover:underline flex items-center gap-1">
+            <span>মূল ভিডিও দেখুন</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white rounded-3xl p-12 text-center border border-orange-100 shadow-2xs">
+    <div class="w-16 h-16 mx-auto rounded-3xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
+      <i class="fa-solid fa-video-slash"></i>
+    </div>
+    <h3 class="font-bold text-gray-800 text-base">এখনো কোনো ভিডিও যুক্ত করা হয়নি</h3>
+    <p class="text-xs text-gray-500 mt-1">অ্যাডমিন নতুন ভিডিও অ্যাড করলে এখানে দেখতে পাবেন।</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
