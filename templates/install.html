@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}অ্যাপ ইন্সটল করুন — RushEarn{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-2 space-y-10">
+
+  <!-- ১. সবার আগে: INSTALL OPTION CARD -->
+  <section class="bg-white rounded-3xl p-6 sm:p-8 border border-orange-200/80 shadow-xl shadow-orange-100/50 relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-orange-100/60 pointer-events-none"></div>
+
+    <div class="relative z-10 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+      <!-- App Icon -->
+      <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl p-1 bg-gradient-to-tr from-orange-500 to-amber-400 shadow-lg shadow-orange-200 shrink-0">
+        <img src="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" alt="RushEarn App" class="w-full h-full object-cover rounded-[20px]" />
+      </div>
+
+      <div class="flex-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold mb-2">
+          <i class="fa-solid fa-shield-check"></i> অফিসিয়াল মোবাইল অ্যাপ • ১০০% নিরাপদ
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">RushEarn অফিশিয়াল অ্যাপ</h1>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
+          সরাসরি আপনার ফোনের হোম স্ক্রিনে ইন্সটল করুন—দ্রুত কাজ, ৪০ সেকেন্ড ভিডিও ভিউ ও ইনস্ট্যান্ট উইথড্রর জন্য!
+        </p>
+
+        <!-- Meta Info Badges -->
+        <div class="flex flex-wrap justify-center sm:justify-start gap-3 mt-3 text-[11px] font-bold text-gray-600">
+          <span class="bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100"><i class="fa-solid fa-star text-amber-400 mr-1"></i> ৪.৯ রেটিং</span>
+          <span class="bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100"><i class="fa-solid fa-feather text-orange-500 mr-1"></i> মাত্র ২ MB</span>
+          <span class="bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100 text-emerald-700">Android &amp; iPhone</span>
+        </div>
+
+        <!-- Install Action Button -->
+        <div class="mt-5 flex flex-wrap justify-center sm:justify-start gap-3">
+          <button type="button" id="installAppBtn" onclick="triggerAppInstall()"
+                  class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-orange-200 transition flex items-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            <span id="installBtnText">অ্যাপটি ইন্সটল করুন</span>
+          </button>
+
+          <a href="{% if user %}/app{% else %}/join{% endif %}"
+             class="px-5 py-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
+            {% if user %}ড্যাশবোর্ডে যান{% else %}সাইনআপ করুন{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Guide Box (যদি অটো পপআপ সাপোর্ট না করে বা iPhone হয়) -->
+    <div id="manualGuideBox" class="hidden mt-6 pt-5 border-t border-orange-100 grid sm:grid-cols-2 gap-3 text-xs">
+      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200">
+        <p class="font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+          <i class="fa-brands fa-android text-emerald-600 text-base"></i> Android (Chrome) ব্যবহারকারীরা:
+        </p>
+        <p class="text-gray-600 leading-relaxed">
+          উপরের ডান কোণায় থাকা <b>৩-ডট মেনু (⋮)</b>-তে ক্লিক করুন → এরপর <b>"Install app"</b> অথবা <b>"Add to Home screen"</b> সিলেক্ট করে Install চাপুন।
+        </p>
+      </div>
+      <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+        <p class="font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+          <i class="fa-brands fa-apple text-gray-800 text-base"></i> iPhone (Safari) ব্যবহারকারীরা:
+        </p>
+        <p class="text-gray-600 leading-relaxed">
+          Safari ব্রাউজারে পেজটি ওপেন করে নিচের <b>Share (<i class="fa-solid fa-arrow-up-from-bracket"></i>)</b> আইকনে ক্লিক করুন → এরপর <b>"Add to Home Screen"</b> সিলেক্ট করুন।
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ২. দ্বিতীয়ত: APP FEATURES -->
+  <section>
+    <div class="text-center mb-6">
+      <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">অ্যাপের সুবিধাসমূহ</span>
+      <h2 class="text-2xl font-bold text-gray-900 mt-2.5">কেন RushEarn অ্যাপ ব্যবহার করবেন?</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">সুপার ফাস্ট ও হালকা</h3>
+          <p class="text-xs text-gray-500 mt-1 leading-relaxed">ফোনের স্টোরেজ নষ্ট করে না—মাত্র কয়েক সেকেন্ডেই ইন্সটল হয়ে যায় এবং স্লো নেটেও ফাস্ট চলে।</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-hand-pointer"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">১ ক্লিকেই সরাসরি প্রবেশ</h3>
+          <p class="text-xs text-gray-500 mt-1 leading-relaxed">বারবার ব্রাউজারে লিংক খোঁজার ঝামেলা নেই—ফোনের হোম স্ক্রিন থেকে সরাসরি আসল অ্যাপের মতো খুলবে।</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">নিরাপদ ও অটো আপডেট</h3>
+          <p class="text-xs text-gray-500 mt-1 leading-relaxed">কোনো ক্ষতিকর ফাইল বা অতিরিক্ত পারমিশন চায় না এবং নতুন কাজ আসলে অটোমেটিক আপডেট পেয়ে যাবেন।</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm sm:text-base">সব কাজ ও উইথড্র একসাথে</h3>
+          <p class="text-xs text-gray-500 mt-1 leading-relaxed">টাস্ক, YouTube ৪০ সেকেন্ড ভিউ, Gmail/FB সেল ও বিনা ডিপোজিটে উইথড্র সব একই অ্যাপে।</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৩. তৃতীয়ত: FAQ -->
+  <section class="pb-6">
+    <div class="text-center mb-5">
+      <h2 class="text-xl sm:text-2xl font-bold text-gray-900">অ্যাপ ইন্সটল সংক্রান্ত প্রশ্ন (FAQ)</h2>
+    </div>
+
+    <div class="space-y-3">
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group" open>
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>১. অ্যাপটি ইন্সটল করলে কি ফোনের বেশি জায়গা (MB) কাটবে?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          না! এটি অত্যন্ত লাইটওয়েট প্রযুক্তি দিয়ে তৈরি, তাই আপনার ফোনের স্টোরেজ বা র‍্যাম একদমই দখল করবে না।
+        </p>
+      </details>
+
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>২. ইন্সটল বাটনে ক্লিক করলে পপআপ না আসলে কী করব?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          আপনি যদি টেলিগ্রাম বা ফেসবুকের ভেতর থেকে লিংকটি ওপেন করে থাকেন, তবে উপরে ৩-ডট মেনু থেকে <b>"Open in Chrome"</b> বা <b>"Open in Safari"</b> দিয়ে খুলুন—তারপর ইন্সটল বাটনে চাপ দিলেই অ্যাপ ইন্সটল হয়ে যাবে।
+        </p>
+      </details>
+
+      <details class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
+        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
+          <span>৩. অ্যাপে ঢুকলে কি নতুন করে অ্যাকাউন্ট খুলতে হবে?</span>
+          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
+          না, আপনার আগের তৈরি করা RushEarn অ্যাকাউন্টটিই অ্যাপের ভেতর অটোমেটিক চলবে। আলাদা করে নতুন অ্যাকাউন্ট খোলার প্রয়োজন নেই।
+        </p>
+      </details>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  // যদি ইতিমধ্যে অ্যাপ মোডে ওপেন হয়ে থাকে
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    const btn = document.getElementById('installAppBtn');
+    const txt = document.getElementById('installBtnText');
+    txt.innerText = 'অ্যাপটি ইন্সটল করা আছে ✓';
+    btn.classList.replace('from-orange-500', 'from-emerald-500');
+    btn.classList.replace('to-amber-500', 'to-teal-500');
+  }
+
+  async function triggerAppInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBtnText').innerText = 'অ্যাপ ইন্সটল সম্পন্ন ✓';
+      }
+      deferredInstallPrompt = null;
+    } else {
+      // ব্রাউজার অটো-প্রম্পট সাপোর্ট না করলে ম্যানুয়াল গাইড বক্স খুলে দেবে
+      const guide = document.getElementById('manualGuideBox');
+      guide.classList.remove('hidden');
+      guide.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+</script>
+{% endblock %}
