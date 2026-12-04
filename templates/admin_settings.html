@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}গ্লোবাল সেটিংস, পেমেন্ট ও ভিডিও — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-orange-500"></i> সাইট সেটিংস, পেমেন্ট ও ভিডিও
+      </h1>
+    </div>
+  </div>
+
+  <!-- ট্যাব বাটন -->
+  <div class="flex flex-wrap gap-2">
+    <button type="button" onclick="switchSetTab('notice')" id="sBtn-notice"
+            class="s-tab px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white shadow-xs transition">
+      <i class="fa-solid fa-bullhorn mr-1"></i> Notice ও রেট
+    </button>
+    <button type="button" onclick="switchSetTab('payment')" id="sBtn-payment"
+            class="s-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-orange-100 text-gray-600 hover:bg-orange-50 transition">
+      <i class="fa-solid fa-credit-card mr-1"></i> Payment Panel
+    </button>
+    <button type="button" onclick="switchSetTab('videos')" id="sBtn-videos"
+            class="s-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-orange-100 text-gray-600 hover:bg-orange-50 transition">
+      <i class="fa-solid fa-video mr-1"></i> Video Links
+    </button>
+    <button type="button" onclick="switchSetTab('boost')" id="sBtn-boost"
+            class="s-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-orange-100 text-gray-600 hover:bg-orange-50 transition">
+      <i class="fa-solid fa-crown mr-1"></i> Boost Orders ({{ boost_orders|length }})
+    </button>
+    <button type="button" onclick="switchSetTab('reviews')" id="sBtn-reviews"
+            class="s-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-orange-100 text-gray-600 hover:bg-orange-50 transition">
+      <i class="fa-solid fa-star mr-1"></i> Fake Reviews
+    </button>
+  </div>
+
+  <!-- ট্যাব ১: Global Notice & Site Rates -->
+  <div id="sPanel-notice" class="s-panel bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-bullhorn text-orange-500"></i> Global Notice, Payment Notice ও রেট সেটিংস
+    </h2>
+    <form method="POST" action="/admin/settings/global" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Global Notice (সাইটের নোটিশ)</label>
+        <textarea name="global_notice" rows="2" placeholder="যেমন: আজকের সকল bKash ও Nagad পেমেন্ট সম্পন্ন হয়েছে!"
+                  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">{{ settings.global_notice|default('') }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">Payment Notice (Boost পেমেন্ট গেটওয়ের আগে দেখাবে)</label>
+        <textarea name="payment_notice" rows="2"
+                  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">{{ settings.payment_notice|default('') }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">নতুন ইউজার রেফার বোনাস (৳)</label>
+          <input type="number" step="0.01" name="referred_user_bonus" value="{{ settings.referred_user_bonus|default(10) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">রেফারার বোনাস (৳)</label>
+          <input type="number" step="0.01" name="referrer_bonus" value="{{ settings.referrer_bonus|default(5) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">উইথড্র রেফার কমিশন (%)</label>
+          <input type="number" step="0.01" name="withdraw_commission_percent" value="{{ settings.withdraw_commission_percent|default(10) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Free মিনিমাম Withdraw (৳)</label>
+          <input type="number" step="0.01" name="free_min_withdraw" value="{{ settings.free_min_withdraw|default(300) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Free উইথড্র চার্জ (%)</label>
+          <input type="number" step="0.01" name="free_withdraw_fee_percent" value="{{ settings.free_withdraw_fee_percent|default(2) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Free রেফার শর্ত (সংখ্যা)</label>
+          <input type="number" name="free_required_refers" value="{{ settings.free_required_refers|default(4) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Gmail সেল রেট (৳)</label>
+          <input type="number" step="0.01" name="gmail_rate" value="{{ settings.gmail_rate|default(15) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">FB সেল রেট (৳)</label>
+          <input type="number" step="0.01" name="fb_rate" value="{{ settings.fb_rate|default(20) }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Telegram Channel Link</label>
+          <input type="url" name="telegram_channel" value="{{ settings.telegram_channel }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Telegram Support Link</label>
+          <input type="url" name="telegram_support" value="{{ settings.telegram_support }}"
+                 class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+      </div>
+
+      <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+        সেটিংস সেভ করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- ট্যাব ২: Payment Panel (bKash, Nagad, Rocket, Binance Enable/Disable & Number Edit) -->
+  <div id="sPanel-payment" class="s-panel hidden bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2">
+      <i class="fa-solid fa-credit-card text-orange-500"></i> পেমেন্ট গেটওয়ে কন্ট্রোল (bKash, Nagad, Rocket, Binance)
+    </h2>
+    <p class="text-xs text-gray-500 mb-5">প্রতিটি গেটওয়ে আলাদাভাবে Enable/Disable এবং নম্বর পরিবর্তন করুন</p>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      {% for m in payment_methods %}
+      <form method="POST" action="/admin/payment-methods/update" class="p-4 rounded-2xl border {% if m.is_enabled %}border-orange-200 bg-orange-50/30{% else %}border-gray-200 bg-gray-50 opacity-75{% endif %} space-y-3">
+        <input type="hidden" name="method_id" value="{{ m.id }}" />
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-base text-gray-900">{{ m.name }}</span>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold">
+            <input type="checkbox" name="is_enabled" value="on" {% if m.is_enabled %}checked{% endif %} class="w-4 h-4 accent-orange-500" />
+            <span class="{% if m.is_enabled %}text-emerald-600{% else %}text-gray-400{% endif %}">
+              {% if m.is_enabled %}Enabled{% else %}Disabled{% endif %}
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">অ্যাকাউন্ট নম্বর / Wallet ID</label>
+          <input type="text" name="account_number" value="{{ m.account_number }}" required
+                 class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:border-orange-500 outline-none text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">টাইপ / নোট</label>
+          <input type="text" name="account_type" value="{{ m.account_type }}"
+                 class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 focus:border-orange-500 outline-none text-xs" />
+        </div>
+
+        <button type="submit" class="w-full py-2 rounded-xl bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition">
+          {{ m.name }} আপডেট করুন
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ট্যাব ৩: Video Links (Vimeo/FB /video + YouTube 40s /youtube) -->
+  <div id="sPanel-videos" class="s-panel hidden space-y-6">
+    <!-- Part A: Vimeo & FB Video / Reels (/video) -->
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-clapperboard text-orange-500"></i> Vimeo / Facebook ভিডিও ও Reels (/video)
+      </h2>
+      <form method="POST" action="/admin/site-videos/add" class="grid sm:grid-cols-2 gap-3 mb-6 pb-5 border-b border-gray-100">
+        <input type="text" name="title" required placeholder="ভিডিও টাইটেল *"
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <input type="url" name="video_url" required placeholder="Vimeo বা Facebook Video / Reels লিংক *"
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <select name="aspect_ratio" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white outline-none">
+          <option value="9:16">Reels (9:16 Vertical)</option>
+          <option value="16:9" selected>Widescreen (16:9 Horizontal)</option>
+        </select>
+        <input type="text" name="description" placeholder="সংক্ষিপ্ত বিবরণ (অপশনাল)"
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition">
+          Vimeo / FB ভিডিও যুক্ত করুন
+        </button>
+      </form>
+
+      <div class="space-y-2.5">
+        {% for v in site_videos %}
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-gray-900 truncate">{{ v.title }}</p>
+            <p class="text-[11px] text-gray-500 uppercase">{{ v.platform }} • {{ v.aspect_ratio }}</p>
+          </div>
+          <form method="POST" action="/admin/site-videos/delete/{{ v.id }}">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-500 hover:text-white transition">Delete</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-xs text-gray-400">কোনো Vimeo/FB ভিডিও নেই।</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Part B: YouTube 40s Reward Videos (/youtube) -->
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa-brands fa-youtube text-red-500"></i> YouTube ৪০ সেকেন্ড আর্নিং ভিডিও (/youtube)
+      </h2>
+      <form method="POST" action="/admin/youtube/add" class="grid sm:grid-cols-3 gap-3 mb-5 pb-5 border-b border-gray-100">
+        <input type="text" name="title" required placeholder="ভিডিও টাইটেল *"
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <input type="url" name="video_url" required placeholder="YouTube ভিডিও লিংক *"
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <div class="flex gap-2">
+          <input type="number" step="0.01" name="rate" required placeholder="রেট (৳)"
+                 class="w-28 px-3 py-2.5 rounded-xl border border-gray-200 text-sm outline-none" />
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm transition">যুক্ত করুন</button>
+        </div>
+      </form>
+
+      <div class="space-y-2.5">
+        {% for y in yt_videos %}
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-gray-900 truncate">{{ y.title }}</p>
+            <p class="text-[11px] text-emerald-600 font-bold">রেট: {{ y.rate }}৳ • ID: {{ y.youtube_video_id }}</p>
+          </div>
+          <form method="POST" action="/admin/youtube/delete/{{ y.id }}">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-500 hover:text-white transition">Delete</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-xs text-gray-400">কোনো YouTube ভিডিও নেই।</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ট্যাব ৪: Pending Boost Orders -->
+  <div id="sPanel-boost" class="s-panel hidden bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-crown text-amber-500"></i> পেন্ডিং VIP Boost অর্ডার ({{ boost_orders|length }})
+    </h2>
+    {% if boost_orders %}
+    <div class="space-y-3">
+      {% for bo in boost_orders %}
+      <div class="p-4 rounded-2xl border border-orange-100 bg-orange-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-bold text-gray-900">
+            {{ bo.users.name if bo.users else 'User' }} — <span class="text-orange-600">{{ bo.boost_packages.name if bo.boost_packages else 'Boost' }} ({{ bo.amount|int }}৳)</span>
+          </p>
+          <p class="text-xs text-gray-600 mt-1">
+            মেথড: <b class="uppercase">{{ bo.payment_method }}</b> • সেন্ডার: <b>{{ bo.sender_number }}</b> • TrxID: <b class="select-all text-gray-900">{{ bo.trx_id }}</b>
+          </p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <form method="POST" action="/admin/boost-orders/{{ bo.id }}/approve">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Approve</button>
+          </form>
+          <form method="POST" action="/admin/boost-orders/{{ bo.id }}/reject">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-500 hover:text-white text-xs font-bold">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-sm text-gray-400 py-8">কোনো পেন্ডিং Boost অর্ডার নেই।</p>
+    {% endif %}
+  </div>
+
+  <!-- ট্যাব ৫: Fake Reviews Management -->
+  <div id="sPanel-reviews" class="s-panel hidden bg-white rounded-3xl p-6 border border-orange-100 shadow-xs space-y-6">
+    <div>
+      <h2 class="text-lg font-bold text-gray-900 mb-4">পাবলিক ফেক রিভিউ তৈরি করুন (/reviews)</h2>
+      <form method="POST" action="/admin/reviews/add" enctype="multipart/form-data" class="space-y-3 max-w-xl">
+        <input type="text" name="fake_name" required placeholder="ফেক নাম (যেমন: রাকিবুল ইসলাম) *"
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <select name="rating" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm bg-white">
+            <option value="5" selected>5 Star</option>
+            <option value="4">4 Star</option>
+            <option value="3">3 Star</option>
+          </select>
+          <input type="date" name="fake_date" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm bg-white" />
+        </div>
+        <textarea name="comment" rows="3" required placeholder="রিভিউ মন্তব্য লিখুন..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500"></textarea>
+        <input type="file" name="review_image" accept="image/*"
+               class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-orange-50 file:text-orange-600 border border-gray-200 rounded-xl p-1.5" />
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">রিভিউ পাবলিশ করুন</button>
+      </form>
+    </div>
+
+    <div class="pt-5 border-t border-gray-100 space-y-2.5">
+      <h3 class="text-sm font-bold text-gray-700">পাবলিশ করা রিভিউ ({{ reviews|length }})</h3>
+      {% for r in reviews %}
+      <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-gray-900">{{ r.author_name }} ({{ r.rating }}★) • {{ r.custom_created_at[:10] }}</p>
+          <p class="text-xs text-gray-500 truncate">{{ r.comment }}</p>
+        </div>
+        <form method="POST" action="/admin/reviews/delete/{{ r.id }}">
+          <button type="submit" class="px-3 py-1 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchSetTab(tab) {
+    document.querySelectorAll('.s-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.s-tab').forEach(b => {
+      b.classList.remove('bg-orange-500', 'text-white', 'shadow-xs');
+      b.classList.add('bg-white', 'border', 'border-orange-100', 'text-gray-600');
+    });
+    document.getElementById('sPanel-' + tab).classList.remove('hidden');
+    const activeBtn = document.getElementById('sBtn-' + tab);
+    activeBtn.classList.add('bg-orange-500', 'text-white', 'shadow-xs');
+    activeBtn.classList.remove('bg-white', 'border', 'border-orange-100', 'text-gray-600');
+  }
+</script>
+{% endblock %}
