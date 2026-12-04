@@ -179,7 +179,97 @@ def admin_update_global_settings(
 
     return redirect_with_flash("/settings", "গ্লোবাল নোটিশ ও সেটিংস আপডেট হয়েছে!", "success")
 
+# ========================
+# ১১. Special Tasks Management (/admin/sp)
+# ========================
+SPECIAL_CATEGORIES = [
+    "YouTube Subscribe",
+    "YouTube Watch & Like",
+    "Facebook Page Follow",
+    "Facebook Post Share",
+    "Telegram Channel Join",
+    "Instagram Follow",
+    "TikTok Follow & Like",
+    "Google Map Review",
+    "App Download & Review",
+    "Website Visit",
+    "Account Signup",
+    "Survey / Easy Task",
+]
 
+
+@admin_router.get("/admin/sp")
+def admin_special_page(request: Request):
+    admin = require_admin(request)
+    if not admin:
+        return redirect_with_flash("/app", "অ্যাডমিন অ্যাক্সেস নেই!", "error")
+
+    tasks = supabase.table("special_tasks").select("*").order("id", desc=True).execute().data or []
+    subs = (
+        supabase.table("special_task_submissions")
+        .select("*, users(name, email, uid_number), special_tasks(title, category)")
+        .eq("status", "pending")
+        .order("created_at", desc=False)
+        .execute()
+        .data or []
+    )
+
+    return render(request, "admin_sp.html", {
+        "user": admin,
+        "tasks": tasks,
+        "subs": subs,
+        "categories": SPECIAL_CATEGORIES,
+    })
+
+
+@admin_router.post("/admin/sp/add")
+def admin_add_special_task(
+    request: Request,
+    title: str = Form(...),
+    category: str = Form(...),
+    rate: float = Form(...),
+    task_link: str = Form(""),
+    description: str = Form(""),
+):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    supabase.table("special_tasks").insert({
+        "title": title.strip(),
+        "category": category.strip(),
+        "rate": rate,
+        "task_link": task_link.strip(),
+        "description": description.strip() or "সহজ কাজটি সম্পন্ন করে স্ক্রিনশট দিন।",
+    }).execute()
+    return redirect_with_flash("/admin/sp", "নতুন Special Task যুক্ত হয়েছে!", "success")
+
+
+@admin_router.post("/admin/sp/delete/{sp_id}")
+def admin_delete_special_task(request: Request, sp_id: int):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+    supabase.table("special_tasks").delete().eq("id", sp_id).execute()
+    return redirect_with_flash("/admin/sp", "Special Task ডিলিট হয়েছে!", "success")
+
+
+@admin_router.post("/admin/sp/submissions/{sub_id}/{action}")
+def admin_special_sub_action(request: Request, sub_id: str, action: str):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    res = supabase.table("special_task_submissions").select("*").eq("id", sub_id).limit(1).execute()
+    if not res.data or res.data[0]["status"] != "pending":
+        return redirect_with_flash("/admin/sp", "সাবমিশন পাওয়া যায়নি!", "error")
+
+    sub = res.data[0]
+    if action == "approve":
+        supabase.table("special_task_submissions").update({"status": "approved"}).eq("id", sub_id).execute()
+        update_user_balance(sub["user_id"], float(sub["reward_amount"]), "special_task", f"Special Task #{sub['task_id']} অ্যাপ্রুভাল", ref_id=sub_id)
+        return redirect_with_flash("/admin/sp", "Special Task অ্যাপ্রুভ ও পেমেন্ট যুক্ত হয়েছে!", "success")
+    else:
+        supabase.table("special_task_submissions").update({"status": "rejected"}).eq("id", sub_id).execute()
+        return redirect_with_flash("/admin/sp", "Special Task রিজেক্ট করা হয়েছে।", "success")
+        
 @admin_router.post("/admin/payment-methods/update")
 def admin_update_payment_method(
     request: Request,
