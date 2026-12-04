@@ -885,7 +885,22 @@ def withdraw_page(request: Request):
         **rules,
     })
 
+# ========================
+# ১৩. Vimeo & FB Video / Reels Hub (/video)
+# ========================
+@router.get("/video")
+def video_hub_page(request: Request, ratio: str = "all"):
+    user = get_current_user(request)
+    query = supabase.table("site_videos").select("*").eq("is_active", True)
+    if ratio in ("16:9", "9:16"):
+        query = query.eq("aspect_ratio", ratio)
+    videos = query.order("id", desc=True).execute().data or []
 
+    return render(request, "video.html", {
+        "user": user,
+        "videos": videos,
+        "active_ratio": ratio,
+    })
 @router.post("/withdraw")
 def withdraw_submit(
     request: Request,
