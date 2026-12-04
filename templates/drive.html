@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}ড্রাইভ অফার ও রিচার্জ — RushEarn{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6">
+
+  <!-- হেডার -->
+  <div>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-2">
+      <i class="fa-solid fa-sim-card"></i> Drive Offer &amp; Recharge
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">স্পেশাল ড্রাইভ অফার ও ২০% কমিশন রিচার্জ</h1>
+    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">সকল সিমে ২০% ছাড়ে রিচার্জ এবং সাশ্রয়ী দামে ইন্টারনেট-মিনিট প্যাক কিনুন</p>
+  </div>
+
+  <!-- ১. ২০% কমিশন রিচার্জ প্যানেল -->
+  <div class="bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-5 sm:p-7 text-white shadow-xl shadow-orange-200/70">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-orange-600 text-[10px] font-bold uppercase mb-1">20% COMMISSION OFFER</span>
+        <h2 class="text-lg sm:text-xl font-bold">মোবাইল রিচার্জ প্যানেল (২০% ছাড়)</h2>
+      </div>
+    </div>
+
+    <form method="GET" action="/drive/checkout" class="bg-white text-gray-800 rounded-2xl p-4 sm:p-5 grid sm:grid-cols-4 gap-3 items-end">
+      <input type="hidden" name="type" value="recharge" />
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">অপারেটর সিলেক্ট করুন</label>
+        <select name="operator" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-bold bg-white outline-none focus:border-orange-500">
+          <option value="Grameenphone">Grameenphone (GP)</option>
+          <option value="Robi">Robi</option>
+          <option value="Airtel">Airtel</option>
+          <option value="Banglalink">Banglalink</option>
+          <option value="Teletalk">Teletalk</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">ফোন নম্বর *</label>
+        <input type="tel" name="phone" required minlength="11" maxlength="14" placeholder="01XXXXXXXXX"
+               class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold outline-none focus:border-orange-500" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">রিচার্জ পরিমাণ (সর্বনিম্ন ২০৳) *</label>
+        <input type="number" name="amount" id="rechAmt" min="20" step="1" required placeholder="যেমন: 100" oninput="calcRech()"
+               class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+      </div>
+
+      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-sm transition">
+        Checkout →
+      </button>
+
+      <!-- Live 20% Commission Preview -->
+      <div class="sm:col-span-4 pt-2 border-t border-orange-100 flex flex-wrap justify-between items-center text-xs gap-2">
+        <span class="text-gray-500">২০% কমিশন ছাড়: <b class="text-emerald-600" id="rechCommDisplay">0.00৳</b></span>
+        <span class="text-gray-800 font-bold">আপনাকে পেমেন্ট করতে হবে: <b class="text-orange-600 text-sm" id="rechPayDisplay">0.00৳</b></span>
+      </div>
+    </form>
+  </div>
+
+  <!-- ২. ড্রাইভ অফার প্যাকেজ লিস্ট -->
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-fire text-orange-500"></i> ড্রাইভ অফার প্যাকেজ সমূহ
+      </h2>
+
+      <!-- Operator Filter -->
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+        {% for op in ['all', 'Grameenphone', 'Robi', 'Airtel', 'Banglalink', 'Teletalk'] %}
+        <a href="/drive?operator={{ op }}"
+           class="px-3 py-1.5 rounded-xl transition {% if active_operator == op %}bg-orange-500 text-white{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
+          {% if op == 'all' %}সব অপারেটর{% else %}{{ op }}{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if packages %}
+    <div class="space-y-3">
+      {% for pkg in packages %}
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs hover:shadow-md hover:border-orange-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-bold">
+              {{ pkg.operator }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-gray-100 text-gray-600 text-[11px] font-semibold">
+              মেয়াদ: {{ pkg.validity }}
+            </span>
+          </div>
+          <h3 class="font-bold text-gray-900 text-base sm:text-lg">{{ pkg.title }}</h3>
+          {% if pkg.description %}
+          <p class="text-xs text-gray-500">{{ pkg.description }}</p>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+          <div class="text-left sm:text-right">
+            {% if pkg.regular_price %}
+            <p class="text-xs text-gray-400 line-through">{{ pkg.regular_price|int }}৳</p>
+            {% endif %}
+            <p class="text-xl font-bold text-emerald-600">{{ pkg.offer_price|int }}৳</p>
+          </div>
+          <a href="/drive/checkout?type=offer&pkg_id={{ pkg.id }}"
+             class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-xs shadow-sm transition">
+            কিনুন / Checkout →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-3xl p-10 text-center border border-orange-100 text-xs text-gray-400">
+      এই অপারেটরে এখন কোনো ড্রাইভ প্যাকেজ নেই।
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ৩. ইউজারের ড্রাইভ ও রিচার্জ অর্ডার হিস্ট্রি -->
+  {% if orders %}
+  <div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-xs">
+    <h2 class="font-bold text-gray-900 mb-3 text-base">আপনার রিচার্জ ও ড্রাইভ অর্ডার হিস্ট্রি</h2>
+    <div class="divide-y divide-gray-100">
+      {% for o in orders %}
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-gray-800">
+            {% if o.order_type == 'recharge' %}
+              রিচার্জ ({{ o.original_amount|int }}৳) • {{ o.operator }}
+            {% else %}
+              {{ o.drive_packages.title if o.drive_packages else 'Drive Offer' }} • {{ o.operator }}
+            {% endif %}
+          </p>
+          <p class="text-[11px] text-gray-500">নম্বর: <b>{{ o.target_phone }}</b> • পেমেন্ট: {{ o.payable_amount }}৳ ({{ o.payment_method|upper }})</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0
+          {% if o.status == 'approved' %}bg-emerald-50 text-emerald-700
+          {% elif o.status == 'rejected' %}bg-red-50 text-red-600
+          {% else %}bg-amber-50 text-amber-700{% endif %}">
+          {{ o.status|upper }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function calcRech() {
+    const val = parseFloat(document.getElementById('rechAmt').value) || 0;
+    const comm = +(val * 0.20).toFixed(2);
+    const pay = Math.max(0, +(val - comm).toFixed(2));
+    document.getElementById('rechCommDisplay').innerText = comm.toFixed(2) + '৳';
+    document.getElementById('rechPayDisplay').innerText = pay.toFixed(2) + '৳';
+  }
+</script>
+{% endblock %}
