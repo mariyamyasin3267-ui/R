@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}আমাদের কাজ দিন (Give Work) — RushEarn Agency{% endblock %}
+
+{% block content %}
+<style>
+  @keyframes gwFadeUp {
+    0% { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .gw-anim { animation: gwFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+</style>
+
+<div class="max-w-5xl mx-auto py-2 space-y-12 pb-8">
+
+  <!-- ১. HOOK (Hero Section + SVG Illustration) -->
+  <section class="pt-4 sm:pt-8 grid lg:grid-cols-2 gap-10 items-center gw-anim">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold mb-4">
+        <i class="fa-solid fa-briefcase"></i> FOR ADVERTISERS &amp; BUSINESSES
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold text-gray-900 leading-tight">
+        ১০০% রিয়েল মানুষ দিয়ে কাজ করান <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">সবচেয়ে কম খরচে!</span>
+      </h1>
+
+      <p class="mt-4 text-gray-600 text-sm sm:text-base leading-relaxed">
+        কোনো ফেক বট নয়! আপনার ব্যবসা, YouTube চ্যানেল, Facebook পেজ কিংবা ওয়েবসাইটের জন্য আমাদের ডিভাইস-ভেরিফাইড রিয়েল মেম্বারদের দিয়ে নিখুঁতভাবে কাজ করিয়ে নিন <b>সর্বনিম্ন রেটে ও ১০০% গ্যারান্টিতে</b>।
+      </p>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="#contactFormSection"
+           class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:scale-[1.02] transition flex items-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i> এখনই কাজ দিন
+        </a>
+        <a href="{{ settings.telegram_support }}" target="_blank" rel="noopener noreferrer"
+           class="px-6 py-3.5 rounded-2xl bg-white border border-orange-200 text-gray-800 font-bold text-sm hover:bg-orange-50 transition flex items-center gap-2">
+          <i class="fa-brands fa-telegram text-sky-500 text-base"></i> সরাসরি টেলিগ্রামে কথা বলুন
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom SVG Client-to-Results Vector -->
+    <div class="bg-gradient-to-br from-orange-100/80 via-amber-50 to-white p-6 rounded-3xl border border-orange-200/80 shadow-xl shadow-orange-100/50">
+      <svg viewBox="0 0 400 265" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="200" cy="132" r="98" fill="#FFEDD5" opacity="0.6"/>
+        <!-- Main Card -->
+        <rect x="42" y="30" width="316" height="205" rx="22" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2.5"/>
+        <!-- Top Strip -->
+        <rect x="42" y="30" width="316" height="44" rx="22" fill="#FFF7ED"/>
+        <rect x="42" y="54" width="316" height="20" fill="#FFF7ED"/>
+        <text x="65" y="57" fill="#EA580C" font-size="11" font-weight="bold">RUSHEARN BUSINESS CAMPAIGN</text>
+        <rect x="262" y="42" width="76" height="18" rx="9" fill="#DCFCE7"/>
+        <text x="275" y="54" fill="#15803D" font-size="9" font-weight="bold">LOW RATE ✓</text>
+
+        <!-- Stats Inside SVG -->
+        <rect x="65" y="90" width="128" height="65" rx="14" fill="url(#gwGrad)"/>
+        <text x="78" y="112" fill="#FFEDD5" font-size="9.5" font-weight="bold">REAL HUMANS</text>
+        <text x="78" y="137" fill="#FFFFFF" font-size="20" font-weight="bold">100% Safe</text>
+
+        <rect x="206" y="90" width="128" height="65" rx="14" fill="#F0FDF4" stroke="#BBF7D0"/>
+        <text x="220" y="112" fill="#15803D" font-size="9.5" font-weight="bold">PROOF CHECKED</text>
+        <text x="220" y="137" fill="#166534" font-size="18" font-weight="bold">Verified ✓</text>
+
+        <!-- Bottom Progress Rows -->
+        <rect x="65" y="170" width="269" height="18" rx="9" fill="#F3F4F6"/>
+        <rect x="65" y="170" width="230" height="18" rx="9" fill="#F97316"/>
+        <text x="78" y="182" fill="#FFFFFF" font-size="9" font-weight="bold">Campaign Progress: 86% Completed</text>
+
+        <text x="68" y="212" fill="#6B7280" font-size="10" font-weight="600">✓ No Bots   ✓ Fast Delivery   ✓ Screenshot Proof</text>
+
+        <defs>
+          <linearGradient id="gwGrad" x1="65" y1="90" x2="193" y2="155" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F97316"/>
+            <stop offset="1" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ২. LOW RATE & TRUSTED BANNER -->
+  <section class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-orange-200/80 grid sm:grid-cols-3 gap-5 items-center">
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+        <i class="fa-solid fa-tags"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base">সর্বনিম্ন রেট (Low Rate)</h3>
+        <p class="text-xs text-orange-50 mt-0.5">বড় এজেন্সির তুলনায় অনেক কম বাজেটে কাজ করান।</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+        <i class="fa-solid fa-shield-check"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base">১০০% বিশ্বস্ত ও যাচাইকৃত</h3>
+        <p class="text-xs text-orange-50 mt-0.5">প্রতিটি কাজের স্ক্রিনশট আমাদের টিম চেক করে দেয়।</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base">সুপার ফাস্ট ডেলিভারি</h3>
+        <p class="text-xs text-orange-50 mt-0.5">কাজ দেওয়ার সাথে সাথেই হাজারো ইউজারের কাছে পৌঁছে যায়।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৩. FEATURES (আমাদের বিশেষ সুবিধাসমূহ) -->
+  <section>
+    <div class="text-center max-w-2xl mx-auto mb-7">
+      <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">WHY RUSHEARN</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2.5">কেন আমাদের মাধ্যমে কাজ করাবেন?</h2>
+      <p class="text-xs sm:text-sm text-gray-500 mt-1">ক্লায়েন্টদের সর্বোচ্চ সন্তুষ্টির জন্য আমাদের বিশেষ ফিচারসমূহ</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-sm">১ ডিভাইস = ১ ইউজার</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">একজন মানুষ একাধিক ফেক অ্যাকাউন্ট দিয়ে আপনার কাজ নষ্ট করতে পারবে না।</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3">
+          <i class="fa-solid fa-images"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-sm">স্ক্রিনশট প্রুফ সিস্টেম</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">শুধুমাত্র সঠিক স্ক্রিনশট ও লিংক যাচাইয়ের পরই কাজ সম্পন্ন ধরা হয়।</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3">
+          <i class="fa-solid fa-rotate"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-sm">ফ্রি রিপ্লেসমেন্ট গ্যারান্টি</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">কোনো কাজ অসম্পূর্ণ মনে হলে সাথে সাথে বাতিল করে নতুন ইউজার দিয়ে করিয়ে দিই।</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-2xs hover:shadow-md transition">
+        <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-3">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-sm">ডেডিকেটেড সাপোর্ট</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">ক্যাম্পেইন চলাকালীন যেকোনো সময় সরাসরি টেলিগ্রামে আমাদের সাথে কথা বলুন।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৪. WE PROVIDE (আমরা যেসব সার্ভিস দিই) -->
+  <section>
+    <div class="text-center max-w-2xl mx-auto mb-7">
+      <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">WE PROVIDE</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2.5">আমরা যেসব সার্ভিস প্রদান করি</h2>
+      <p class="text-xs sm:text-sm text-gray-500 mt-1">আপনার ব্র্যান্ড বা প্রজেক্টের চাহিদা অনুযায়ী যেকোনো সার্ভিস বেছে নিন</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-emerald-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-solid fa-map-location-dot"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">Google Map 5★ Reviews</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">আপনার দোকান, অফিস বা রেস্টুরেন্টের Google Map-এ অর্গানিক লোকাল রিভিউ ও রেটিং।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-red-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-500 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-brands fa-youtube"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">YouTube Views &amp; Subscribers</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">৪০+ সেকেন্ড রিয়েল ওয়াচ ভিউ, অর্গানিক সাবস্ক্রাইবার, লাইক এবং কমেন্ট প্রোমোশন।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-indigo-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-solid fa-share-nodes"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">FB Group Post &amp; Marketing</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">আপনার প্রোডাক্ট বা বিজ্ঞাপনের ছবি ও ক্যাপশন শত শত অ্যাক্টিভ Facebook গ্রুপে পোস্ট।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-orange-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-solid fa-globe"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">Website Traffic &amp; App Installs</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">রিয়েল ভিজিটর, ওয়েবসাইট সাইনআপ, Play Store অ্যাপ ডাউনলোড ও রিভিউ।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-purple-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-solid fa-keyboard"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">Typing &amp; Micro Data Work</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">কাস্টম সার্ভে, ডাটা কালেকশন, ক্যাপশন বা আর্টিকেল টাইপিং প্রজেক্ট।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl border border-orange-100 shadow-2xs hover:border-blue-300 transition">
+        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-3.5">
+          <i class="fa-solid fa-users-rectangle"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-base">Fresh Gmail &amp; FB Accounts</h3>
+        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">মার্কেটিং ও বিজনেসের প্রয়োজনে ফ্রেশ ভেরিফাইড Gmail এবং Facebook অ্যাকাউন্ট সরবরাহ।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৫. CONTACT FORM (ক্লায়েন্ট অর্ডার ও যোগাযোগ ফর্ম) -->
+  <section id="contactFormSection" class="bg-white rounded-3xl p-6 sm:p-8 border border-orange-200/80 shadow-lg shadow-orange-100/40">
+    <div class="grid md:grid-cols-5 gap-8 items-start">
+
+      <!-- বাম পাশ: তথ্য ও টেলিগ্রাম কন্টাক্ট -->
+      <div class="md:col-span-2 space-y-4">
+        <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">GET IN TOUCH</span>
+        <h2 class="text-2xl font-bold text-gray-900">আপনার কাজের অর্ডার বা কোটেশন নিন</h2>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+          নিচের ফর্মটি পূরণ করে আপনার প্রয়োজন জানান—আমাদের বিজনেস টিম খুব কম সময়ের মধ্যে সবচেয়ে সাশ্রয়ী রেটসহ যোগাযোগ করবে।
+        </p>
+
+        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+          <p class="text-xs font-bold text-sky-800 flex items-center gap-1.5">
+            <i class="fa-brands fa-telegram text-base text-sky-500"></i> ইনস্ট্যান্ট ডিল করতে চান?
+          </p>
+          <p class="text-[11px] text-sky-700">সরাসরি টেলিগ্রামে মেসেজ দিয়ে দ্রুত রেট জেনে নিতে পারেন:</p>
+          <a href="{{ settings.telegram_support }}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition">
+            <i class="fa-brands fa-telegram"></i> Telegram-এ মেসেজ দিন
+          </a>
+        </div>
+      </div>
+
+      <!-- ডান পাশ: ফর্ম -->
+      <form method="POST" action="/give-work" class="md:col-span-3 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">আপনার নাম / কোম্পানির নাম *</label>
+            <input type="text" name="name" required placeholder="আপনার নাম লিখুন"
+                   class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">WhatsApp / Telegram / ফোন *</label>
+            <input type="text" name="contact_info" required placeholder="01XXXXXXXXX বা @username"
+                   class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">কাজের ধরন (Service) *</label>
+            <select name="service_type" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-white font-semibold">
+              <option value="Google Map Review">Google Map 5★ Review</option>
+              <option value="YouTube Views & Subs">YouTube Views / Watch / Subs</option>
+              <option value="FB Group Post">FB Group Job Post</option>
+              <option value="Website Visit / Micro Task">Website Visit / App / Micro Task</option>
+              <option value="Fresh Gmail / FB Accounts">Verified Gmail / FB Accounts</option>
+              <option value="Custom Project">অন্যান্য / কাস্টম প্রজেক্ট</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">পরিমাণ / বাজেট (অপশনাল)</label>
+            <input type="text" name="quantity_budget" placeholder="যেমন: ১০০টি রিভিউ বা ১০০০ ভিউ"
+                   class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">ইমেইল (অপশনাল)</label>
+          <input type="email" name="email" placeholder="business@gmail.com"
+                 class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">কাজের বিস্তারিত বিবরণ *</label>
+          <textarea name="message" rows="3" required placeholder="আপনি কী ধরনের কাজ করাতে চান এবং লিংক বা শর্তাবলি লিখুন..."
+                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-orange-200 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>কাজের রিকোয়েস্ট পাঠান</span>
+        </button>
+      </form>
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}
