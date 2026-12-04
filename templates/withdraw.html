@@ -23,263 +23,245 @@
   .wd-pop { animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 </style>
 
-<div class="max-w-5xl mx-auto py-1 sm:py-2">
+<!-- টপ হেডার (স্পষ্ট সাবটাইটেল, কোনো হাইলাইট ছাড়া) -->
+<div class="mb-5 wd-anim-1">
+  <h1 class="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+    <i class="fa-solid fa-wallet text-orange-500"></i> টাকা উত্তোলন (Withdraw)
+  </h1>
+  <p class="text-xs sm:text-sm text-gray-700 font-medium mt-1 leading-relaxed">
+    কোনো ডিপোজিট ছাড়াই ফ্রীতে আপনার অর্জিত টাকা সরাসরি ওয়ালেটে নিন
+  </p>
+</div>
 
-  <!-- টপ হেডার + হাইলাইটেড গ্যারান্টি ব্যানার -->
-  <div class="mb-5 wd-anim-1 space-y-3">
-    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-      <i class="fa-solid fa-wallet text-orange-500"></i>
-      <span>টাকা উত্তোলন (Withdraw)</span>
-    </h1>
-
-    <!-- Highlighted Zero-Deposit Banner -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-100/80 flex items-center gap-3">
-      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-base sm:text-lg shrink-0">
-        <i class="fa-solid fa-shield-check"></i>
-      </div>
-      <div class="min-w-0">
-        <span class="inline-block px-2 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-bold uppercase mb-0.5">
-          ১০০% গ্যারান্টি
-        </span>
-        <p class="text-xs sm:text-sm font-bold leading-snug">
-          কোনো ডিপোজিট ছাড়াই ফ্রীতে আপনার অর্জিত টাকা সরাসরি ওয়ালেটে নিন
-        </p>
-      </div>
+<!-- ২টি সুন্দর রেসপন্সিভ ইনসাইট কার্ড -->
+<div class="grid grid-cols-2 gap-2.5 sm:gap-3.5 mb-5 wd-anim-1">
+  <div class="bg-gradient-to-br from-orange-50/70 via-white to-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-orange-100 shadow-xs flex items-center gap-2.5 sm:gap-3">
+    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-sm sm:text-base shrink-0 shadow-xs">
+      <i class="fa-solid fa-coins"></i>
+    </div>
+    <div class="min-w-0">
+      <p class="text-[10px] sm:text-[11px] text-gray-400 font-semibold truncate">সর্বনিম্ন উইথড্র</p>
+      <p class="text-base sm:text-xl font-bold text-gray-900">{{ min_w|int }}৳</p>
     </div>
   </div>
 
-  <!-- ২টি ইনসাইট কার্ড -->
-  <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5 wd-anim-1">
-    <div class="bg-gradient-to-br from-orange-50/70 via-white to-white p-3.5 sm:p-4 rounded-3xl border border-orange-100 shadow-xs flex items-center gap-2.5 sm:gap-3.5">
-      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-sm sm:text-base shrink-0 shadow-xs">
-        <i class="fa-solid fa-coins"></i>
-      </div>
-      <div class="min-w-0">
-        <p class="text-[10px] sm:text-[11px] text-gray-400 font-semibold truncate">সর্বনিম্ন উইথড্র</p>
-        <p class="text-base sm:text-xl font-bold text-gray-900">{{ min_w|int }}৳</p>
-      </div>
+  <div class="bg-gradient-to-br {% if refer_ok %}from-emerald-50/70 border-emerald-200{% else %}from-amber-50/70 border-amber-200{% endif %} via-white to-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border shadow-xs flex items-center gap-2.5 sm:gap-3">
+    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl {% if refer_ok %}bg-emerald-500{% else %}bg-amber-500{% endif %} text-white flex items-center justify-center text-sm sm:text-base shrink-0 shadow-xs">
+      <i class="fa-solid fa-users"></i>
     </div>
-
-    <div class="bg-gradient-to-br {% if refer_ok %}from-emerald-50/70 border-emerald-200{% else %}from-amber-50/70 border-amber-200{% endif %} via-white to-white p-3.5 sm:p-4 rounded-3xl border shadow-xs flex items-center gap-2.5 sm:gap-3.5">
-      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl {% if refer_ok %}bg-emerald-500{% else %}bg-amber-500{% endif %} text-white flex items-center justify-center text-sm sm:text-base shrink-0 shadow-xs">
-        <i class="fa-solid fa-users"></i>
-      </div>
-      <div class="min-w-0">
-        <p class="text-[10px] sm:text-[11px] text-gray-400 font-semibold truncate">রেফার শর্ত</p>
-        {% if req_ref == 0 %}
-        <p class="text-sm sm:text-base font-bold text-emerald-600">লাগবে না ✓</p>
-        {% else %}
-        <p class="text-base sm:text-xl font-bold {% if refer_ok %}text-emerald-600{% else %}text-amber-600{% endif %}">
-          {{ cur_ref }} / {{ req_ref }} জন
-        </p>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-
-  <!-- রেফার শর্ত পূরণ না হলে সতর্কতা -->
-  {% if not refer_ok %}
-  <div class="wd-anim-1 bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200 rounded-3xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-2xs">
-    <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-white text-amber-500 border border-amber-200 flex items-center justify-center text-lg shrink-0 shadow-2xs">
-        <i class="fa-solid fa-user-plus"></i>
-      </div>
-      <div>
-        <h3 class="text-xs sm:text-sm font-bold text-gray-900">উইথড্র করতে আরও {{ req_ref - cur_ref }}টি রেফার প্রয়োজন!</h3>
-        <p class="text-[11px] sm:text-xs text-gray-600 mt-0.5 leading-relaxed">
-          টাকা উত্তোলনের জন্য কমপক্ষে <b>{{ req_ref }}টি রেফার</b> সম্পন্ন করতে হবে (আপনার হয়েছে {{ cur_ref }}টি)।
-        </p>
-      </div>
-    </div>
-    <a href="/profile" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shrink-0 text-center shadow-sm hover:opacity-95 transition">
-      রেফার লিংক নিন →
-    </a>
-  </div>
-  {% endif %}
-
-  <!-- মেইন রেসপন্সিভ ২-কলাম গ্রিড -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 wd-anim-2">
-
-    <!-- বাম পাশ: Withdraw Form Card -->
-    <div class="bg-white rounded-3xl border border-orange-100 shadow-sm overflow-hidden">
-      <!-- Top Mini Wallet Banner inside Card -->
-      <div class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 p-5 text-white flex items-center justify-between relative overflow-hidden">
-        <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 140 90" fill="none">
-          <circle cx="110" cy="20" r="45" fill="white"/>
-          <circle cx="130" cy="80" r="30" fill="white"/>
-        </svg>
-        <div class="relative z-10">
-          <p class="text-[11px] text-orange-100 font-semibold uppercase tracking-wider">উত্তোলনযোগ্য ব্যালেন্স</p>
-          <p class="text-3xl sm:text-4xl font-bold mt-0.5">{{ "%.2f"|format(bal) }}৳</p>
-        </div>
-        <div class="relative z-10 w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-xl border border-white/25 shrink-0">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-        </div>
-      </div>
-
-      <form method="POST" action="/withdraw" class="p-4 sm:p-6 space-y-4">
-        <!-- Payment Method Selector (bKash, Nagad, Rocket লোগোসহ) -->
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-2">পেমেন্ট মেথড সিলেক্ট করুন</label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <!-- bKash -->
-            <label class="cursor-pointer group">
-              <input type="radio" name="method" value="bkash" class="peer sr-only" checked required />
-              <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-pink-500 peer-checked:bg-pink-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
-                <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-pink-100" />
-                <span class="text-[11px] font-bold text-gray-700 peer-checked:text-pink-600">bKash</span>
-              </div>
-            </label>
-
-            <!-- Nagad -->
-            <label class="cursor-pointer group">
-              <input type="radio" name="method" value="nagad" class="peer sr-only" required />
-              <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
-                <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-orange-100" />
-                <span class="text-[11px] font-bold text-gray-700 peer-checked:text-orange-600">Nagad</span>
-              </div>
-            </label>
-
-            <!-- Rocket -->
-            <label class="cursor-pointer group">
-              <input type="radio" name="method" value="rocket" class="peer sr-only" required />
-              <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-purple-500 peer-checked:bg-purple-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
-                <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-purple-100" />
-                <span class="text-[11px] font-bold text-gray-700 peer-checked:text-purple-600">Rocket</span>
-              </div>
-            </label>
-
-            <!-- Upay -->
-            <label class="cursor-pointer group">
-              <input type="radio" name="method" value="upay" class="peer sr-only" required />
-              <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-sky-500 peer-checked:bg-sky-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
-                <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-[10px] border border-sky-200">
-                  Upay
-                </div>
-                <span class="text-[11px] font-bold text-gray-700 peer-checked:text-sky-600">Upay</span>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1.5">পার্সোনাল নম্বর দিন</label>
-          <div class="relative">
-            <i class="fa-solid fa-mobile-screen-button absolute left-3.5 top-3.5 text-orange-400"></i>
-            <input type="text" name="account_number" required placeholder="01XXXXXXXXX"
-                   class="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-semibold transition" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1.5">পরিমাণ (সর্বনিম্ন {{ min_w|int }}৳)</label>
-          <div class="relative">
-            <i class="fa-solid fa-bangladeshi-taka-sign absolute left-3.5 top-3.5 text-orange-400"></i>
-            <input type="number" step="0.01" min="{{ min_w }}" max="{{ bal }}" name="amount" id="withdrawAmount" required
-                   placeholder="{{ min_w|int }}" oninput="calcWithdraw()"
-                   class="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-bold transition" />
-          </div>
-        </div>
-
-        <!-- Live Calculator + "সার্ভিস চার্জ কী?" বাটন -->
-        <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100 space-y-2 text-xs">
-          <div class="flex flex-wrap justify-between items-center gap-2 text-gray-600">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span>সার্ভিস চার্জ ({{ fee_pct }}%):</span>
-              <button type="button" onclick="openChargeModal()"
-                      class="px-2 py-0.5 rounded-full bg-white hover:bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold transition flex items-center gap-1 shadow-2xs">
-                <i class="fa-solid fa-circle-question"></i> সার্ভিস চার্জ কী?
-              </button>
-            </div>
-            <span class="font-bold text-red-500" id="feeDisplay">0.00৳</span>
-          </div>
-          <div class="flex justify-between text-gray-900 text-sm pt-2 border-t border-orange-200/70">
-            <span class="font-bold">আপনি পাবেন (Net):</span>
-            <span class="font-bold text-emerald-600" id="netDisplay">0.00৳</span>
-          </div>
-        </div>
-
-        <!-- Submit Button -->
-        <button type="submit" {% if not refer_ok or bal < min_w %}disabled{% endif %}
-                class="w-full py-3.5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2
-                {% if not refer_ok or bal < min_w %}bg-gray-200 text-gray-400 cursor-not-allowed{% else %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98]{% endif %}">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span>
-            {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন
-            {% elif bal < min_w %}মিনিমাম {{ min_w|int }}৳ প্রয়োজন
-            {% else %}উইথড্র রিকোয়েস্ট পাঠান{% endif %}
-          </span>
-        </button>
-
-        <!-- উইথড্র বাটনের নিচে ১ লাইনের সুন্দর CTA -->
-        <a href="/live-payouts" class="block text-center text-[11px] sm:text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200/70 py-2.5 px-3 rounded-xl transition">
-          <i class="fa-solid fa-tower-broadcast text-emerald-500 mr-1"></i> লাইভ পেমেন্ট ফিড ও রিয়েল-টাইম উইথড্র স্ট্যাটাস দেখুন →
-        </a>
-      </form>
-    </div>
-
-    <!-- ডান পাশ: Withdraw History Card -->
-    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-sm flex flex-col">
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
-        <h2 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-          <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> উইথড্র হিস্ট্রি
-        </h2>
-        <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন →</a>
-      </div>
-
-      {% if history %}
-      <div class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
-        {% for w in history %}
-        <div class="p-3 sm:p-3.5 rounded-2xl bg-gray-50/70 hover:bg-orange-50/40 border border-gray-100 hover:border-orange-200 transition flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
-              {% if w.method == 'bkash' %}
-                <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-full h-full object-contain" />
-              {% elif w.method == 'nagad' %}
-                <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-full h-full object-contain" />
-              {% elif w.method == 'rocket' %}
-                <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-full h-full object-contain" />
-              {% else %}
-                <span class="text-[10px] font-bold text-sky-600">Upay</span>
-              {% endif %}
-            </div>
-
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-bold text-gray-900 uppercase truncate">{{ w.method }} • {{ w.account_number }}</p>
-              <p class="text-[10px] sm:text-[11px] text-gray-500 truncate mt-0.5">{{ w.admin_note if w.admin_note else w.created_at[:10] }}</p>
-              <p class="text-[10px] text-gray-400">{{ w.created_at[:10] }}</p>
-            </div>
-          </div>
-
-          <div class="text-right shrink-0">
-            <p class="text-xs sm:text-sm font-bold text-gray-900">{{ "%.2f"|format(w.amount) }}৳</p>
-            <span class="inline-block mt-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold
-              {% if w.status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
-              {% elif w.status == 'rejected' %}bg-red-50 text-red-600 border border-red-200
-              {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
-              {{ w.status|upper }}
-            </span>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
+    <div class="min-w-0">
+      <p class="text-[10px] sm:text-[11px] text-gray-400 font-semibold truncate">রেফার শর্ত</p>
+      {% if req_ref == 0 %}
+      <p class="text-sm sm:text-base font-bold text-emerald-600">লাগবে না ✓</p>
       {% else %}
-      <div class="flex-1 flex flex-col items-center justify-center text-center py-12">
-        <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
-          <i class="fa-solid fa-wallet"></i>
-        </div>
-        <p class="text-sm font-semibold text-gray-500">এখনো কোনো উইথড্র করেননি।</p>
-        <p class="text-xs text-gray-400 mt-1">টাকা উত্তোলন করলে এখানে রসিদ দেখা যাবে।</p>
-      </div>
+      <p class="text-base sm:text-xl font-bold {% if refer_ok %}text-emerald-600{% else %}text-amber-600{% endif %}">
+        {{ cur_ref }} / {{ req_ref }} জন
+      </p>
       {% endif %}
     </div>
-
   </div>
 </div>
 
-<!-- পপআপ মডাল: "সার্ভিস চার্জ কী?" -->
-<div id="chargeModal" onclick="if(event.target===this) closeChargeModal()"
-     class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+<!-- রেফার শর্ত পূরণ না হলে সতর্কতা -->
+{% if not refer_ok %}
+<div class="wd-anim-1 bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200 rounded-3xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-2xs">
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 rounded-2xl bg-white text-amber-500 border border-amber-200 flex items-center justify-center text-lg shrink-0 shadow-2xs">
+      <i class="fa-solid fa-user-plus"></i>
+    </div>
+    <div>
+      <h3 class="text-sm font-bold text-gray-900">উইথড্র করতে আরও {{ req_ref - cur_ref }}টি রেফার প্রয়োজন!</h3>
+      <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+        টাকা উত্তোলনের জন্য কমপক্ষে <b>{{ req_ref }}টি রেফার</b> সম্পন্ন করতে হবে (আপনার হয়েছে {{ cur_ref }}টি)।
+      </p>
+    </div>
+  </div>
+  <a href="/profile" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shrink-0 text-center shadow-sm hover:opacity-95 transition">
+    রেফার লিংক নিন →
+  </a>
+</div>
+{% endif %}
+
+<div class="grid md:grid-cols-2 gap-5 sm:gap-6 wd-anim-2">
+  <!-- বাম পাশ: Withdraw Form Card -->
+  <div class="bg-white rounded-3xl border border-orange-100 shadow-sm overflow-hidden">
+    <!-- Top Mini Wallet Banner -->
+    <div class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 p-5 text-white flex items-center justify-between relative overflow-hidden">
+      <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 140 90" fill="none">
+        <circle cx="110" cy="20" r="45" fill="white"/>
+        <circle cx="130" cy="80" r="30" fill="white"/>
+      </svg>
+      <div class="relative z-10">
+        <p class="text-[11px] text-orange-100 font-semibold uppercase tracking-wider">উত্তোলনযোগ্য ব্যালেন্স</p>
+        <p class="text-3xl font-bold mt-0.5">{{ "%.2f"|format(bal) }}৳</p>
+      </div>
+      <div class="relative z-10 w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl border border-white/25">
+        <i class="fa-solid fa-money-bill-transfer"></i>
+      </div>
+    </div>
+
+    <form method="POST" action="/withdraw" class="p-4 sm:p-6 space-y-4">
+      <!-- Payment Method Cards (bKash, Nagad, Rocket লোগোসহ) -->
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-2">পেমেন্ট মেথড সিলেক্ট করুন</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- bKash -->
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="bkash" class="peer sr-only" checked required />
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-pink-500 peer-checked:bg-pink-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
+              <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-pink-100" />
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-pink-600">bKash</span>
+            </div>
+          </label>
+
+          <!-- Nagad -->
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="nagad" class="peer sr-only" required />
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
+              <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-orange-100" />
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-orange-600">Nagad</span>
+            </div>
+          </label>
+
+          <!-- Rocket -->
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="rocket" class="peer sr-only" required />
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-purple-500 peer-checked:bg-purple-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-purple-100" />
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-purple-600">Rocket</span>
+            </div>
+          </label>
+
+          <!-- Upay -->
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="upay" class="peer sr-only" required />
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-sky-500 peer-checked:bg-sky-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
+              <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-[10px] border border-sky-200">
+                Upay
+              </div>
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-sky-600">Upay</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">পার্সোনাল নম্বর দিন</label>
+        <div class="relative">
+          <i class="fa-solid fa-mobile-screen-button absolute left-3.5 top-3.5 text-orange-400"></i>
+          <input type="text" name="account_number" required placeholder="01XXXXXXXXX"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-semibold transition" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">পরিমাণ (সর্বনিম্ন {{ min_w|int }}৳)</label>
+        <div class="relative">
+          <i class="fa-solid fa-bangladeshi-taka-sign absolute left-3.5 top-3.5 text-orange-400"></i>
+          <input type="number" step="0.01" min="{{ min_w }}" max="{{ bal }}" name="amount" id="withdrawAmount" required
+                 placeholder="{{ min_w|int }}" oninput="calcWithdraw()"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-bold transition" />
+        </div>
+      </div>
+
+      <!-- Live Calculator + "সার্ভিস চার্জ কী?" বাটন (মোবাইলে সুন্দরভাবে Wrap হবে) -->
+      <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100 space-y-2.5 text-xs">
+        <div class="flex flex-wrap justify-between items-center gap-2 text-gray-600">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span>সার্ভিস চার্জ ({{ fee_pct }}%):</span>
+            <button type="button" id="chargeHelpBtn" onclick="openChargeModal(event)"
+                    class="px-2.5 py-1 rounded-full bg-white hover:bg-orange-100 active:scale-95 text-orange-600 border border-orange-200 text-[11px] font-bold transition inline-flex items-center gap-1 shadow-2xs cursor-pointer">
+              <i class="fa-solid fa-circle-question"></i> সার্ভিস চার্জ কী?
+            </button>
+          </div>
+          <span class="font-bold text-red-500 text-sm" id="feeDisplay">0.00৳</span>
+        </div>
+
+        <div class="flex justify-between items-center text-gray-900 text-sm pt-2 border-t border-orange-200/70">
+          <span class="font-bold">আপনি পাবেন (Net):</span>
+          <span class="font-bold text-emerald-600 text-base" id="netDisplay">0.00৳</span>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" {% if not refer_ok or bal < min_w %}disabled{% endif %}
+              class="w-full py-3.5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2
+              {% if not refer_ok or bal < min_w %}bg-gray-200 text-gray-400 cursor-not-allowed{% else %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98]{% endif %}">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>
+          {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন
+          {% elif bal < min_w %}মিনিমাম {{ min_w|int }}৳ প্রয়োজন
+          {% else %}উইথড্র রিকোয়েস্ট পাঠান{% endif %}
+        </span>
+      </button>
+
+      <!-- উইথড্র বাটনের নিচে ১ লাইনের সুন্দর CTA -->
+      <a href="/live-payouts" class="block text-center text-[11px] sm:text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200/70 py-2.5 px-3 rounded-xl transition">
+        <i class="fa-solid fa-tower-broadcast text-emerald-500 mr-1"></i> লাইভ পেমেন্ট ফিড ও উইথড্র স্ট্যাটাস দেখুন →
+      </a>
+    </form>
+  </div>
+
+  <!-- ডান পাশ: Withdraw History (লোগোসহ) -->
+  <div class="bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-sm flex flex-col">
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+      <h2 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> উইথড্র হিস্ট্রি
+      </h2>
+      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন →</a>
+    </div>
+
+    {% if history %}
+    <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+      {% for w in history %}
+      <div class="p-3 sm:p-3.5 rounded-2xl bg-gray-50/70 hover:bg-orange-50/40 border border-gray-100 hover:border-orange-200 transition flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+            {% if w.method == 'bkash' %}
+              <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-full h-full object-contain" />
+            {% elif w.method == 'nagad' %}
+              <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-full h-full object-contain" />
+            {% elif w.method == 'rocket' %}
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-full h-full object-contain" />
+            {% else %}
+              <span class="text-[10px] font-bold text-sky-600">Upay</span>
+            {% endif %}
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-gray-900 uppercase truncate">{{ w.method }} • {{ w.account_number }}</p>
+            <p class="text-[10px] sm:text-[11px] text-gray-500 truncate mt-0.5">{{ w.admin_note if w.admin_note else w.created_at[:10] }}</p>
+            <p class="text-[10px] text-gray-400">{{ w.created_at[:10] }}</p>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <p class="text-xs sm:text-sm font-bold text-gray-900">{{ "%.2f"|format(w.amount) }}৳</p>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+            {% if w.status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+            {% elif w.status == 'rejected' %}bg-red-50 text-red-600 border border-red-200
+            {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+            {{ w.status|upper }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="flex-1 flex flex-col items-center justify-center text-center py-12">
+      <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <p class="text-sm font-semibold text-gray-500">এখনো কোনো উইথড্র করেননি।</p>
+      <p class="text-xs text-gray-400 mt-1">টাকা উত্তোলন করলে এখানে রসিদ দেখা যাবে।</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- পপআপ মডাল: "সার্ভিস চার্জ কী?" (z-[999] ও সরাসরি style.display দিয়ে ফিক্সড) -->
+<div id="chargeModal" style="display: none;" onclick="if(event.target===this) closeChargeModal()"
+     class="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 wd-pop">
     <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -288,7 +270,7 @@
         </div>
         <h3 class="font-bold text-base">সার্ভিস চার্জ কী?</h3>
       </div>
-      <button type="button" onclick="closeChargeModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
+      <button type="button" onclick="closeChargeModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer">
         <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
@@ -304,7 +286,7 @@
       <p class="text-xs text-emerald-600 font-bold">
         <i class="fa-solid fa-shield-check mr-1"></i> এর বাইরে কোনো অতিরিক্ত বা অগ্রিম টাকা দিতে হয় না!
       </p>
-      <button type="button" onclick="closeChargeModal()" class="w-full mt-2 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs transition">
+      <button type="button" onclick="closeChargeModal()" class="w-full mt-2 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs transition cursor-pointer">
         বুঝেছি
       </button>
     </div>
@@ -314,7 +296,8 @@
 
 {% block scripts %}
 <script>
-  const FEE_PCT = {{ fee_pct }};
+  const FEE_PCT = Number("{{ fee_pct }}") || 0;
+
   function calcWithdraw() {
     const val = parseFloat(document.getElementById('withdrawAmount').value) || 0;
     const fee = +(val * (FEE_PCT / 100)).toFixed(2);
@@ -323,13 +306,24 @@
     document.getElementById('netDisplay').innerText = net.toFixed(2) + '৳';
   }
 
-  function openChargeModal() {
+  function openChargeModal(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     const m = document.getElementById('chargeModal');
-    m.classList.remove('hidden'); m.classList.add('flex');
+    if (m) {
+      m.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
   }
+
   function closeChargeModal() {
     const m = document.getElementById('chargeModal');
-    m.classList.add('hidden'); m.classList.remove('flex');
+    if (m) {
+      m.style.display = 'none';
+      document.body.style.overflow = '';
+    }
   }
 </script>
 {% endblock %}
