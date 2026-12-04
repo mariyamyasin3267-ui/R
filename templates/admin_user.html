@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}ইউজার ম্যানেজমেন্ট — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-5">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-users-gear text-sky-500"></i> ইউজার ম্যানেজমেন্ট
+      </h1>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold">
+      মোট ইউজার: {{ total_users }} জন (Page {{ page }}/{{ total_pages }})
+    </span>
+  </div>
+
+  <!-- সার্চ বার -->
+  <form method="GET" action="/admin/user" class="bg-white p-4 rounded-3xl border border-orange-100 shadow-2xs flex flex-col sm:flex-row gap-2.5">
+    <div class="relative flex-1">
+      <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-gray-400 text-sm"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="নাম, ইমেইল, রেফার কোড অথবা ৬ ডিজিট UID লিখে সার্চ করুন..."
+             class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">
+        Search
+      </button>
+      {% if q %}
+      <a href="/admin/user" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center">
+        Clear
+      </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- ইউজার লিস্ট (প্রতি পেজে ৫০ জন) -->
+  <div class="bg-white rounded-3xl border border-orange-100 shadow-xs overflow-hidden">
+    {% if users %}
+    <div class="divide-y divide-gray-100">
+      {% for u in users %}
+      <div class="p-4 hover:bg-orange-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-sm text-gray-900">{{ u.name }}</span>
+            {% if u.uid_number %}
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-50 text-orange-600 border border-orange-100">#{{ u.uid_number }}</span>
+            {% endif %}
+            {% if u.role == 'admin' %}
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-900 text-orange-400">ADMIN</span>
+            {% endif %}
+            {% if u.is_banned %}
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-600">BANNED</span>
+            {% endif %}
+          </div>
+          <p class="text-xs text-gray-500 truncate mt-0.5">{{ u.email }} • Code: <b>{{ u.referral_code }}</b></p>
+          <div class="flex flex-wrap gap-3 mt-1 text-[11px] font-semibold">
+            <span class="text-emerald-600">ব্যালেন্স: <b>{{ "%.2f"|format(u.balance) }}৳</b></span>
+            <span class="text-gray-400">মোট আয়: {{ "%.2f"|format(u.total_earned) }}৳</span>
+            <span class="text-gray-400">জয়েন: {{ u.created_at[:10] }}</span>
+          </div>
+        </div>
+
+        <!-- অ্যাকশন বাটন -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="openBalModal('{{ u.id }}', '{{ u.name|e }}', '{{ '%.2f'|format(u.balance) }}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition">
+            ± Balance
+          </button>
+
+          {% if u.id != user.id %}
+          <form method="POST" action="/admin/user/{{ u.id }}/toggle-ban">
+            <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition
+              {% if u.is_banned %}bg-sky-50 text-sky-600 border-sky-200 hover:bg-sky-500 hover:text-white{% else %}bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-500 hover:text-white{% endif %}">
+              {% if u.is_banned %}Unban{% else %}Ban{% endif %}
+            </button>
+          </form>
+
+          <form method="POST" action="/admin/user/{{ u.id }}/delete" onsubmit="return confirm('আপনি কি নিশ্চিতভাবে {{ u.name|e }}-কে ডিলিট করতে চান?')">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+              Delete
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-sm text-gray-400">
+      কোনো ইউজার পাওয়া যায়নি।
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 50 Pre / Next Pagination -->
+  <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-orange-100 shadow-2xs">
+    {% if page > 1 %}
+      <a href="/admin/user?page={{ page - 1 }}&q={{ q }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        ← Previous
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">← Previous</span>
+    {% endif %}
+
+    <span class="text-xs font-bold text-gray-600">Page {{ page }} of {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+      <a href="/admin/user?page={{ page + 1 }}&q={{ q }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        Next →
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">Next →</span>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Balance Add/Deduct Modal -->
+<div id="balModal" onclick="if(event.target===this) closeBalModal()"
+     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-orange-100">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <div>
+        <h3 class="font-bold text-gray-900 text-base" id="balUserName">Balance Update</h3>
+        <p class="text-xs text-orange-600 font-bold" id="balCurrentAmt"></p>
+      </div>
+      <button type="button" onclick="closeBalModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <form id="balForm" method="POST" action="" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">অ্যাকশন টাইপ</label>
+        <select name="action_type" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white font-bold">
+          <option value="add">ব্যালেন্স যোগ করুন (+ Add)</option>
+          <option value="deduct">ব্যালেন্স কাটুন (- Deduct)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">পরিমাণ (৳) *</label>
+        <input type="number" step="0.01" min="0.01" name="amount" required placeholder="যেমন: 50"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">নোট</label>
+        <input type="text" name="note" value="অ্যাডমিন ব্যালেন্স আপডেট"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs outline-none focus:border-orange-500" />
+      </div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md">
+        আপডেট কনফার্ম করুন
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openBalModal(uid, name, curBal) {
+    document.getElementById('balUserName').innerText = name;
+    document.getElementById('balCurrentAmt').innerText = 'বর্তমান ব্যালেন্স: ' + curBal + '৳';
+    document.getElementById('balForm').action = '/admin/user/' + uid + '/balance';
+    const m = document.getElementById('balModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function closeBalModal() {
+    const m = document.getElementById('balModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+  }
+</script>
+{% endblock %}
