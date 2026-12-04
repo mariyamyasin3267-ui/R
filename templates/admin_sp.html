@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Special Task ম্যানেজ — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-crown text-amber-500"></i> Special Task ম্যানেজমেন্ট (/specail)
+      </h1>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+      মোট Special Task: {{ tasks|length }} টি
+    </span>
+  </div>
+
+  <!-- নতুন Special Task অ্যাড ফর্ম (১২টি ক্যাটাগরি) -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-plus-circle text-orange-500"></i> নতুন Special Task যুক্ত করুন
+    </h2>
+    <form method="POST" action="/admin/sp/add" class="grid sm:grid-cols-2 gap-3.5">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">ক্যাটাগরি (১০+ সহজ কাজ) *</label>
+        <select name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white outline-none focus:border-orange-500">
+          {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">টাস্ক টাইটেল *</label>
+        <input type="text" name="title" required placeholder="যেমন: চ্যানেলটি সাবস্ক্রাইব করে SS দিন"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">রেট / রিওয়ার্ড (৳) *</label>
+        <input type="number" step="0.01" min="0.5" name="rate" required placeholder="যেমন: 10"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">কাজের লিংক (URL)</label>
+        <input type="url" name="task_link" placeholder="https://..."
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-bold text-gray-600 mb-1">সংক্ষিপ্ত নির্দেশনা (অপশনাল)</label>
+        <input type="text" name="description" placeholder="কীভাবে কাজটি করতে হবে লিখুন..."
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+      </div>
+
+      <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+        Special Task যুক্ত করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- পেন্ডিং Special Task সাবমিশন -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-clock text-amber-500"></i> পেন্ডিং সাবমিশন ({{ subs|length }})
+    </h2>
+    {% if subs %}
+    <div class="space-y-3">
+      {% for s in subs %}
+      <div class="p-4 rounded-2xl border border-orange-100 bg-orange-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-bold text-gray-900">
+            {{ s.special_tasks.title if s.special_tasks else 'Task #' ~ s.task_id }}
+            <span class="ml-1 text-emerald-600">({{ s.reward_amount }}৳)</span>
+          </p>
+          <p class="text-xs text-gray-500 mt-0.5">
+            ইউজার: <b>{{ s.users.name if s.users else 'User' }}</b> • নোট: {{ s.proof_text or 'নেই' }}
+          </p>
+          {% if s.proof_image_url %}
+          <a href="{{ s.proof_image_url }}" target="_blank" class="inline-block mt-1.5 text-xs font-bold text-sky-600 hover:underline">
+            <i class="fa-solid fa-image mr-1"></i> স্ক্রিনশট দেখুন ↗
+          </a>
+          {% elif s.is_dummy_proof %}
+          <span class="inline-block mt-1 text-[10px] font-bold text-gray-400">(Dummy Proof)</span>
+          {% endif %}
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <form method="POST" action="/admin/sp/submissions/{{ s.id }}/approve">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Approve</button>
+          </form>
+          <form method="POST" action="/admin/sp/submissions/{{ s.id }}/reject">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-500 hover:text-white text-xs font-bold">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-xs text-gray-400 py-6">কোনো পেন্ডিং সাবমিশন নেই।</p>
+    {% endif %}
+  </div>
+
+  <!-- চলমান Special Tasks লিস্ট -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4">চলমান Special Tasks</h2>
+    {% if tasks %}
+    <div class="space-y-2.5">
+      {% for t in tasks %}
+      <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 text-[10px] font-bold">{{ t.category }}</span>
+          <p class="text-sm font-bold text-gray-900 truncate mt-1">{{ t.title }}</p>
+          <p class="text-xs text-emerald-600 font-bold">রেট: {{ t.rate }}৳</p>
+        </div>
+        <form method="POST" action="/admin/sp/delete/{{ t.id }}" onsubmit="return confirm('ডিলিট করতে চান?')">
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-bold hover:bg-red-500 hover:text-white transition">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-xs text-gray-400 py-6">কোনো Special Task নেই।</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
