@@ -581,7 +581,78 @@ def admin_add_task(
         "max_slots": slots_val,
     }).execute()
     return redirect_with_flash("/admin/task", "নতুন টাস্ক যুক্ত হয়েছে!", "success")
+# ========================
+# ১২. Drive Offer & Recharge Management (/admin/drive)
+# ========================
+@admin_router.get("/admin/drive")
+def admin_drive_page(request: Request):
+    admin = require_admin(request)
+    if not admin:
+        return redirect_with_flash("/app", "অ্যাডমিন অ্যাক্সেস নেই!", "error")
 
+    packages = supabase.table("drive_packages").select("*").order("id", desc=True).execute().data or []
+    pending_orders = (
+        supabase.table("drive_orders")
+        .select("*, users(name, email, uid_number), drive_packages(title)")
+        .eq("status", "pending")
+        .order("created_at", desc=False)
+        .execute()
+        .data or []
+    )
+
+    return render(request, "admin_drive.html", {
+        "user": admin,
+        "packages": packages,
+        "pending_orders": pending_orders,
+    })
+
+
+@admin_router.post("/admin/drive/packages/add")
+def admin_add_drive_package(
+    request: Request,
+    operator: str = Form(...),
+    title: str = Form(...),
+    offer_price: float = Form(...),
+    regular_price: str = Form(""),
+    validity: str = Form("৩০ দিন"),
+    description: str = Form(""),
+):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    reg_val = float(regular_price) if regular_price.strip() else None
+    supabase.table("drive_packages").insert({
+        "operator": operator.strip(),
+        "title": title.strip(),
+        "offer_price": offer_price,
+        "regular_price": reg_val,
+        "validity": validity.strip() or "৩০ দিন",
+        "description": description.strip(),
+    }).execute()
+    return redirect_with_flash("/admin/drive", "নতুন ড্রাইভ প্যাকেজ পাবলিশ হয়েছে!", "success")
+
+
+@admin_router.post("/admin/drive/packages/delete/{pkg_id}")
+def admin_delete_drive_package(request: Request, pkg_id: int):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+    supabase.table("drive_packages").delete().eq("id", pkg_id).execute()
+    return redirect_with_flash("/admin/drive", "ড্রাইভ প্যাকেজ ডিলিট হয়েছে!", "success")
+
+
+@admin_router.post("/admin/drive/orders/{order_id}/{action}")
+def admin_drive_order_action(request: Request, order_id: str, action: str):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    res = supabase.table("drive_orders").select("*").eq("id", order_id).limit(1).execute()
+    if not res.data or res.data[0]["status"] != "pending":
+        return redirect_with_flash("/admin/drive", "অর্ডার পাওয়া যায়নি!", "error")
+
+    new_status = "approved" if action == "approve" else "rejected"
+    supabase.table("drive_orders").update({"status": new_status}).eq("id", order_id).execute()
+    msg = "অর্ডার সফলভাবে সম্পন্ন (Approved) হয়েছে!" if action == "approve" else "অর্ডার রিজেক্ট করা হয়েছে।"
+    return redirect_with_flash("/admin/drive", msg, "success")
 
 @admin_router.post("/admin/task/edit/{task_id}")
 def admin_edit_task(
