@@ -9,51 +9,43 @@
 {% set bal = user.balance|float %}
 {% set refer_ok = (req_ref == 0) or (cur_ref >= req_ref) %}
 
-<!-- টপ হেডার ও অ্যাকাউন্ট টায়ার -->
-<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
-      <i class="fa-solid fa-wallet text-orange-500"></i> টাকা উত্তোলন (Withdraw)
-    </h1>
-    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">কোনো ডিপোজিট ছাড়াই আপনার অর্জিত টাকা সরাসরি ওয়ালেটে নিন</p>
-  </div>
+<style>
+  @keyframes modalPop {
+    0% { opacity: 0; transform: scale(0.93) translateY(8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .wd-pop { animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+</style>
 
-  {% if active_boost %}
-  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-sm">
-    <i class="fa-solid fa-crown"></i> {{ active_boost.boost_packages.name }} Active
-  </span>
-  {% else %}
-  <a href="/boost" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold hover:bg-orange-100 transition">
-    <i class="fa-solid fa-rocket"></i> Free Account (Boost নিন)
-  </a>
-  {% endif %}
+<!-- টপ হেডার -->
+<div class="mb-5">
+  <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+    <i class="fa-solid fa-wallet text-orange-500"></i> টাকা উত্তোলন (Withdraw)
+  </h1>
+  <p class="text-xs sm:text-sm text-gray-500 mt-0.5">কোনো ডিপোজিট ছাড়াই আপনার অর্জিত টাকা সরাসরি ওয়ালেটে নিন</p>
 </div>
 
-<!-- ৩টি শর্ত কার্ড (Min Withdraw, Charge, Referral) -->
-<div class="grid grid-cols-3 gap-3 mb-6">
-  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-orange-100 shadow-xs text-center">
+<!-- ২টি ইনসাইট কার্ড (সার্ভিস চার্জ কার্ড রিমুভ করা হয়েছে) -->
+<div class="grid grid-cols-2 gap-3.5 mb-6">
+  <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-2xs text-center">
     <p class="text-[11px] text-gray-400 font-semibold">সর্বনিম্ন উইথড্র</p>
-    <p class="text-base sm:text-xl font-bold text-gray-900 mt-0.5">{{ min_w|int }}৳</p>
+    <p class="text-lg sm:text-xl font-bold text-gray-900 mt-0.5">{{ min_w|int }}৳</p>
   </div>
-  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-orange-100 shadow-xs text-center">
-    <p class="text-[11px] text-gray-400 font-semibold">সার্ভিস চার্জ</p>
-    <p class="text-base sm:text-xl font-bold text-orange-600 mt-0.5">{{ fee_pct }}%</p>
-  </div>
-  <div class="bg-white p-3.5 sm:p-4 rounded-2xl border {% if refer_ok %}border-emerald-200 bg-emerald-50/30{% else %}border-amber-200 bg-amber-50/40{% endif %} shadow-xs text-center">
+  <div class="bg-white p-4 rounded-2xl border {% if refer_ok %}border-emerald-200 bg-emerald-50/30{% else %}border-amber-200 bg-amber-50/40{% endif %} shadow-2xs text-center">
     <p class="text-[11px] text-gray-400 font-semibold">রেফার শর্ত</p>
     {% if req_ref == 0 %}
-    <p class="text-sm sm:text-base font-bold text-emerald-600 mt-1">লাগবে না ✓</p>
+    <p class="text-base font-bold text-emerald-600 mt-1">লাগবে না ✓</p>
     {% else %}
-    <p class="text-base sm:text-xl font-bold {% if refer_ok %}text-emerald-600{% else %}text-amber-600{% endif %} mt-0.5">
-      {{ cur_ref }} / {{ req_ref }}
+    <p class="text-lg sm:text-xl font-bold {% if refer_ok %}text-emerald-600{% else %}text-amber-600{% endif %} mt-0.5">
+      {{ cur_ref }} / {{ req_ref }} জন
     </p>
     {% endif %}
   </div>
 </div>
 
-<!-- রেফার শর্ত পূরণ না হলে সতর্কতা ও Boost অপশন -->
+<!-- রেফার শর্ত পূরণ না হলে সতর্কতা -->
 {% if not refer_ok %}
-<div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="bg-amber-50/90 border border-amber-200 rounded-3xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div class="flex items-start gap-3">
     <div class="w-10 h-10 rounded-2xl bg-white text-amber-500 border border-amber-200 flex items-center justify-center text-lg shrink-0">
       <i class="fa-solid fa-user-plus"></i>
@@ -61,19 +53,18 @@
     <div>
       <h3 class="text-sm font-bold text-gray-900">উইথড্র করতে আরও {{ req_ref - cur_ref }}টি রেফার প্রয়োজন!</h3>
       <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
-        ফ্রি অ্যাকাউন্ট থেকে টাকা তুলতে <b>{{ req_ref }}টি রেফার</b> লাগে (আপনার আছে {{ cur_ref }}টি)। অথবা মাত্র ১৫০৳ থেকে শুরু <b>Boost প্যাক</b> নিলে কোনো রেফার ছাড়াই টাকা তুলতে পারবেন।
+        ফ্রি অ্যাকাউন্ট থেকে টাকা তুলতে <b>{{ req_ref }}টি রেফার</b> সম্পন্ন করতে হবে (আপনার হয়েছে {{ cur_ref }}টি)।
       </p>
     </div>
   </div>
-  <div class="flex gap-2 shrink-0">
-    <a href="/profile" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-gray-800 text-xs font-bold hover:bg-amber-100 transition">রেফার লিংক</a>
-    <a href="/boost" class="px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition">Boost দেখুন</a>
-  </div>
+  <a href="/profile" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shrink-0 text-center transition">
+    রেফার লিংক নিন →
+  </a>
 </div>
 {% endif %}
 
 <div class="grid md:grid-cols-2 gap-6">
-  <!-- বাম পাশ: Withdraw Form + Live Fee Calculator -->
+  <!-- বাম পাশ: Withdraw Form + Calculator + 1-Line CTA -->
   <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
     <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
       <span class="text-sm font-bold text-gray-700">আপনার ব্যালেন্স</span>
@@ -131,28 +122,40 @@
         </div>
       </div>
 
-      <!-- Live Charge & Net Receive Calculator -->
-      <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 space-y-1.5 text-xs">
-        <div class="flex justify-between text-gray-600">
-          <span>সার্ভিস চার্জ ({{ fee_pct }}%):</span>
+      <!-- Live Calculator + "সার্ভিস চার্জ কী?" ছোট বাটন -->
+      <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 space-y-2 text-xs">
+        <div class="flex justify-between items-center text-gray-600">
+          <div class="flex items-center gap-1.5">
+            <span>সার্ভিস চার্জ ({{ fee_pct }}%):</span>
+            <button type="button" onclick="openChargeModal()"
+                    class="px-2 py-0.5 rounded-full bg-white hover:bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold transition flex items-center gap-1 shadow-2xs">
+              <i class="fa-solid fa-circle-question"></i> সার্ভিস চার্জ কী?
+            </button>
+          </div>
           <span class="font-bold text-red-500" id="feeDisplay">0.00৳</span>
         </div>
-        <div class="flex justify-between text-gray-900 text-sm pt-1.5 border-t border-orange-200/70">
+        <div class="flex justify-between text-gray-900 text-sm pt-2 border-t border-orange-200/70">
           <span class="font-bold">আপনি পাবেন (Net):</span>
           <span class="font-bold text-emerald-600" id="netDisplay">0.00৳</span>
         </div>
       </div>
 
+      <!-- Submit Button -->
       <button type="submit" {% if not refer_ok or bal < min_w %}disabled{% endif %}
               class="w-full py-3.5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2
               {% if not refer_ok or bal < min_w %}bg-gray-200 text-gray-400 cursor-not-allowed{% else %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200 hover:opacity-95{% endif %}">
         <i class="fa-solid fa-paper-plane"></i>
         <span>
-          {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন (অথবা Boost নিন)
+          {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন
           {% elif bal < min_w %}মিনিমাম {{ min_w|int }}৳ প্রয়োজন
           {% else %}উইথড্র রিকোয়েস্ট পাঠান{% endif %}
         </span>
       </button>
+
+      <!-- উইথড্র বাটনের নিচে ১ লাইনের সুন্দর CTA -->
+      <a href="/boost" class="block text-center text-xs font-bold text-orange-600 hover:text-orange-700 bg-orange-50/70 hover:bg-orange-100/80 border border-orange-200/70 py-2.5 px-3 rounded-xl transition truncate">
+        <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> কোনো রেফার ছাড়াই দ্রুত Withdraw সুবিধা আনলক করুন →
+      </a>
     </form>
   </div>
 
@@ -192,6 +195,40 @@
     {% endif %}
   </div>
 </div>
+
+<!-- পপআপ মডাল: "সার্ভিস চার্জ কী?" -->
+<div id="chargeModal" onclick="if(event.target===this) closeChargeModal()"
+     class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 wd-pop">
+    <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-base">
+          <i class="fa-solid fa-circle-question"></i>
+        </div>
+        <h3 class="font-bold text-base">সার্ভিস চার্জ কী?</h3>
+      </div>
+      <button type="button" onclick="closeChargeModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <div class="p-6 space-y-3 text-xs sm:text-sm text-gray-600 leading-relaxed">
+      <p>
+        আপনার পেমেন্ট নিরাপদ ও দ্রুত পৌঁছে দেওয়ার জন্য bKash, Nagad বা Rocket গেটওয়ে প্রসেসিং, সার্ভার খরচ এবং ২৪/৭ সাপোর্ট পরিচালনায় মাত্র <b>{{ fee_pct }}% সার্ভিস চার্জ</b> প্রযোজ্য হয়।
+      </p>
+      <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-100 text-xs text-gray-800 space-y-1">
+        <p class="font-bold text-orange-700">সহজ উদাহরণ:</p>
+        <p>ধরুন আপনি <b>{{ min_w|int }}৳</b> উইথড্র দিলেন—{{ fee_pct }}% ({{ "%.2f"|format(min_w * fee_pct / 100) }}৳) চার্জ বাদে সরাসরি <b>{{ "%.2f"|format(min_w - (min_w * fee_pct / 100)) }}৳</b> আপনার নম্বরে পাবেন।</p>
+      </div>
+      <p class="text-xs text-emerald-600 font-bold">
+        <i class="fa-solid fa-shield-check mr-1"></i> এর বাইরে কোনো অতিরিক্ত বা অগ্রিম টাকা দিতে হয় না!
+      </p>
+      <button type="button" onclick="closeChargeModal()" class="w-full mt-2 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs transition">
+        বুঝেছি
+      </button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -203,6 +240,15 @@
     const net = Math.max(0, +(val - fee).toFixed(2));
     document.getElementById('feeDisplay').innerText = fee.toFixed(2) + '৳';
     document.getElementById('netDisplay').innerText = net.toFixed(2) + '৳';
+  }
+
+  function openChargeModal() {
+    const m = document.getElementById('chargeModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+  }
+  function closeChargeModal() {
+    const m = document.getElementById('chargeModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
   }
 </script>
 {% endblock %}
