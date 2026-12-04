@@ -2,6 +2,44 @@
 {% block title %}ড্যাশবোর্ড — RushEarn{% endblock %}
 
 {% block content %}
+
+<!-- App Opening Splash Screen (অ্যাপ ওপেনিং অ্যানিমেশন) -->
+<div id="rushSplash" class="fixed inset-0 z-[100] bg-gradient-to-br from-orange-50 via-white to-amber-50 flex flex-col items-center justify-center transition-all duration-500">
+  <div class="relative flex flex-col items-center">
+    <!-- Pulsing Aura Ring -->
+    <div class="absolute -inset-4 rounded-full bg-orange-400/20 animate-ping"></div>
+    <!-- App Icon -->
+    <div class="relative w-24 h-24 rounded-3xl p-1 bg-gradient-to-tr from-orange-500 to-amber-400 shadow-2xl shadow-orange-300/70 animate-bounce" style="animation-duration: 1.8s;">
+      <img src="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" alt="RushEarn" class="w-full h-full object-cover rounded-[20px]" />
+    </div>
+  </div>
+
+  <h2 class="mt-6 text-2xl font-bold tracking-tight text-gray-900">
+    Rush<span class="text-orange-500">Earn</span>
+  </h2>
+  <p class="text-xs font-semibold text-gray-400 mt-1">নিরাপদ ও দ্রুত অনলাইন ইনকাম</p>
+
+  <!-- Loading Progress Bar -->
+  <div class="w-40 h-1.5 bg-orange-100 rounded-full overflow-hidden mt-5">
+    <div id="splashBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-1000 ease-out" style="width: 15%;"></div>
+  </div>
+</div>
+
+<script>
+  (function runAppSplash() {
+    const splash = document.getElementById('rushSplash');
+    const bar = document.getElementById('splashBar');
+    if (!splash) return;
+    requestAnimationFrame(() => {
+      if (bar) bar.style.width = '100%';
+    });
+    setTimeout(() => {
+      splash.style.opacity = '0';
+      splash.style.transform = 'scale(1.06)';
+      setTimeout(() => splash.remove(), 480);
+    }, 1050);
+  })();
+</script>
 <style>
   @keyframes fadeUp {
     0% { opacity: 0; transform: translateY(14px); }
