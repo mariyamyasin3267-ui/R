@@ -1122,7 +1122,123 @@ def boost_page(request: Request):
         "orders": orders,
     })
 
+# ========================
+# ১৪. Special Tasks (/specail) — Boost অথবা ৩ বারের বেশি Withdraw ইউজারদের জন্য
+# ========================
+def check_special_access(user: dict) -> dict:
+    now_utc = datetime.now(timezone.utc)
+    has_boost = False
+    try:
+        ub_res = (
+            supabase.table("user_boosts")
+            .select("id, expires_at")
+            .eq("user_id", user["id"])
+            .eq("is_active", True)
+            .order("expires_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        if ub_res.data:
+            exp = datetime.fromisoformat(ub_res.data[0]["expires_at"].replace("Z", "+00:00"))
+            if exp > now_utc:
+                has_boost = True
+    except Exception:
+        pass
 
+    wd_res = (
+        supabase.table("withdrawals")
+        .select("id", count="exact")
+        .eq("user_id", user["id"])
+        .eq("status", "approved")
+        .execute()
+    )
+    approved_withdraws = wd_res.count if wd_res.count is not None else len(wd_res.data or [])
+
+    # শর্ত: অ্যাক্টিভ Boost থাকতে হবে অথবা ৩ বারের বেশি (৪+ বার) সফল Withdraw থাকতে হবে (অ্যাডমিনও দেখতে পারবে)
+    is_unlocked = has_boost or (approved_withdraws > 3) or (user.get("role") == "admin")
+    return {
+        "is_unlocked": is_unlocked,
+        "has_boost": has_boost,
+        "approved_withdraws": approved_withdraws,
+    }
+
+
+@router.get("/specail")
+@router.get("/special")
+def special_tasks_page(request: Request, category: str = "all"):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    access = check_special_access(user)
+    tasks = []
+    sub_map = {}
+    categories = []
+
+    if access["is_unlocked"]:
+        all_tasks = supabase.table("special_tasks").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
+        categories = sorted({t["category"] for t in all_tasks if t.get("category")})
+        tasks = [t for t in all_tasks if category == "all" or t["category"] == category]
+
+        subs = supabase.table("special_task_submissions").select("task_id, status").eq("user_id", user["id"]).execute().data or []
+        sub_map = {s["task_id"]: s["status"] for s in subs}
+
+    return render(request, "special.html", {
+        "user": user,
+        "tasks": tasks,
+        "sub_map": sub_map,
+        "categories": categories,
+        "active_category": category,
+        **access,
+    })
+
+
+@router.post("/specail/{task_id}")
+@router.post("/special/{task_id}")
+async def special_task_submit(
+    request: Request,
+    task_id: int,
+    proof_text: str = Form(""),
+    proof_image: UploadFile = File(None),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    access = check_special_access(user)
+    if not access["is_unlocked"]:
+        return redirect_with_flash("/specail", "Special Task আনলক করতে Boost নিন অথবা ৩ বারের বেশি Withdraw করুন!", "error")
+
+    t_res = supabase.table("special_tasks").select("*").eq("id", task_id).eq("is_active", True).limit(1).execute()
+    if not t_res.data:
+        return redirect_with_flash("/specail", "টাস্কটি পাওয়া যায়নি!", "error")
+    task = t_res.data[0]
+
+    dup = supabase.table("special_task_submissions").select("id").eq("task_id", task_id).eq("user_id", user["id"]).limit(1).execute()
+    if dup.data:
+        return redirect_with_flash("/specail", "আপনি এই Special Task-টি আগেই সাবমিট করেছেন!", "error")
+
+    proof_url = None
+    is_dummy = False
+    if proof_image and proof_image.filename:
+        img_bytes = await proof_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            proof_url = up["url"]
+            is_dummy = up["is_dummy"]
+
+    supabase.table("special_task_submissions").insert({
+        "task_id": task_id,
+        "user_id": user["id"],
+        "proof_text": proof_text.strip(),
+        "proof_image_url": proof_url,
+        "is_dummy_proof": is_dummy,
+        "reward_amount": task["rate"],
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/specail", "Special Task সফলভাবে সাবমিট হয়েছে!", "success")
+    
 @router.post("/boost/claim")
 def boost_daily_claim(request: Request):
     user = get_current_user(request)
