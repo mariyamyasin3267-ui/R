@@ -925,6 +925,145 @@ def video_hub_page(request: Request, ratio: str = "all"):
         "videos": videos,
         "active_ratio": ratio,
     })
+
+
+# ========================
+# ১৫. Drive Offer & 20% Commission Recharge (/drive, /drive/checkout)
+# ========================
+@router.get("/drive")
+def drive_page(request: Request, operator: str = "all"):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    query = supabase.table("drive_packages").select("*").eq("is_active", True)
+    if operator != "all":
+        query = query.eq("operator", operator)
+    packages = query.order("id", desc=True).execute().data or []
+
+    orders = (
+        supabase.table("drive_orders")
+        .select("*, drive_packages(title)")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(15)
+        .execute()
+        .data or []
+    )
+
+    return render(request, "drive.html", {
+        "user": user,
+        "packages": packages,
+        "orders": orders,
+        "active_operator": operator,
+    })
+
+
+@router.get("/drive/checkout")
+def drive_checkout_page(
+    request: Request,
+    type: str = "offer",
+    pkg_id: int = 0,
+    operator: str = "Grameenphone",
+    phone: str = "",
+    amount: float = 0.0,
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    methods = supabase.table("payment_methods").select("*").eq("is_enabled", True).order("id", desc=False).execute().data or []
+
+    if type == "recharge":
+        if amount < 20 or not phone.strip():
+            return redirect_with_flash("/drive", "সঠিক ফোন নম্বর এবং কমপক্ষে ২০৳ রিচার্জ পরিমাণ দিন!", "error")
+        orig = round(float(amount), 2)
+        comm = round(orig * 0.20, 2)
+        payable = round(orig - comm, 2)
+        return render(request, "drive_checkout.html", {
+            "user": user,
+            "order_type": "recharge",
+            "operator": operator,
+            "phone": phone.strip(),
+            "original_amount": orig,
+            "commission_amount": comm,
+            "payable_amount": payable,
+            "pkg": None,
+            "methods": methods,
+        })
+    else:
+        pkg_res = supabase.table("drive_packages").select("*").eq("id", pkg_id).eq("is_active", True).limit(1).execute()
+        if not pkg_res.data:
+            return redirect_with_flash("/drive", "ড্রাইভ প্যাকেজটি পাওয়া যায়নি!", "error")
+        pkg = pkg_res.data[0]
+        return render(request, "drive_checkout.html", {
+            "user": user,
+            "order_type": "offer",
+            "operator": pkg["operator"],
+            "phone": "",
+            "original_amount": float(pkg.get("regular_price") or pkg["offer_price"]),
+            "commission_amount": 0.0,
+            "payable_amount": float(pkg["offer_price"]),
+            "pkg": pkg,
+            "methods": methods,
+        })
+
+
+@router.post("/drive/checkout")
+def drive_checkout_submit(
+    request: Request,
+    order_type: str = Form(...),
+    pkg_id: int = Form(0),
+    operator: str = Form(...),
+    target_phone: str = Form(...),
+    recharge_amount: float = Form(0.0),
+    payment_method: str = Form(...),
+    sender_number: str = Form(...),
+    trx_id: str = Form(...),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    clean_phone = target_phone.strip()
+    if len(clean_phone) < 10:
+        return redirect_with_flash("/drive", "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন!", "error")
+
+    if order_type == "recharge":
+        if recharge_amount < 20:
+            return redirect_with_flash("/drive", "সর্বনিম্ন রিচার্জ ২০৳!", "error")
+        orig = round(float(recharge_amount), 2)
+        comm = round(orig * 0.20, 2)
+        payable = round(orig - comm, 2)
+        db_pkg_id = None
+    else:
+        pkg_res = supabase.table("drive_packages").select("*").eq("id", pkg_id).eq("is_active", True).limit(1).execute()
+        if not pkg_res.data:
+            return redirect_with_flash("/drive", "প্যাকেজটি পাওয়া যায়নি!", "error")
+        pkg = pkg_res.data[0]
+        orig = float(pkg.get("regular_price") or pkg["offer_price"])
+        comm = 0.0
+        payable = float(pkg["offer_price"])
+        operator = pkg["operator"]
+        db_pkg_id = pkg_id
+
+    supabase.table("drive_orders").insert({
+        "user_id": user["id"],
+        "order_type": order_type,
+        "package_id": db_pkg_id,
+        "operator": operator.strip(),
+        "target_phone": clean_phone,
+        "original_amount": orig,
+        "commission_amount": comm,
+        "payable_amount": payable,
+        "payment_method": payment_method.strip(),
+        "sender_number": sender_number.strip(),
+        "trx_id": trx_id.strip(),
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/drive", "অর্ডার সফলভাবে সাবমিট হয়েছে! অ্যাডমিন যাচাই করে শীঘ্রই পাঠিয়ে দেবে।", "success")
+    
 @router.post("/withdraw")
 def withdraw_submit(
     request: Request,
