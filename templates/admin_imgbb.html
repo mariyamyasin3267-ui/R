@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}ImgBB API ম্যানেজ — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-2 space-y-6">
+
+  <!-- হেডার ও নেভিগেশন -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-images text-pink-500"></i> ImgBB API লোড ব্যালেন্সার
+      </h1>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold">
+      মোট API Key: {{ keys|length }} টি
+    </span>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="p-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200/80 text-xs text-gray-700 flex items-start gap-3">
+    <i class="fa-solid fa-circle-info text-orange-500 text-base mt-0.5 shrink-0"></i>
+    <p class="leading-relaxed">
+      এখানে একাধিক <b>ImgBB API Key</b> অ্যাড করলে সিস্টেম লোড ব্যালেন্সারের মতো সবচেয়ে কম ব্যবহৃত Key-টি দিয়ে অটোমেটিক ছবি আপলোড করবে। কোনো Key ফেইল করলে পরের Key দিয়ে চেষ্টা করবে। আর কোনো অ্যাক্টিভ Key না থাকলে ইউজারের সাবমিশন থেমে না থেকে <b>Dummy Submit</b> হিসেবে সেভ হবে।
+    </p>
+  </div>
+
+  <!-- নতুন API Key অ্যাড ফর্ম -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="fa-solid fa-plus-circle text-orange-500"></i> নতুন ImgBB API Key যুক্ত করুন
+    </h2>
+    <form method="POST" action="/admin/imgbb/add" class="grid sm:grid-cols-3 gap-3 items-end">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">লেবেল / নাম</label>
+        <input type="text" name="label" placeholder="যেমন: ImgBB Account 1"
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">API Key *</label>
+        <input type="text" name="api_key" required placeholder="a1b2c3d4e5f6..."
+               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm font-mono" />
+      </div>
+      <button type="submit" class="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+        Key যুক্ত করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- API Key লিস্ট -->
+  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+    <h2 class="text-base font-bold text-gray-900 mb-4">সংরক্ষিত ImgBB API Keys</h2>
+
+    {% if keys %}
+    <div class="space-y-3">
+      {% for k in keys %}
+      {% set raw_k = k.api_key|string %}
+      {% set masked_k = (raw_k[:6] ~ '••••••••' ~ raw_k[-4:]) if raw_k|length > 10 else '••••••••' %}
+      <div class="p-4 rounded-2xl border {% if k.is_active %}border-orange-100 bg-white{% else %}border-gray-200 bg-gray-50 opacity-75{% endif %} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-bold text-sm text-gray-900">{{ k.label or 'ImgBB Key' }}</h3>
+            {% if k.is_active %}
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">ACTIVE</span>
+            {% else %}
+              <span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold">PAUSED</span>
+            {% endif %}
+          </div>
+          <p class="text-xs font-mono text-gray-500 mt-1">
+            Key: <span class="font-bold text-gray-700">{{ masked_k }}</span>
+          </p>
+          <div class="flex flex-wrap gap-3 mt-2 text-[11px] font-semibold">
+            <span class="text-emerald-600"><i class="fa-solid fa-check-double mr-1"></i>ব্যবহৃত: {{ k.usage_count }} বার</span>
+            <span class="{% if k.fail_count > 0 %}text-red-500{% else %}text-gray-400{% endif %}">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>ফেইল: {{ k.fail_count }} বার
+            </span>
+            {% if k.last_used_at %}
+            <span class="text-gray-400">শেষ ব্যবহার: {{ k.last_used_at[:10] }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <form method="POST" action="/admin/imgbb/toggle/{{ k.id }}">
+            <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition {% if k.is_active %}bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100{% else %}bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100{% endif %}">
+              {% if k.is_active %}Pause{% else %}Enable{% endif %}
+            </button>
+          </form>
+
+          <form method="POST" action="/admin/imgbb/reset/{{ k.id }}">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition" title="Usage ও Fail রিসেট">
+              Reset
+            </button>
+          </form>
+
+          <form method="POST" action="/admin/imgbb/delete/{{ k.id }}" onsubmit="return confirm('আপনি কি এই API Key ডিলিট করতে চান?')">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+              Delete
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8 text-sm text-gray-400">
+      এখনো কোনো ImgBB API Key অ্যাড করা হয়নি।
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
