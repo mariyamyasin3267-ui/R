@@ -3,23 +3,34 @@
 
 {% block content %}
 <div class="max-w-lg mx-auto py-2">
-  <a href="/drive" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-4">
-    <i class="fa-solid fa-arrow-left"></i> ড্রাইভ অফারে ফিরুন
+  <a href="/drive" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-4 transition">
+    <i class="fa-solid fa-arrow-left"></i> ড্রাইভ অফারে ফিরে যান
   </a>
 
-  <div class="bg-white rounded-3xl border border-orange-100 shadow-sm overflow-hidden">
-    <!-- Top Summary Banner -->
-    <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white">
-      <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase">
-        {% if order_type == 'recharge' %}20% Commission Recharge{% else %}Drive Offer Checkout{% endif %}
-      </span>
-      <h1 class="text-xl font-bold mt-1.5">
-        {% if order_type == 'recharge' %}
-          {{ operator }} রিচার্জ ({{ original_amount|int }}৳)
-        {% else %}
-          {{ pkg.title }}
-        {% endif %}
-      </h1>
+  <div class="bg-white rounded-3xl border border-orange-100 shadow-lg shadow-orange-100/40 overflow-hidden">
+    <!-- Top Gradient Banner with SVG -->
+    <div class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 p-5 sm:p-6 text-white relative overflow-hidden">
+      <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 140 100" fill="none">
+        <circle cx="110" cy="25" r="45" fill="white"/>
+        <circle cx="125" cy="85" r="30" fill="white"/>
+      </svg>
+      <div class="relative z-10 flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-bold uppercase mb-1.5">
+            {% if order_type == 'recharge' %}20% Balance Cashback Recharge{% else %}Drive Offer Checkout{% endif %}
+          </span>
+          <h1 class="text-xl font-bold leading-snug">
+            {% if order_type == 'recharge' %}
+              {{ operator }} রিচার্জ ({{ original_amount|int }}৳)
+            {% else %}
+              {{ pkg.title }}
+            {% endif %}
+          </h1>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid {% if order_type == 'recharge' %}fa-bolt{% else %}fa-sim-card{% endif %}"></i>
+        </div>
+      </div>
     </div>
 
     <form method="POST" action="/drive/checkout" class="p-5 sm:p-6 space-y-4">
@@ -29,39 +40,35 @@
       <input type="hidden" name="recharge_amount" value="{{ original_amount }}" />
 
       {% if order_type == 'recharge' %}
-      <!-- IF RECHARGE: Details দেখানো -->
+      <!-- IF RECHARGE: Details + 20% Balance Cashback -->
       <input type="hidden" name="target_phone" value="{{ phone }}" />
-      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-100 space-y-2 text-xs sm:text-sm">
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100 space-y-2.5 text-xs sm:text-sm">
         <div class="flex justify-between">
           <span class="text-gray-500">অপারেটর:</span>
           <span class="font-bold text-gray-900">{{ operator }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-gray-500">ফোন নম্বর:</span>
+          <span class="text-gray-500">রিচার্জ নম্বর:</span>
           <span class="font-bold text-gray-900">{{ phone }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-gray-500">রিচার্জ পরিমাণ:</span>
-          <span class="font-bold text-gray-900">{{ "%.2f"|format(original_amount) }}৳</span>
+          <span class="text-gray-500">২০% কমিশন (ব্যালেন্সে যোগ হবে):</span>
+          <span class="font-bold text-emerald-600">+{{ "%.2f"|format(commission_amount) }}৳</span>
         </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">২০% কমিশন ছাড়:</span>
-          <span class="font-bold text-emerald-600">-{{ "%.2f"|format(commission_amount) }}৳</span>
-        </div>
-        <div class="flex justify-between pt-2 border-t border-orange-200 text-base">
-          <span class="font-bold text-gray-900">মোট পেমেন্ট:</span>
-          <span class="font-bold text-orange-600">{{ "%.2f"|format(payable_amount) }}৳</span>
+        <div class="flex justify-between pt-2.5 border-t border-orange-200 text-base">
+          <span class="font-bold text-gray-900">পেমেন্ট পরিমাণ:</span>
+          <span class="font-bold text-orange-600">{{ "%.2f"|format(original_amount) }}৳</span>
         </div>
       </div>
 
       {% else %}
-      <!-- IF OFFER: Details + Input Target Number -->
-      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-100 space-y-1.5 text-xs">
+      <!-- IF OFFER: Details + Input Number -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100 space-y-2 text-xs sm:text-sm">
         <div class="flex justify-between">
-          <span class="text-gray-500">অপারেটর:</span>
+          <span class="text-gray-500">অপারেটর ও মেয়াদ:</span>
           <span class="font-bold text-gray-900">{{ pkg.operator }} ({{ pkg.validity }})</span>
         </div>
-        <div class="flex justify-between text-base pt-1">
+        <div class="flex justify-between pt-1.5 border-t border-orange-200 text-base">
           <span class="font-bold text-gray-900">অফার মূল্য:</span>
           <span class="font-bold text-emerald-600">{{ "%.2f"|format(payable_amount) }}৳</span>
         </div>
@@ -69,30 +76,40 @@
 
       <div>
         <label class="block text-xs font-bold text-gray-700 mb-1.5">যে নম্বরে অফারটি নেবেন (Input Number) *</label>
-        <input type="tel" name="target_phone" required minlength="11" maxlength="14" placeholder="01XXXXXXXXX"
-               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm font-bold" />
+        <div class="relative">
+          <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-orange-400"></i>
+          <input type="tel" name="target_phone" required minlength="11" maxlength="14" placeholder="01XXXXXXXXX"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm font-bold" />
+        </div>
       </div>
       {% endif %}
 
       <!-- Payment Notice -->
       {% if settings.payment_notice %}
-      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
-        <i class="fa-solid fa-bullhorn text-amber-500 mt-0.5"></i>
-        <span>{{ settings.payment_notice }}</span>
+      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5">
+        <i class="fa-solid fa-bullhorn text-amber-500 mt-0.5 shrink-0"></i>
+        <span class="leading-relaxed">{{ settings.payment_notice }}</span>
       </div>
       {% endif %}
 
-      <!-- Payment Option -->
+      <!-- Payment Option (bKash, Nagad, Rocket লোগোসহ) -->
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-2">পেমেন্ট অপশন সিলেক্ট করুন</label>
-        <div class="grid grid-cols-2 gap-2">
+        <label class="block text-xs font-bold text-gray-700 mb-2">পেমেন্ট মেথড সিলেক্ট করুন</label>
+        <div class="grid grid-cols-2 gap-2.5">
           {% for m in methods %}
           <label class="cursor-pointer">
             <input type="radio" name="payment_method" value="{{ m.code }}" required {% if loop.first %}checked{% endif %}
                    onchange="showDrivePay('{{ m.account_number }}', '{{ m.account_type }}', '{{ m.name }}')"
                    class="peer sr-only" />
-            <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 text-center text-xs font-bold text-gray-700 peer-checked:text-orange-600 transition">
-              {{ m.name }}
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/70 peer-checked:border-orange-500 peer-checked:bg-orange-50 flex items-center justify-center gap-2 text-xs font-bold text-gray-700 peer-checked:text-orange-600 transition">
+              {% if m.code == 'bkash' %}
+                <img src="https://i.ibb.co.com/sJFLsk86/images.png" class="w-6 h-6 object-contain rounded" alt="bKash" />
+              {% elif m.code == 'nagad' %}
+                <img src="https://i.ibb.co.com/PGK30M24/images-1.png" class="w-6 h-6 object-contain rounded" alt="Nagad" />
+              {% elif m.code == 'rocket' %}
+                <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" class="w-6 h-6 object-contain rounded" alt="Rocket" />
+              {% endif %}
+              <span>{{ m.name }}</span>
             </div>
           </label>
           {% endfor %}
@@ -103,9 +120,9 @@
       <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
         <div>
           <p class="text-[11px] font-bold text-gray-500" id="dPayLabel">{{ methods[0].name }} • {{ methods[0].account_type }}</p>
-          <p class="text-sm font-bold text-gray-900 select-all" id="dPayNum">{{ methods[0].account_number }}</p>
+          <p class="text-sm font-bold text-gray-900 select-all font-mono" id="dPayNum">{{ methods[0].account_number }}</p>
         </div>
-        <button type="button" onclick="copyDriveNum(this)" class="px-3 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-bold">কপি</button>
+        <button type="button" onclick="copyDriveNum(this)" class="px-3.5 py-1.5 rounded-xl bg-gray-900 hover:bg-orange-500 text-white text-xs font-bold transition">কপি</button>
       </div>
       {% endif %}
 
@@ -123,7 +140,7 @@
       </div>
 
       <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 transition">
-        অর্ডার সাবমিট করুন ({{ "%.2f"|format(payable_amount) }}৳)
+        অর্ডার সাবমিট করুন ({% if order_type == 'recharge' %}{{ "%.2f"|format(original_amount) }}{% else %}{{ "%.2f"|format(payable_amount) }}{% endif %}৳)
       </button>
     </form>
   </div>
