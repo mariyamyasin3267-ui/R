@@ -42,6 +42,13 @@ def join_page(request: Request, ref: str = ""):
     return render(request, "join.html", {"ref_code": ref})
 
 
+@router.get("/join")
+def join_page(request: Request, ref: str = ""):
+    if get_current_user(request):
+        return RedirectResponse("/app", status_code=303)
+    return render(request, "join.html", {"ref_code": ref})
+
+
 @router.post("/join")
 def join_submit(
     request: Request,
@@ -51,10 +58,20 @@ def join_submit(
     referral_code: str = Form(""),
     device_fingerprint: str = Form(""),
 ):
+    import random
+
     clean_email = email.strip().lower()
     clean_name = name.strip()
     clean_ref = referral_code.strip().upper()
-    client_ip = request.client.host if request.client else "unknown"
+
+    if not clean_name or not clean_email:
+        return redirect_with_flash("/join", "দয়া করে সঠিক নাম ও ইমেইল দিন!", "error")
+    if len(password.strip()) < 6:
+        return redirect_with_flash("/join", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!", "error")
+
+    # Vercel Proxy থেকে আসল IP নেওয়া
+    forwarded = request.headers.get("x-forwarded-for", "")
+    client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
 
     # ডিভাইস আইডি না এলে IP + User-Agent হ্যাশ ব্যবহার হবে
     fp = device_fingerprint.strip()
@@ -62,7 +79,7 @@ def join_submit(
         ua = request.headers.get("user-agent", "unknown")
         fp = hashlib.sha256(f"{client_ip}:{ua}".encode()).hexdigest()
 
-    # ১. ইমেইল চেক
+    # ১. ইমেইল ডুপ্লিকেট চেক
     if supabase.table("users").select("id").eq("email", clean_email).limit(1).execute().data:
         return redirect_with_flash("/join", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!", "error")
 
@@ -78,32 +95,39 @@ def join_submit(
             return redirect_with_flash("/join", "রেফারেল কোডটি সঠিক নয়!", "error")
         referrer = ref_res.data[0]
 
-    # ৪. ইউনিক রেফারেল কোড তৈরি
+    # ৪. ইউনিক ৮-অক্ষরের রেফারেল কোড তৈরি
     my_ref_code = generate_referral_code()
     while supabase.table("users").select("id").eq("referral_code", my_ref_code).limit(1).execute().data:
         my_ref_code = generate_referral_code()
+
+    # ৫. ইউনিক ৬-ডিজিটের UID তৈরি
+    my_uid = random.randint(100000, 999999)
+    while supabase.table("users").select("id").eq("uid_number", my_uid).limit(1).execute().data:
+        my_uid = random.randint(100000, 999999)
 
     settings = get_site_settings()
     referred_bonus = float(settings.get("referred_user_bonus", 10.0)) if referrer else 0.0
     referrer_bonus = float(settings.get("referrer_bonus", 5.0))
     role = "admin" if (ADMIN_EMAIL and clean_email == ADMIN_EMAIL) else "user"
 
+    # ৬. নতুন ইউজার ইনসার্ট করা
     new_user_res = supabase.table("users").insert({
         "name": clean_name,
         "email": clean_email,
-        "password_hash": hash_password(password),
+        "password_hash": hash_password(password.strip()),
         "role": role,
         "device_fingerprint": fp,
         "signup_ip": client_ip,
         "balance": referred_bonus,
         "total_earned": referred_bonus,
         "referral_code": my_ref_code,
+        "uid_number": my_uid,
         "referred_by": referrer["id"] if referrer else None,
     }).execute()
 
     new_user = new_user_res.data[0]
 
-    # ৫. রেফারেল বোনাস ও কমিশন লগ (১০৳ নতুন ইউজার, ৫৳ যে রেফার করেছে)
+    # ৭. রেফারেল বোনাস ও কমিশন লগ (১০৳ নতুন ইউজার, ৫৳ যে রেফার করেছে)
     if referrer:
         supabase.table("referral_commissions").insert({
             "referrer_id": referrer["id"],
@@ -132,13 +156,13 @@ def join_submit(
             "amount": referrer_bonus,
         }).execute()
 
+    # ৮. অটো-লগইন কুকি ও ড্যাশবোর্ডে রিডাইরেক্ট
     token = create_jwt({"sub": new_user["id"]})
     resp = RedirectResponse("/app", status_code=303)
     resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
     msg = f"স্বাগতম {clean_name}! রেফার বোনাস {referred_bonus}৳ যুক্ত হয়েছে।" if referrer else f"স্বাগতম {clean_name}! অ্যাকাউন্ট তৈরি সফল হয়েছে।"
     return set_flash(resp, msg, "success")
-
-
+    
 @router.get("/login")
 def login_page(request: Request):
     if get_current_user(request):
