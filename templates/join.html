@@ -2,112 +2,120 @@
 {% block title %}সাইনআপ — RushEarn{% endblock %}
 
 {% block content %}
-<div class="min-h-[78vh] flex items-center justify-center py-6">
-  <div class="w-full max-w-4xl grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+<style>
+  @keyframes authFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .auth-anim { animation: authFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+</style>
 
-    <!-- বাম পাশ: SVG ভেক্টর ও বোনাস হাইলাইট (কার্ড ছাড়া) -->
-    <div class="hidden md:block">
+<div class="py-3 sm:py-8 md:min-h-[78vh] flex items-start md:items-center justify-center">
+  <div class="w-full max-w-4xl grid md:grid-cols-2 gap-8 lg:gap-14 items-center">
+
+    <!-- বাম পাশ: ডেস্কটপ SVG ও বোনাস হাইলাইট (কার্ড ছাড়া) -->
+    <div class="hidden md:block auth-anim">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4">
-        <i class="fa-solid fa-shield-check"></i> ০৳ ডিপোজিট • ১০০% ফ্রি Withdraw গ্যারান্টি
+        <i class="fa-solid fa-shield-check"></i> ০৳ ডিপোজিট • ফ্রি জয়েনিং
       </div>
       <h2 class="text-3xl font-bold text-gray-900 leading-snug">
         ফ্রি অ্যাকাউন্ট খুলুন, <br>
-        <span class="text-orange-500">আজ থেকেই আয় শুরু!</span>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">আজ থেকেই আয় শুরু!</span>
       </h2>
       <p class="text-sm text-gray-600 mt-3 leading-relaxed">
         রেফারেল কোড দিয়ে জয়েন করলে সাথে সাথে পাবেন <b>{{ settings.referred_user_bonus|int }}৳ বোনাস</b> এবং প্রতি উইথড্রতে থাকবে <b>{{ settings.withdraw_commission_percent|int }}% রেফারেল কমিশন</b>।
       </p>
 
-      <!-- Custom SVG Rocket & Gift Vector -->
       <svg viewBox="0 0 320 220" class="w-72 h-auto mt-6" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="160" cy="110" r="88" fill="#FFEDD5" opacity="0.65"/>
         <circle cx="70" cy="60" r="24" fill="#FEF3C7"/>
-        <!-- User / Rocket Card Vector -->
         <rect x="75" y="42" width="170" height="135" rx="22" fill="#FFFFFF" stroke="#FB923C" stroke-width="3"/>
         <circle cx="160" cy="86" r="22" fill="#FFF7ED" stroke="#F97316" stroke-width="2.5"/>
         <path d="M160 76V96M150 86H170" stroke="#F97316" stroke-width="3" stroke-linecap="round"/>
         <rect x="105" y="122" width="110" height="10" rx="5" fill="#FED7AA"/>
         <rect x="122" y="142" width="76" height="10" rx="5" fill="#FFEDD5"/>
-        <!-- Floating Bonus Badge -->
         <g transform="translate(198, 28)">
           <rect x="0" y="0" width="74" height="34" rx="17" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
           <text x="15" y="21" fill="#FFFFFF" font-size="12" font-weight="bold">+{{ settings.referred_user_bonus|int }}৳</text>
         </g>
-        <!-- Bottom Lightning Badge -->
         <circle cx="82" cy="166" r="19" fill="#F97316" stroke="#FFFFFF" stroke-width="3"/>
         <path d="M84 156L75 167H82L80 176L89 165H82L84 156Z" fill="#FFFFFF"/>
       </svg>
     </div>
 
-    <!-- ডান পাশ: ওপেন, কার্ডবিহীন সাইনআপ ফর্ম -->
-    <div class="w-full max-w-md mx-auto">
-      <div class="mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-orange-200 mb-4 md:hidden">
-          <i class="fa-solid fa-bolt"></i>
+    <!-- ডান পাশ: ছোট ও বড় স্ক্রিনের জন্য অপটিমাইজড ওপেন সাইনআপ ফর্ম -->
+    <div class="w-full max-w-md mx-auto auth-anim">
+      <div class="mb-5 sm:mb-6">
+        <div class="inline-flex items-center gap-2 mb-3">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-lg shadow-md shadow-orange-200 md:hidden">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[10px] sm:text-[11px] font-bold">
+            <i class="fa-solid fa-gift text-orange-500"></i> রেফার কোডে {{ settings.referred_user_bonus|int }}৳ বোনাস
+          </span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">নতুন অ্যাকাউন্ট খুলুন</h1>
-        <p class="text-sm text-gray-500 mt-1">
-          রেফার কোড থাকলে পাবেন <span class="text-orange-600 font-bold">{{ settings.referred_user_bonus|int }}৳</span> জয়েনিং বোনাস
+
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">নতুন অ্যাকাউন্ট খুলুন</h1>
+        <p class="text-xs sm:text-sm font-semibold text-emerald-600 mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-check shrink-0"></i>
+          <span>কোনো ডিপোজিট ছাড়াই ১০০% ফ্রীতে Withdraw গ্যারান্টি</span>
         </p>
       </div>
 
-      <form method="POST" action="/join" id="joinForm" class="space-y-4">
+      <form method="POST" action="/join" id="joinForm" class="space-y-3.5">
         <input type="hidden" name="device_fingerprint" id="device_fingerprint" />
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">আপনার নাম</label>
+          <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">আপনার নাম</label>
           <div class="relative">
-            <i class="fa-solid fa-user absolute left-4 top-3.5 text-orange-400"></i>
+            <i class="fa-solid fa-user absolute left-3.5 sm:left-4 top-3.5 text-orange-400 text-sm"></i>
             <input type="text" name="name" required placeholder="পূর্ণ নাম লিখুন"
-                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+                   class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-base sm:text-sm transition shadow-2xs" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">ইমেইল অ্যাড্রেস</label>
+          <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">ইমেইল অ্যাড্রেস</label>
           <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-orange-400"></i>
+            <i class="fa-solid fa-envelope absolute left-3.5 sm:left-4 top-3.5 text-orange-400 text-sm"></i>
             <input type="email" name="email" required placeholder="example@gmail.com"
-                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
+                   class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-base sm:text-sm transition shadow-2xs" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">পাসওয়ার্ড</label>
+          <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">পাসওয়ার্ড</label>
           <div class="relative">
-            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-orange-400"></i>
+            <i class="fa-solid fa-lock absolute left-3.5 sm:left-4 top-3.5 text-orange-400 text-sm"></i>
             <input type="password" name="password" id="joinPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
-                   class="w-full pl-11 pr-11 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm transition" />
-            <button type="button" onclick="toggleJoinPass()" class="absolute right-4 top-3.5 text-gray-400 hover:text-orange-500">
-              <i class="fa-solid fa-eye" id="joinEyeIcon"></i>
+                   class="w-full pl-10 sm:pl-11 pr-11 py-2.5 sm:py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-base sm:text-sm transition shadow-2xs" />
+            <button type="button" onclick="toggleJoinPass()" class="absolute right-3.5 sm:right-4 top-3 text-gray-400 hover:text-orange-500 p-0.5">
+              <i class="fa-solid fa-eye text-sm" id="joinEyeIcon"></i>
             </button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wide">রেফারেল কোড (অপশনাল)</label>
+          <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">রেফারেল কোড (অপশনাল)</label>
           <div class="relative">
-            <i class="fa-solid fa-gift absolute left-4 top-3.5 text-orange-400"></i>
+            <i class="fa-solid fa-gift absolute left-3.5 sm:left-4 top-3.5 text-orange-400 text-sm"></i>
             <input type="text" name="referral_code" value="{{ ref_code }}" placeholder="যেমন: RE84X92A"
-                   class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm uppercase transition" />
+                   class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-base sm:text-sm uppercase transition shadow-2xs" />
           </div>
         </div>
 
-        <div class="flex items-center gap-2 text-xs text-orange-700 py-1">
-          <i class="fa-solid fa-mobile-screen-button text-orange-500"></i>
-          <span>নিরাপত্তার জন্য একটি ডিভাইসে মাত্র একটি অ্যাকাউন্ট খোলা যাবে।</span>
+        <div class="pt-1.5">
+          <button type="submit" class="w-full py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i>
+            <span>ফ্রি অ্যাকাউন্ট তৈরি করুন</span>
+          </button>
         </div>
-
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-bolt"></i>
-          <span>ফ্রি অ্যাকাউন্ট তৈরি করুন</span>
-        </button>
       </form>
 
-      <div class="mt-6 pt-5 border-t border-orange-200/60 flex items-center justify-between text-sm">
+      <div class="mt-5 pt-4 border-t border-orange-200/60 flex items-center justify-between text-xs sm:text-sm">
         <span class="text-gray-500">আগেই অ্যাকাউন্ট আছে?</span>
         <a href="/login" class="font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1">
-          লগইন করুন <i class="fa-solid fa-arrow-right text-xs"></i>
+          লগইন করুন <i class="fa-solid fa-arrow-right text-[11px]"></i>
         </a>
       </div>
     </div>
@@ -130,7 +138,7 @@
     }
   }
 
-  // ব্রাউজার ও হার্ডওয়্যার দিয়ে স্থায়ী Device Fingerprint তৈরি (HTTP ও HTTPS উভয়ে কাজ করে)
+  // ব্রাউজার ও হার্ডওয়্যার দিয়ে স্থায়ী Device Fingerprint তৈরি (সাইলেন্ট সিকিউরিটি)
   (function generateDeviceFingerprint() {
     function simpleHash(str) {
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
