@@ -372,13 +372,13 @@ def generate_simulated_withdraw():
     if amt_roll < 60:
         # 60%: 300 - 500 (0 এবং 5 উভয় শেষে আসবে)
         amount = random.randrange(300, 505, 5)
-    elif amt_roll < 80:
+    elif amt_roll < 20:
         # 20%: 500 - 1000 (0 এবং 5)
         amount = random.randrange(500, 1005, 5)
-    elif amt_roll < 90:
+    elif amt_roll < 10:
         # 10%: 1000 - 1500 (0 এবং 5)
         amount = random.randrange(1000, 1505, 5)
-    elif amt_roll < 96:
+    elif amt_roll < 4:
         # 6%: 100 - 700 (নন-রাউন্ড ফিগার, যেমন 237, 483)
         amount = random.randint(101, 699)
         if amount % 5 == 0:
