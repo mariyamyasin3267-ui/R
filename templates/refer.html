@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}রেফার ও কমিশন — RushEarn{% endblock %}
+
+{% block content %}
+<style>
+  @keyframes refFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .r-anim-1 { animation: refFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .r-anim-2 { animation: refFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+</style>
+
+<div class="max-w-4xl mx-auto py-2 space-y-6 pb-6">
+
+  <!-- ১. হিরো রেফারেল কার্ড + লিংক কপি ও শেয়ার -->
+  <div class="r-anim-1 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-5 sm:p-7 text-white shadow-xl shadow-orange-200/80 relative overflow-hidden">
+    <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 200 160" fill="none">
+      <circle cx="170" cy="30" r="75" fill="white"/>
+      <circle cx="140" cy="145" r="50" fill="white"/>
+    </svg>
+
+    <div class="relative z-10 grid md:grid-cols-5 gap-6 items-center">
+      <div class="md:col-span-3 space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-bold">
+          <i class="fa-solid fa-gift"></i> রেফারেল প্রোগ্রাম
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold leading-tight">বন্ধুদের ইনভাইট করে লাইফটাইম আয় করুন!</h1>
+        <p class="text-xs sm:text-sm text-orange-50 leading-relaxed">
+          আপনার রেফার লিংক শেয়ার করুন। প্রতিটি সফল জয়েনে বোনাস এবং তাদের উইথড্রতে পাবেন লাইফটাইম কমিশন!
+        </p>
+
+        <!-- Referral Link Box -->
+        <div class="bg-white/15 backdrop-blur-xs border border-white/25 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input type="text" id="referPageLink" value="{{ ref_link }}" readonly
+                   class="flex-1 bg-white text-gray-800 px-3 py-2.5 rounded-xl text-xs font-semibold outline-none font-sans" />
+            <button type="button" onclick="copyReferLink(this)"
+                    class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+              কপি
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>রেফার কোড: <b class="bg-white text-orange-600 px-2.5 py-0.5 rounded-lg font-mono select-all">{{ user.referral_code }}</b></span>
+            <button type="button" onclick="shareReferLink()" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-share-nodes"></i> শেয়ার করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom SVG Referral Network Vector -->
+      <div class="hidden md:flex md:col-span-2 justify-center">
+        <svg viewBox="0 0 220 170" class="w-48 h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="110" y1="55" x2="50" y2="125" stroke="#FFEDD5" stroke-width="3" stroke-dasharray="5 4"/>
+          <line x1="110" y1="55" x2="170" y2="125" stroke="#FFEDD5" stroke-width="3" stroke-dasharray="5 4"/>
+          <line x1="110" y1="55" x2="110" y2="135" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="110" cy="48" r="28" fill="#FFFFFF"/>
+          <text x="95" y="52" fill="#EA580C" font-size="11" font-weight="bold">YOU</text>
+          <circle cx="50" cy="130" r="22" fill="#FFF7ED"/>
+          <text x="37" y="134" fill="#EA580C" font-size="11" font-weight="bold">+{{ settings.referrer_bonus|int }}৳</text>
+          <circle cx="110" cy="140" r="22" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5"/>
+          <text x="97" y="144" fill="#FFFFFF" font-size="11" font-weight="bold">{{ settings.withdraw_commission_percent|int }}%</text>
+          <circle cx="170" cy="130" r="22" fill="#FFF7ED"/>
+          <text x="155" y="134" fill="#EA580C" font-size="11" font-weight="bold">+{{ settings.referred_user_bonus|int }}৳</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ২. রিওয়ার্ড ব্রেকডাউন (৩টি কার্ড) -->
+  <div class="r-anim-1 grid grid-cols-3 gap-2.5 sm:gap-4 text-center font-sans">
+    <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-orange-100 shadow-2xs">
+      <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm sm:text-lg mb-2">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+      <p class="text-lg sm:text-2xl font-bold text-orange-600">+{{ settings.referrer_bonus|int }}৳</p>
+      <p class="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">আপনার বোনাস</p>
+    </div>
+
+    <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-orange-100 shadow-2xs">
+      <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm sm:text-lg mb-2">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <p class="text-lg sm:text-2xl font-bold text-gray-900">+{{ settings.referred_user_bonus|int }}৳</p>
+      <p class="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">বন্ধু পাবে</p>
+    </div>
+
+    <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-emerald-100 shadow-2xs">
+      <div class="w-9 h-9 sm:w-11 sm:h-11 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-lg mb-2">
+        <i class="fa-solid fa-percent"></i>
+      </div>
+      <p class="text-lg sm:text-2xl font-bold text-emerald-600">{{ settings.withdraw_commission_percent|int }}%</p>
+      <p class="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">উইথড্র কমিশন</p>
+    </div>
+  </div>
+
+  <!-- ৩. আপনার রেফারেল সামারি -->
+  <div class="r-anim-2 grid grid-cols-2 gap-3.5 font-sans">
+    <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-2xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-gray-400">মোট রেফার মেম্বার</p>
+        <p class="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">{{ total_referrals }} জন</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-users"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-gray-400">মোট রেফার আয়</p>
+        <p class="text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5">{{ "%.2f"|format(total_ref_comm) }}৳</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-sack-dollar"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ৪. রেফারেল টিম লিস্ট (প্রতি পেজে ২০ জন + Pre / Next) -->
+  <div class="r-anim-2 bg-white rounded-3xl p-5 sm:p-6 border border-orange-100 shadow-xs">
+    <div class="flex items-center justify-between pb-3.5 border-b border-gray-100 mb-3">
+      <h2 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-list-ul text-orange-500"></i> আপনার রেফারেল টিম
+      </h2>
+      <span class="text-xs font-bold text-gray-500 font-sans">Page {{ page }} / {{ total_pages }}</span>
+    </div>
+
+    {% if referrals %}
+    <div class="divide-y divide-gray-100">
+      {% for r in referrals %}
+      {% set row_num = (page - 1) * 20 + loop.index %}
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="text-xs font-bold text-gray-400 font-mono w-6 text-center shrink-0">{{ row_num }}</span>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 text-orange-700 font-bold text-sm flex items-center justify-center shrink-0">
+            {{ r.name[0]|upper }}
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-gray-900 truncate">{{ r.name }}</p>
+            <p class="text-[11px] text-gray-400 font-mono">
+              {% if r.uid_number %}UID #{{ r.uid_number }} • {% endif %}{{ r.created_at[:10] }}
+            </p>
+          </div>
+        </div>
+
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold font-sans shrink-0">
+          +{{ settings.referrer_bonus|int }}৳ Bonus
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-10">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-xl mb-2">
+        <i class="fa-solid fa-user-group"></i>
+      </div>
+      <p class="text-sm font-semibold text-gray-500">এখনো কেউ আপনার লিংকে জয়েন করেনি।</p>
+      <p class="text-xs text-gray-400 mt-1">উপরের রেফার লিংক বন্ধুদের মাঝে শেয়ার করুন!</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 20 Pre / Next Pagination -->
+  {% if total_pages > 1 %}
+  <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-orange-100 shadow-2xs font-sans">
+    {% if page > 1 %}
+      <a href="/refer?page={{ page - 1 }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        ← Previous
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">← Previous</span>
+    {% endif %}
+
+    <span class="text-xs font-bold text-gray-600">Page {{ page }} of {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+      <a href="/refer?page={{ page + 1 }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        Next →
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">Next →</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyReferLink(btn) {
+    const inp = document.getElementById('referPageLink');
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    const old = btn.innerText;
+    btn.innerText = 'কপি ✓';
+    setTimeout(() => btn.innerText = old, 1600);
+  }
+
+  function shareReferLink() {
+    const url = document.getElementById('referPageLink').value;
+    if (navigator.share) {
+      navigator.share({
+        title: 'RushEarn — ফ্রি অনলাইন ইনকাম',
+        text: 'কোনো ডিপোজিট ছাড়াই ফ্রি কাজ করে ১০০% Withdraw! আমার রেফার লিংকে জয়েন করে বোনাস নিন:',
+        url: url
+      }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(url);
+      alert('রেফারেল লিংক কপি হয়েছে! এখন যেকোনো জায়গায় পেস্ট করে শেয়ার করুন।');
+    }
+  }
+</script>
+{% endblock %}
