@@ -348,26 +348,17 @@ def profile_change_password(
 
     supabase.table("users").update({"password_hash": hash_password(new_password.strip())}).eq("id", user["id"]).execute()
     return redirect_with_flash("/profile", "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!", "success")
-    
-
-def generate_simulated_withdraw():
+    def generate_simulated_withdraw():
     """
-    মেথড রেশিও: 65% bKash, 28% Nagad, 5% Rocket, 2% Upay
-    স্ট্যাটাস রেশিও: 49% Approved/Success, 48% Pending/Requested, 3% Rejected
-    অ্যামাউন্ট রেশিও:
-      60%: 300 - 500
-      20%: 500 - 1000
-      10%: 1000 - 1500
-      6%:  100 - 700 (Not round figure)
-      4%:  50 - 300
+    মেথড: 65% bKash, 28% Nagad, 5% Rocket, 2% Upay
+    স্ট্যাটাস: 49% Approved, 48% Pending, 3% Rejected
+    অ্যামাউন্ট: 0 এবং 5 উভয় শেষ ডিজিটের রাউন্ড ফিগার + 6% নন-রাউন্ড ফিগার
     """
-    # ১. মেথড নির্ধারণ (65%, 28%, 5%, 2%)
     method = random.choices(
         ["bkash", "nagad", "rocket", "upay"],
         weights=[65, 28, 5, 2]
     )[0]
 
-    # ২. স্ট্যাটাস নির্ধারণ (49%, 48%, 3%)
     st_roll = random.random() * 100
     if st_roll < 49:
         status = "approved"
@@ -376,22 +367,27 @@ def generate_simulated_withdraw():
     else:
         status = "rejected"
 
-    # ৩. অ্যামাউন্ট নির্ধারণ
     amt_roll = random.random() * 100
     if amt_roll < 60:
-        amount = random.choice([300, 320, 350, 380, 400, 420, 450, 480, 500])
+        # 60%: 300 - 500 (0 এবং 5 উভয় শেষে আসবে)
+        amount = random.randrange(300, 505, 5)
     elif amt_roll < 80:
-        amount = random.choice([500, 550, 600, 650, 700, 750, 800, 900, 1000])
+        # 20%: 500 - 1000 (0 এবং 5)
+        amount = random.randrange(500, 1005, 5)
     elif amt_roll < 90:
-        amount = random.choice([1000, 1050, 1100, 1200, 1250, 1300, 1400, 1500])
+        # 10%: 1000 - 1500 (0 এবং 5)
+        amount = random.randrange(1000, 1505, 5)
     elif amt_roll < 96:
-        amount = random.randint(101, 699)  # Not round figure
+        # 6%: 100 - 700 (নন-রাউন্ড ফিগার, যেমন 237, 483)
+        amount = random.randint(101, 699)
+        if amount % 5 == 0:
+            amount += random.choice([1, 2, 3, 4])
     else:
-        amount = random.choice([50, 70, 100, 120, 150, 180, 200, 220, 250, 280, 300])
+        # 4%: 50 - 300 (0 এবং 5)
+        amount = random.randrange(50, 305, 5)
 
     prefixes = ["017", "018", "019", "016", "013", "015"]
-    pref = random.choice(prefixes)
-    masked_num = f"{pref}*****{random.randint(100, 999)}"
+    masked_num = f"{random.choice(prefixes)}*****{random.randint(100, 999)}"
     uid = random.randint(100000, 999999)
 
     return {
@@ -403,7 +399,7 @@ def generate_simulated_withdraw():
         "is_user": False,
         "time_str": "এইমাত্র",
     }
-
+    
 
 @router.get("/live-payouts")
 def live_payouts_page(request: Request):
