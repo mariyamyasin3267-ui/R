@@ -363,7 +363,7 @@ def generate_simulated_withdraw():
     st_roll = random.random() * 100
     if st_roll < 49:
         status = "approved"
-    elif st_roll < 97:
+    elif st_roll < 47:
         status = "pending"
     else:
         status = "rejected"
