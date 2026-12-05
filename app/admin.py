@@ -315,7 +315,74 @@ def admin_add_site_video(
     }).execute()
     return redirect_with_flash("/settings", "Vimeo/FB ভিডিও যুক্ত হয়েছে!", "success")
 
+# ========================
+# ১৩. YouTube Task Management (/admin/yt — শুধু লিংক ও রেট)
+# ========================
+@admin_router.get("/admin/yt")
+def admin_yt_page(request: Request):
+    admin = require_admin(request)
+    if not admin:
+        return redirect_with_flash("/app", "অ্যাডমিন অ্যাক্সেস নেই!", "error")
 
+    videos = supabase.table("youtube_videos").select("*").order("id", desc=True).execute().data or []
+    claims = supabase.table("youtube_claims").select("video_id").execute().data or []
+    claim_counts = {}
+    for c in claims:
+        vid = c["video_id"]
+        claim_counts[vid] = claim_counts.get(vid, 0) + 1
+
+    for v in videos:
+        v["claim_count"] = claim_counts.get(v["id"], 0)
+
+    return render(request, "admin_yt.html", {
+        "user": admin,
+        "videos": videos,
+    })
+
+
+@admin_router.post("/admin/yt/add")
+async def admin_yt_add(
+    request: Request,
+    video_url: str = Form(...),
+    rate: float = Form(...),
+):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    import httpx
+    clean_url = video_url.strip()
+    yt_id = extract_youtube_id(clean_url)
+    auto_title = f"YouTube Video ({yt_id})"
+
+    # অটোমেটিক YouTube থেকে টাইটেল আনা (ফেইল করলে ফলব্যাক টাইটেল থাকবে)
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            r = await client.get(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={yt_id}&format=json")
+            if r.status_code == 200:
+                t = r.json().get("title")
+                if t:
+                    auto_title = t[:250]
+    except Exception:
+        pass
+
+    supabase.table("youtube_videos").insert({
+        "title": auto_title,
+        "video_url": clean_url,
+        "youtube_video_id": yt_id,
+        "rate": rate,
+        "watch_seconds": 40,
+    }).execute()
+
+    return redirect_with_flash("/admin/yt", "YouTube ভিডিও যুক্ত হয়েছে!", "success")
+
+
+@admin_router.post("/admin/yt/delete/{video_id}")
+def admin_yt_delete(request: Request, video_id: int):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+    supabase.table("youtube_videos").delete().eq("id", video_id).execute()
+    return redirect_with_flash("/admin/yt", "YouTube ভিডিও ডিলিট হয়েছে!", "success")
+    
 @admin_router.post("/admin/site-videos/delete/{vid_id}")
 def admin_delete_site_video(request: Request, vid_id: int):
     if not require_admin(request):
