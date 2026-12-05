@@ -361,24 +361,24 @@ def generate_simulated_withdraw():
     )[0]
 
     st_roll = random.random() * 100
-    if st_roll < 47:
-    status = "rejected"
-elif st_roll < 96:
-    status = "pending"
-else:
-    status = "approved"
+    if st_roll < 55:
+        status = "approved"
+    elif st_roll < 98:
+        status = "pending"
+    else:
+        status = "rejected"
 
     amt_roll = random.random() * 100
     if amt_roll < 60:
         # 60%: 300 - 500 (0 এবং 5 উভয় শেষে আসবে)
         amount = random.randrange(300, 505, 5)
-    elif amt_roll < 20:
+    elif amt_roll < 80:
         # 20%: 500 - 1000 (0 এবং 5)
         amount = random.randrange(500, 1005, 5)
-    elif amt_roll < 10:
+    elif amt_roll < 90:
         # 10%: 1000 - 1500 (0 এবং 5)
         amount = random.randrange(1000, 1505, 5)
-    elif amt_roll < 4:
+    elif amt_roll < 96:
         # 6%: 100 - 700 (নন-রাউন্ড ফিগার, যেমন 237, 483)
         amount = random.randint(101, 699)
         if amount % 5 == 0:
@@ -400,7 +400,6 @@ else:
         "is_user": False,
         "time_str": "এইমাত্র",
     }
-    
 
 @router.get("/live-payouts")
 def live_payouts_page(request: Request):
