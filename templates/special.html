@@ -4,139 +4,79 @@
 {% block content %}
 <style>
   @keyframes spFadeUp {
-    0% { opacity: 0; transform: translateY(16px); }
+    0% { opacity: 0; transform: translateY(14px); }
     100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes spFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
   }
   @keyframes spPop {
     0% { opacity: 0; transform: scale(0.93) translateY(8px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
-  .sp-fade { animation: spFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .sp-float { animation: spFloat 4s ease-in-out infinite; }
+  .sp-fade { animation: spFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .sp-pop { animation: spPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 </style>
 
-<div class="max-w-5xl mx-auto py-2 space-y-8 pb-8">
+<div class="max-w-5xl mx-auto py-2 space-y-6 pb-8">
 
-  <!-- ১. Responsive 60vh Hero Card -->
-  <section class="sp-fade min-h-[55vh] sm:min-h-[60vh] bg-gradient-to-br from-gray-900 via-gray-900 to-orange-950 rounded-3xl p-6 sm:p-10 text-white shadow-2xl border border-orange-500/20 relative overflow-hidden flex items-center">
-    <!-- Decorative Background Glows -->
-    <div class="absolute -right-14 -top-14 w-64 h-64 rounded-full bg-orange-500/20 blur-2xl pointer-events-none"></div>
-    <div class="absolute -left-14 -bottom-14 w-56 h-56 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
+  <!-- ১. শর্ট ও কম্প্যাক্ট VIP Hero Card -->
+  <section class="sp-fade bg-gradient-to-r from-gray-900 via-gray-900 to-orange-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl border border-orange-500/20 relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-orange-500/20 blur-xl pointer-events-none"></div>
 
-    <div class="relative z-10 w-full grid md:grid-cols-5 gap-8 items-center">
-      <!-- বাম পাশ: টেক্সট ও স্ট্যাটাস -->
-      <div class="md:col-span-3 space-y-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-bold">
+    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-bold">
           <i class="fa-solid fa-crown text-amber-400"></i>
           <span>VIP SPECIAL TASKS • HIGH RATE</span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
-          সহজ ও হাই-রেট <br>
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">Special টাস্ক জোন</span>
+        <h1 class="text-2xl sm:text-3xl font-bold leading-tight">
+          সহজ ও হাই-রেট <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">Special টাস্ক জোন</span>
         </h1>
 
-        <p class="text-xs sm:text-base text-gray-300 leading-relaxed max-w-xl">
-          সাধারণ কাজের চেয়ে বেশি রিওয়ার্ড এবং 12+ সহজ ক্যাটাগরির স্পেশাল টাস্ক—যারা VIP Boost নিয়েছেন অথবা 3 বারের বেশি সফল Withdraw করেছেন তাদের জন্য।
+        <p class="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
+          12+ সহজ ক্যাটাগরির প্রিমিয়াম কাজ—VIP Boost নিলে অথবা 3 বারের বেশি সফল Withdraw করলে আনলক হবে।
         </p>
+      </div>
 
+      <div class="shrink-0">
         {% if is_unlocked %}
-        <div class="pt-2 flex flex-wrap items-center gap-3">
-          <a href="#spTaskListSection"
-             class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-900/40 hover:opacity-95 transition inline-flex items-center gap-2">
-            <i class="fa-solid fa-unlock"></i>
-            <span>কাজগুলো দেখুন ({{ tasks|length }})</span>
-          </a>
-          <span class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-            <i class="fa-solid fa-circle-check mr-1"></i> আপনার Access আনলকড ✓
-          </span>
-        </div>
+        <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+          <i class="fa-solid fa-unlock"></i> আপনার Access আনলকড ✓
+        </span>
         {% else %}
-        <div class="pt-2 flex flex-wrap items-center gap-3">
-          <a href="/boost"
-             class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-900/40 hover:opacity-95 transition inline-flex items-center gap-2">
-            <i class="fa-solid fa-crown"></i>
-            <span>Boost নিয়ে আনলক করুন</span>
-          </a>
+        <div class="flex flex-wrap items-center gap-2.5">
           <span class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-amber-300 text-xs font-bold font-sans">
-            <i class="fa-solid fa-lock mr-1"></i> সফল Withdraw: {{ approved_withdraws }} / 4
+            <i class="fa-solid fa-lock mr-1"></i> Withdraw: {{ approved_withdraws }} / 4
           </span>
+          <a href="/boost" class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold shadow-md hover:opacity-95 transition">
+            Boost দিয়ে আনলক →
+          </a>
         </div>
         {% endif %}
       </div>
-
-      <!-- ডান পাশ: VIP SVG Vector -->
-      <div class="md:col-span-2 flex justify-center">
-        <svg viewBox="0 0 260 220" class="w-56 sm:w-64 h-auto sp-float drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="130" cy="110" r="88" fill="#F97316" opacity="0.15"/>
-          <circle cx="130" cy="110" r="65" fill="#F59E0B" opacity="0.12"/>
-          <!-- Shield Base -->
-          <path d="M130 28L62 56V112C62 154 91 188 130 198C169 188 198 154 198 112V56L130 28Z" fill="#1F2937" stroke="#F97316" stroke-width="3"/>
-          <!-- Crown Icon -->
-          <path d="M96 120L102 88L120 104L130 80L140 104L158 88L164 120H96Z" fill="url(#spGold)" stroke="#FDE68A" stroke-width="2" stroke-linejoin="round"/>
-          <rect x="96" y="124" width="68" height="10" rx="5" fill="#F59E0B"/>
-          <!-- Status Badge -->
-          <rect x="86" y="146" width="88" height="22" rx="11" fill="{% if is_unlocked %}#10B981{% else %}#F97316{% endif %}"/>
-          <text x="101" y="160" fill="#FFFFFF" font-size="10" font-weight="bold">
-            {% if is_unlocked %}UNLOCKED ✓{% else %}VIP LOCKED{% endif %}
-          </text>
-          <defs>
-            <linearGradient id="spGold" x1="96" y1="80" x2="164" y2="120" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#FBBF24"/>
-              <stop offset="1" stop-color="#F97316"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
     </div>
   </section>
 
-  <!-- ২. লকড অথবা আনলকড কন্টেন্ট -->
+  <!-- লক করা থাকলে ছোট আনলক ইনফো বার -->
   {% if not is_unlocked %}
-  <!-- 🔒 লক করা থাকলে শর্ত কার্ড দেখাবে -->
-  <section class="bg-white rounded-3xl p-6 sm:p-8 border border-orange-200 shadow-sm max-w-3xl mx-auto">
-    <div class="text-center mb-6">
-      <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Special Task কীভাবে আনলক করবেন?</h2>
-      <p class="text-xs sm:text-sm text-gray-500 mt-1">নিচের যেকোনো <b>1টি শর্ত</b> পূরণ করলেই সকল স্পেশাল কাজ খুলে যাবে:</p>
-    </div>
-
-    <div class="grid sm:grid-cols-2 gap-4">
-      <div class="p-5 rounded-2xl bg-orange-50/80 border border-orange-200 flex flex-col justify-between gap-4">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold">শর্ত 1</span>
-          <h3 class="font-bold text-gray-900 text-base mt-2">যেকোনো VIP Boost প্যাক নিন</h3>
-          <p class="text-xs text-gray-600 mt-1 leading-relaxed">মাত্র 150৳ থেকে শুরু—অ্যাক্টিভ হওয়ার সাথে সাথেই সব স্পেশাল কাজ আনলক হবে।</p>
-        </div>
-        <a href="/boost" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold text-center shadow-xs hover:opacity-95 transition">
-          VIP Boost দেখুন →
-        </a>
+  <div class="sp-fade bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-start sm:items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-white border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-lock"></i>
       </div>
-
-      <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col justify-between gap-4">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">শর্ত 2</span>
-          <h3 class="font-bold text-gray-900 text-base mt-2">3 বারের বেশি সফল Withdraw (4+ বার)</h3>
-          <p class="text-xs text-emerald-800 font-semibold mt-1 font-sans">
-            আপনার বর্তমান সফল Withdraw: <b>{{ approved_withdraws }} / 4 বার</b>
-          </p>
-        </div>
-        <a href="/work" class="w-full py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-xs font-bold text-center hover:bg-emerald-50 transition">
-          সাধারণ কাজ করুন →
-        </a>
-      </div>
+      <p class="text-xs sm:text-sm text-gray-700 font-medium">
+        কাজগুলো দেখতে পারবেন, তবে সাবমিট করতে <b>VIP Boost</b> নিন অথবা <b>3 বারের বেশি Withdraw (4+ বার)</b> সম্পন্ন করুন।
+      </p>
     </div>
-  </section>
+    <a href="/boost" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shrink-0 text-center transition">
+      আনলক করুন →
+    </a>
+  </div>
+  {% endif %}
 
-  {% else %}
-  <!-- 🔓 আনলকড: Special Task List -->
-  <section id="spTaskListSection" class="space-y-5">
+  <!-- ২. Special Task List (লক অবস্থাতেও দেখাবে) -->
+  <section id="spTaskListSection" class="sp-fade space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+      <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
         <i class="fa-solid fa-bolt text-orange-500"></i> চলমান Special Tasks ({{ tasks|length }})
       </h2>
     </div>
@@ -178,27 +118,38 @@
         </div>
 
         <div class="pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2">
-          {% if t.task_link %}
-          <a href="{{ t.task_link }}" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition flex items-center gap-1">
-            <span>লিংক</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-          </a>
-          {% else %}
-          <span></span>
-          {% endif %}
+          {% if is_unlocked %}
+            {% if t.task_link %}
+            <a href="{{ t.task_link }}" target="_blank" rel="noopener noreferrer"
+               class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition flex items-center gap-1">
+              <span>লিংক</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
 
-          {% if st %}
-            <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold
-              {% if st == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
-              {% elif st == 'rejected' %}bg-red-50 text-red-600 border border-red-200
-              {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
-              {{ st|upper }}
-            </span>
+            {% if st %}
+              <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold
+                {% if st == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                {% elif st == 'rejected' %}bg-red-50 text-red-600 border border-red-200
+                {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+                {{ st|upper }}
+              </span>
+            {% else %}
+              <button type="button" onclick="openSpModal('{{ t.id }}', '{{ t.title|e }}', '{{ t.rate }}')"
+                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                সাবমিট করুন →
+              </button>
+            {% endif %}
           {% else %}
-            <button type="button" onclick="openSpModal('{{ t.id }}', '{{ t.title|e }}', '{{ t.rate }}')"
-                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-              সাবমিট করুন →
+            <!-- লক অবস্থায় লিংক ও সাবমিট লকড দেখাবে -->
+            <span class="text-[11px] font-bold text-gray-400 flex items-center gap-1">
+              <i class="fa-solid fa-lock text-amber-500"></i> লক করা
+            </span>
+            <button type="button" onclick="openMoreLockModal()"
+                    class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-lock text-amber-400 text-[10px]"></i> আনলক করে করুন
             </button>
           {% endif %}
         </div>
@@ -211,20 +162,19 @@
     </div>
     {% endif %}
 
-    <!-- ৩. একদম শেষে: 167+ More Task (Lock Icon Button) -->
+    <!-- ৩. একদম শেষে: More task (176+) Unlock বাটন -->
     <div class="pt-4 text-center">
       <button type="button" onclick="openMoreLockModal()"
               class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 hover:from-orange-600 hover:to-amber-500 text-white font-bold text-sm sm:text-base shadow-lg transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
         <i class="fa-solid fa-lock text-amber-400"></i>
-        <span class="font-sans">167+ More Task</span>
+        <span class="font-sans">More task (176+) Unlock</span>
       </button>
     </div>
   </section>
-  {% endif %}
 
 </div>
 
-<!-- Submit Special Task Modal -->
+<!-- Submit Special Task Modal (যখন আনলক থাকবে) -->
 <div id="spModal" style="display: none;" onclick="if(event.target===this) closeSpModal()"
      class="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-orange-100 sp-pop">
@@ -256,7 +206,7 @@
   </div>
 </div>
 
-<!-- 167+ More Task Locked Info Modal -->
+<!-- Unlock Requirements Popup Modal -->
 <div id="moreLockModal" style="display: none;" onclick="if(event.target===this) closeMoreLockModal()"
      class="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-orange-100 sp-pop">
@@ -265,17 +215,26 @@
         <div class="w-9 h-9 rounded-xl bg-orange-500/20 text-amber-400 flex items-center justify-center">
           <i class="fa-solid fa-lock"></i>
         </div>
-        <h3 class="font-bold text-base font-sans">167+ More Tasks Locked</h3>
+        <h3 class="font-bold text-base font-sans">More task (176+) Unlock</h3>
       </div>
       <button type="button" onclick="closeMoreLockModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
         <i class="fa-solid fa-xmark text-xs"></i>
       </button>
     </div>
 
-    <div class="p-6 text-center space-y-3">
-      <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
-        অতিরিক্ত <b>167+</b> হাই-রেট প্রাইভেট টাস্কগুলো এখন লক করা আছে। উপরের চলমান কাজগুলো নিয়মিত সম্পন্ন করলে এবং উচ্চতর VIP টায়ারে অটোমেটিক নতুন ব্যাচ আনলক হবে!
+    <div class="p-6 space-y-3 text-xs sm:text-sm text-gray-600 leading-relaxed">
+      {% if not is_unlocked %}
+      <p>এই প্রাইভেট Special Task-গুলো আনলক করতে নিচের যেকোনো <b>1টি শর্ত</b> পূরণ করুন:</p>
+      <div class="p-3 rounded-2xl bg-orange-50 border border-orange-100 text-xs text-gray-800 space-y-1.5">
+        <p><b>1.</b> যেকোনো একটি <b>VIP Boost প্যাক</b> অ্যাক্টিভ করুন</p>
+        <p><b>2.</b> অথবা <b>3 বারের বেশি সফল Withdraw (4+ বার)</b> করুন (আপনার হয়েছে: <b class="font-sans">{{ approved_withdraws }}/4</b>)</p>
+      </div>
+      {% else %}
+      <p class="text-center">
+        অতিরিক্ত <b>176+</b> প্রাইভেট টাস্কগুলো আপাতত রিজার্ভ ব্যাচে রয়েছে। বর্তমান টাস্কগুলো নিয়মিত সম্পন্ন করলে পর্যায়ক্রমে নতুন কাজ আনলক হয়ে যাবে!
       </p>
+      {% endif %}
+
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeMoreLockModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition cursor-pointer">
           বন্ধ করুন
