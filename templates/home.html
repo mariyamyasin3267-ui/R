@@ -110,11 +110,6 @@
       </div>
     </div>
   </div>
-
-  <a href="/live-payouts" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px] font-bold shadow-2xs hover:bg-emerald-50 transition shrink-0">
-    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-    <span>লাইভ পেমেন্ট</span>
-  </a>
 </div>
 
 <!-- ৩. সুন্দর মিনিমাল হিরো ওয়ালেট কার্ড (VIP Boost নেই + ছোট ও মিনিমাল বাটন) -->
@@ -195,7 +190,7 @@
       <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">NEW</span>
     </div>
     <p class="font-bold text-sm text-gray-900">FB জব পোস্ট</p>
-    <p class="text-[11px] text-gray-400 mt-0.5">পোস্ট করে SS দিন</p>
+    <p class="text-[11px] text-gray-400 mt-0.5">পোস্ট করে স্ক্রিনশট দিন</p>
   </a>
 
   <a href="/youtube" class="bg-white p-4 rounded-3xl border border-orange-100 hover:border-red-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
@@ -300,44 +295,7 @@
 
 <!-- ৮. সাম্প্রতিক লেনদেন + (অফিসিয়াল কমিউনিটির উপরে Review পেজ) + অফিসিয়াল কমিউনিটি -->
 <div class="dash-fade-4 grid md:grid-cols-3 gap-5 mb-6">
-  <!-- সাম্প্রতিক লেনদেন -->
-  <div class="md:col-span-2 bg-white rounded-3xl p-5 border border-orange-100 shadow-xs">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> সাম্প্রতিক লেনদেন
-      </h3>
-      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব হিস্ট্রি →</a>
-    </div>
-
-    {% if recent_tx %}
-    <div class="divide-y divide-gray-100">
-      {% for tx in recent_tx %}
-      <div class="py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm {% if tx.amount >= 0 %}bg-emerald-50 text-emerald-600{% else %}bg-red-50 text-red-500{% endif %}">
-            <i class="fa-solid {% if tx.amount >= 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i>
-          </div>
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-gray-800 truncate">{{ tx.description }}</p>
-            <p class="text-[11px] text-gray-400">{{ tx.created_at[:10] }} • {{ tx.type|upper }}</p>
-          </div>
-        </div>
-        <span class="font-bold text-sm shrink-0 {% if tx.amount >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
-          {% if tx.amount >= 0 %}+{% endif %}{{ "%.2f"|format(tx.amount) }}৳
-        </span>
-      </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="text-center py-8">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-xl mb-2">
-        <i class="fa-solid fa-receipt"></i>
-      </div>
-      <p class="text-sm font-medium text-gray-500">এখনো কোনো লেনদেন হয়নি।</p>
-      <a href="/work" class="inline-block mt-2 text-xs font-bold text-orange-600 hover:underline">প্রথম কাজটি শুরু করুন →</a>
-    </div>
-    {% endif %}
-  </div>
+ 
 
   <!-- ডান কলাম: উপরে ইউজার রিভিউ কার্ড + নিচে অফিসিয়াল কমিউনিটি -->
   <div class="space-y-4">
