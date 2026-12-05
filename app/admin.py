@@ -369,7 +369,87 @@ def admin_update_payment_method(
     }).eq("id", method_id).execute()
 
     return redirect_with_flash("/settings", "পেমেন্ট গেটওয়ে আপডেট হয়েছে!", "success")
+# ========================
+# ১৪. Admin Review Management (/admin/review)
+# ========================
+@admin_router.get("/admin/review")
+@admin_router.get("/admin/reviews")
+def admin_review_page(request: Request):
+    admin = require_admin(request)
+    if not admin:
+        return redirect_with_flash("/app", "অ্যাডমিন অ্যাক্সেস নেই!", "error")
 
+    public_reviews = (
+        supabase.table("reviews")
+        .select("*")
+        .eq("is_admin_created", True)
+        .order("custom_created_at", desc=True)
+        .execute()
+        .data or []
+    )
+    user_reviews = (
+        supabase.table("reviews")
+        .select("*")
+        .eq("is_admin_created", False)
+        .order("created_at", desc=True)
+        .limit(30)
+        .execute()
+        .data or []
+    )
+
+    return render(request, "admin_review.html", {
+        "user": admin,
+        "public_reviews": public_reviews,
+        "user_reviews": user_reviews,
+    })
+
+
+@admin_router.post("/admin/reviews/add")
+async def admin_add_fake_review(
+    request: Request,
+    fake_name: str = Form(...),
+    rating: int = Form(5),
+    comment: str = Form(...),
+    fake_date: str = Form(""),
+    image_url_direct: str = Form(""),
+    review_image: UploadFile = File(None),
+):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    final_img = image_url_direct.strip()
+    if review_image and review_image.filename:
+        img_bytes = await review_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            if up.get("url"):
+                final_img = up["url"]
+
+    created_at_dt = datetime.now(timezone.utc)
+    if fake_date.strip():
+        try:
+            created_at_dt = datetime.strptime(fake_date.strip(), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+
+    supabase.table("reviews").insert({
+        "author_name": fake_name.strip(),
+        "rating": max(1, min(5, int(rating))),
+        "comment": comment.strip(),
+        "image_url": final_img or None,
+        "is_admin_created": True,
+        "custom_created_at": created_at_dt.isoformat(),
+    }).execute()
+
+    return redirect_with_flash("/admin/review", "পাবলিক রিভিউ সফলভাবে পাবলিশ হয়েছে!", "success")
+
+
+@admin_router.post("/admin/reviews/delete/{review_id}")
+def admin_delete_review(request: Request, review_id: str):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+    supabase.table("reviews").delete().eq("id", review_id).execute()
+    return redirect_with_flash("/admin/review", "রিভিউ ডিলিট করা হয়েছে!", "success")
 
 # ---- Vimeo / FB Video Links (/video) ----
 @admin_router.post("/admin/site-videos/add")
