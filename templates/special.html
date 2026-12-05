@@ -33,7 +33,7 @@
         </h1>
 
         <p class="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
-          12+ সহজ ক্যাটাগরির প্রিমিয়াম কাজ—VIP Boost নিলে অথবা 3 বারের বেশি সফল Withdraw করলে আনলক হবে।
+           সহজ ক্যাটাগরির প্রিমিয়াম কাজ—VIP Boost নিলে অথবা 3 বারের বেশি সফল Withdraw করলে আনলক হবে।
         </p>
       </div>
 
@@ -77,25 +77,9 @@
   <section id="spTaskListSection" class="sp-fade space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-bolt text-orange-500"></i> চলমান Special Tasks ({{ tasks|length }})
+        <i class="fa-solid fa-bolt text-orange-500"></i> চলমান Special Tasks
       </h2>
     </div>
-
-    <!-- Category Filter Pills -->
-    {% if categories %}
-    <div class="flex flex-wrap gap-2">
-      <a href="/specail?category=all"
-         class="px-3.5 py-2 rounded-xl text-xs font-bold transition {% if active_category == 'all' %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
-        সব টাস্ক
-      </a>
-      {% for c in categories %}
-      <a href="/specail?category={{ c|urlencode }}"
-         class="px-3.5 py-2 rounded-xl text-xs font-bold transition {% if active_category == c %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
-        {{ c }}
-      </a>
-      {% endfor %}
-    </div>
-    {% endif %}
 
     <!-- Task Cards Grid -->
     {% if tasks %}
