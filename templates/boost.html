@@ -30,7 +30,7 @@
 
 <div class="max-w-5xl mx-auto py-2 space-y-5">
 
-  <!-- ১. ছোট ও কম্প্যাক্ট হিরো ব্যানার -->
+  <!-- ১. ছোট ও কম্প্যাক্ট হিরো ব্যানার + Live Support লিংক -->
   <div class="boost-hero-in bg-gradient-to-r from-orange-50 via-white to-amber-50 rounded-2xl p-4 sm:p-5 border border-orange-200/80 shadow-2xs space-y-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 flex-wrap">
@@ -43,12 +43,18 @@
         </span>
         {% endif %}
       </div>
+
+      <a href="{{ settings.telegram_support }}" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <i class="fa-solid fa-headset"></i> 24/7 Live Support
+      </a>
     </div>
 
     <div>
       <h1 class="text-xl sm:text-2xl font-bold text-gray-900">VIP Boost প্যাক ও ডেইলি ফ্রি ক্লেইম</h1>
       <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
-        রেফার ছাড়া Withdraw ও 2nd-5th প্যাকেজে <b>2 মিনিটে Withdraw</b> + ওয়ালেট দিয়েই Drive ও Boost কেনার সুবিধা।
+        রেফার ছাড়া Withdraw ও 2nd–5th প্যাকেজে <b>2 মিনিটে Withdraw</b> + ওয়ালেট দিয়েই Drive ও Boost কেনার সুবিধা।
       </p>
     </div>
 
@@ -73,7 +79,7 @@
         <span>অ্যাক্টিভ VIP প্যাকেজ</span>
       </div>
       <h2 class="text-xl sm:text-2xl font-bold">{{ ab_pkg.name }} ({{ ab_pkg.price|int }}৳)</h2>
-      <div class="flex flex-wrap gap-3.5 mt-2 text-xs text-orange-50 font-medium">
+      <div class="flex flex-wrap gap-3.5 mt-2 text-xs text-orange-50 font-medium font-sans">
         <span><i class="fa-regular fa-clock mr-1"></i>বাকি: <b class="text-white">{{ days_left }} দিন</b></span>
         <span><i class="fa-solid fa-wallet mr-1"></i>মিনিমাম: <b class="text-white">{{ ab_pkg.min_withdraw|int }}৳</b></span>
         <span><i class="fa-solid fa-sack-dollar mr-1"></i>মোট: <b class="text-white">{{ (ab_pkg.daily_claim * ab_pkg.validity_days)|int }}৳</b></span>
@@ -96,7 +102,7 @@
   </div>
   {% endif %}
 
-  <!-- ৩. ৫টি প্রিমিয়াম অ্যানিমেটেড Boost Packages Grid (সব নাম্বার ইংরেজিতে 123) -->
+  <!-- ৩. ৫টি Boost Packages Grid (সব সংখ্যা 123 + প্রতিটি কার্ডে +6 অতিরিক্ত ফিচার ও Live Support) -->
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
     {% for pkg in packages %}
     {% set is_tier2_plus = loop.index >= 2 %}
@@ -133,7 +139,7 @@
           <div class="relative z-10 flex items-baseline justify-between mt-1">
             <div class="flex items-baseline gap-1.5">
               <span class="text-3xl font-bold font-sans">{{ pkg.price|int }}৳</span>
-              <span class="text-xs text-white/90 font-semibold">/ {{ pkg.validity_days }} Days</span>
+              <span class="text-xs text-white/90 font-semibold font-sans">/ {{ pkg.validity_days }} Days</span>
             </div>
             <span class="px-2.5 py-1 rounded-xl bg-black/20 text-[11px] font-bold font-sans">
               {{ pkg.validity_days }} দিন মেয়াদ
@@ -143,7 +149,7 @@
 
         <!-- কার্ড বডি -->
         <div class="p-5">
-          <!-- ডেইলি ক্লেইম ও মোট প্রাপ্ত টাকা (English Digits) -->
+          <!-- ডেইলি ক্লেইম ও মোট প্রাপ্ত টাকা -->
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="p-3 rounded-2xl bg-orange-50/80 border border-orange-100 text-center">
               <p class="text-[11px] font-bold text-gray-600">ডেইলি ক্লেইম</p>
@@ -155,10 +161,10 @@
             </div>
           </div>
 
-          <!-- 2nd থেকে 5th প্যাকেজের হাইলাইটেড ব্যাজ -->
+          <!-- 2nd থেকে 5th প্যাকেজের স্পেশাল ব্যাজ -->
           {% if is_tier2_plus %}
           <div class="grid grid-cols-2 gap-2 mb-4">
-            <div class="px-2 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center justify-center gap-1 text-center">
+            <div class="px-2 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center justify-center gap-1 text-center font-sans">
               <i class="fa-solid fa-stopwatch text-amber-600"></i> 2 মিনিটে Withdraw
             </div>
             <div class="px-2 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold flex items-center justify-center gap-1 text-center">
@@ -167,7 +173,7 @@
           </div>
           {% endif %}
 
-          <!-- স্পষ্ট সুবিধার তালিকা (English Numbers) -->
+          <!-- মূল ফিচার + আরও 6টি অতিরিক্ত ফিচার ও Live Support -->
           <ul class="space-y-2 text-xs sm:text-sm text-gray-700 font-medium">
             <li class="flex items-start gap-2">
               <i class="fa-solid fa-circle-check text-orange-500 mt-1 shrink-0"></i>
@@ -175,11 +181,32 @@
             </li>
             <li class="flex items-start gap-2">
               <i class="fa-solid fa-circle-check text-orange-500 mt-1 shrink-0"></i>
-              <span>মিনিমাম উইথড্র: <b class="font-sans">{{ pkg.min_withdraw|int }}৳</b> (চার্জ <b class="font-sans">{{ pkg.withdraw_fee_percent }}%</b>)</span>
+              <span>মিনিমাম Withdraw: <b class="font-sans">{{ pkg.min_withdraw|int }}৳</b> (চার্জ <b class="font-sans">{{ pkg.withdraw_fee_percent }}%</b>)</span>
+            </li>
+            <!-- +6 More Features -->
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-headset text-sky-500 mt-1 shrink-0"></i>
+              <span>24/7 অগ্রাধিকার <b>Live Support</b></span>
             </li>
             <li class="flex items-start gap-2">
               <i class="fa-solid fa-crown text-amber-500 mt-1 shrink-0"></i>
               <span>Special VIP টাস্ক (/specail) আনলক</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-gauge-high text-emerald-500 mt-1 shrink-0"></i>
+              <span>ফাস্ট টাস্ক ও Gmail/FB অ্যাপ্রুভাল</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-percent text-orange-500 mt-1 shrink-0"></i>
+              <span>প্রতি রেফারে 10% লাইফটাইম কমিশন</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-sim-card text-indigo-500 mt-1 shrink-0"></i>
+              <span>20% ক্যাশব্যাক ড্রাইভ রিচার্জ অ্যাক্সেস</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-shield-check text-emerald-600 mt-1 shrink-0"></i>
+              <span>ইনস্ট্যান্ট ডেইলি অটো-ক্রেডিট ওয়ালেট</span>
             </li>
             {% if is_tier2_plus %}
             <li class="flex items-start gap-2 text-emerald-700 font-bold">
@@ -234,7 +261,7 @@
 
 </div>
 
-<!-- Payment Modal -->
+<!-- Payment Modal (Binance অ্যাক্টিভ ও সিলেক্ট না থাকলে Binance ID দেখাবে না) -->
 <div id="payModal" style="display: none;" onclick="if(event.target===this) closePayModal()"
      class="fixed inset-0 z-[999] bg-black/55 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-orange-100 max-h-[92vh] overflow-y-auto b-pop">
@@ -267,7 +294,7 @@
             {% for m in methods %}
             <label class="cursor-pointer">
               <input type="radio" name="payment_method" value="{{ m.code }}" required
-                     onchange="selectPayMethod('gateway', '{{ m.account_number }}', '{{ m.account_type }}', '{{ m.name }}')"
+                     onchange="selectPayMethod('gateway', '{{ m.code }}', '{{ m.account_number }}', '{{ m.account_type }}', '{{ m.name }}')"
                      class="peer sr-only" {% if loop.first %}checked{% endif %} />
               <div class="p-3 rounded-2xl border-2 border-gray-100 bg-gray-50/70 peer-checked:border-orange-500 peer-checked:bg-orange-50 flex items-center justify-center gap-2 text-xs font-bold text-gray-800 peer-checked:text-orange-600 transition">
                 {% if m.code == 'bkash' %}
@@ -285,7 +312,7 @@
             {% if can_wallet_buy %}
             <label class="cursor-pointer col-span-2">
               <input type="radio" name="payment_method" value="wallet" required
-                     onchange="selectPayMethod('wallet', '', '', 'RushEarn Wallet')"
+                     onchange="selectPayMethod('wallet', 'wallet', '', '', 'RushEarn Wallet')"
                      class="peer sr-only" />
               <div class="p-3.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 flex items-center justify-between text-xs font-bold text-emerald-900 transition">
                 <span class="flex items-center gap-2"><i class="fa-solid fa-wallet text-emerald-600 text-base"></i> ওয়ালেট ব্যালেন্স দিয়ে কিনুন (ইনস্ট্যান্ট)</span>
@@ -317,8 +344,12 @@
           {% endif %}
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">আপনার সেন্ডার নম্বর / Binance ID *</label>
-            <input type="text" name="sender_number" id="senderInp" required placeholder="01XXXXXXXXX"
+            <!-- Binance সিলেক্ট না থাকলে কখনোই Binance ID দেখাবে না -->
+            <label id="senderLabel" class="block text-xs font-bold text-gray-700 mb-1">
+              {% if methods and methods[0].code == 'binance' %}আপনার Binance ID *{% else %}আপনার সেন্ডার নম্বর *{% endif %}
+            </label>
+            <input type="text" name="sender_number" id="senderInp" required
+                   placeholder="{% if methods and methods[0].code == 'binance' %}Binance Pay ID{% else %}01XXXXXXXXX{% endif %}"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm font-semibold" />
           </div>
 
@@ -355,9 +386,10 @@
     document.body.style.overflow = '';
   }
 
-  function selectPayMethod(mode, num, type, name) {
+  function selectPayMethod(mode, code, num, type, name) {
     const box = document.getElementById('gatewayFieldsBox');
     const sInp = document.getElementById('senderInp');
+    const sLbl = document.getElementById('senderLabel');
     const tInp = document.getElementById('trxInp');
     const btn = document.getElementById('boostPaySubmitBtn');
 
@@ -373,6 +405,14 @@
       btn.innerText = 'পেমেন্ট কনফার্ম করুন';
       document.getElementById('accTypeLabel').innerText = name + ' • ' + type;
       document.getElementById('accNumDisplay').innerText = num;
+
+      if (code === 'binance') {
+        sLbl.innerText = 'আপনার Binance ID *';
+        sInp.placeholder = 'Binance Pay ID';
+      } else {
+        sLbl.innerText = 'আপনার সেন্ডার নম্বর *';
+        sInp.placeholder = '01XXXXXXXXX';
+      }
     }
   }
 
