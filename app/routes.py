@@ -1176,7 +1176,50 @@ def job_post_page(request: Request):
         "history": my_history,
     })
 
+# ========================
+# ১৭. Referral Page (/refer & /reffer — 20 per page Pagination)
+# ========================
+@router.get("/refer")
+@router.get("/reffer")
+def refer_page(request: Request, page: int = 1):
+    import math
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
 
+    per_page = 20
+    page = max(1, page)
+    start = (page - 1) * per_page
+    end = start + per_page - 1
+
+    ref_res = (
+        supabase.table("users")
+        .select("name, uid_number, created_at", count="exact")
+        .eq("referred_by", user["id"])
+        .order("created_at", desc=True)
+        .range(start, end)
+        .execute()
+    )
+    referrals = ref_res.data or []
+    total_referrals = ref_res.count if ref_res.count is not None else len(referrals)
+    total_pages = max(1, math.ceil(total_referrals / per_page))
+
+    comm_res = supabase.table("referral_commissions").select("amount").eq("referrer_id", user["id"]).execute().data or []
+    total_ref_comm = sum(float(c["amount"]) for c in comm_res)
+
+    base_url = str(request.base_url).rstrip("/")
+    ref_link = f"{base_url}/join?ref={user['referral_code']}"
+
+    return render(request, "refer.html", {
+        "user": user,
+        "referrals": referrals,
+        "total_referrals": total_referrals,
+        "total_ref_comm": round(total_ref_comm, 2),
+        "ref_link": ref_link,
+        "page": page,
+        "total_pages": total_pages,
+    })
+    
 @router.post("/job-post/{job_id}")
 async def job_post_submit(
     request: Request,
