@@ -1235,10 +1235,44 @@ async def job_post_submit(
 
     return redirect_with_flash("/job-post", "স্ক্রিনশট সফলভাবে সাবমিট হয়েছে! অ্যাপ্রুভ হলেই পেমেন্ট পাবেন।", "success")
 
+def can_use_wallet_purchase(user_id: str) -> bool:
+    """২য় থেকে শেষ প্যাকেজের যেকোনো একটি পেমেন্ট করে কিনলে ওয়ালেট দিয়ে Drive/Boost কেনা আনলক হবে"""
+    try:
+        pkgs = supabase.table("boost_packages").select("id, price").eq("is_active", True).order("price", desc=False).execute().data or []
+        min_price = float(pkgs[0]["price"]) if pkgs else 150.0
 
-# ========================
-# ৯. Boost Packages & Daily Free Claim (/boost)
-# ========================
+        # পেমেন্ট করে কেনা (wallet ছাড়া) ২য় বা তার বড় প্যাকেজ অ্যাপ্রুভ হয়েছে কি না
+        orders = (
+            supabase.table("boost_orders")
+            .select("amount, payment_method")
+            .eq("user_id", user_id)
+            .eq("status", "approved")
+            .execute()
+            .data or []
+        )
+        for o in orders:
+            if o.get("payment_method") != "wallet" and float(o.get("amount", 0)) > min_price:
+                return True
+
+        # অথবা অ্যাক্টিভ বুস্ট ২য় বা বড় প্যাকেজ কি না
+        ub_res = (
+            supabase.table("user_boosts")
+            .select("is_active, expires_at, boost_packages(price)")
+            .eq("user_id", user_id)
+            .eq("is_active", True)
+            .execute()
+            .data or []
+        )
+        now_utc = datetime.now(timezone.utc)
+        for ub in ub_res:
+            exp = datetime.fromisoformat(ub["expires_at"].replace("Z", "+00:00"))
+            pkg_p = float((ub.get("boost_packages") or {}).get("price", 0))
+            if exp > now_utc and pkg_p > min_price:
+                return True
+    except Exception:
+        pass
+    return False
+
 @router.get("/boost")
 def boost_page(request: Request):
     user = get_current_user(request)
@@ -1286,6 +1320,8 @@ def boost_page(request: Request):
         .data or []
     )
 
+    can_wallet_buy = can_use_wallet_purchase(user["id"])
+
     return render(request, "boost.html", {
         "user": user,
         "packages": packages,
@@ -1294,8 +1330,78 @@ def boost_page(request: Request):
         "claimed_today": claimed_today,
         "days_left": days_left,
         "orders": orders,
+        "can_wallet_buy": can_wallet_buy,
     })
 
+
+@router.post("/boost/buy/{pkg_id}")
+def boost_buy_submit(
+    request: Request,
+    pkg_id: int,
+    payment_method: str = Form(...),
+    sender_number: str = Form(""),
+    trx_id: str = Form(""),
+):
+    user = get_current_user(request)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    pkg_res = supabase.table("boost_packages").select("*").eq("id", pkg_id).eq("is_active", True).limit(1).execute()
+    if not pkg_res.data:
+        return redirect_with_flash("/boost", "প্যাকেজটি পাওয়া যায়নি!", "error")
+    pkg = pkg_res.data[0]
+    price = float(pkg["price"])
+
+    # ওয়ালেট ব্যালেন্স দিয়ে সরাসরি ক্রয় (যদি আনলক করা থাকে)
+    if payment_method.strip() == "wallet":
+        if not can_use_wallet_purchase(user["id"]):
+            return redirect_with_flash("/boost", "ওয়ালেট দিয়ে কিনতে আগে ২য়–৫ম প্যাকেজের যেকোনো একটি পেমেন্ট করে কিনুন!", "error")
+        if float(user["balance"]) < price:
+            return redirect_with_flash("/boost", f"আপনার ওয়ালেটে পর্যাপ্ত ব্যালেন্স ({price}৳) নেই!", "error")
+
+        ok = update_user_balance(user["id"], -price, "withdraw", f"ওয়ালেট দিয়ে {pkg['name']} ক্রয়", ref_id=pkg_id, is_earned=False)
+        if not ok:
+            return redirect_with_flash("/boost", "ব্যালেন্স কাটতে সমস্যা হয়েছে!", "error")
+
+        now_utc = datetime.now(timezone.utc)
+        exp_utc = now_utc + timedelta(days=int(pkg["validity_days"]))
+
+        supabase.table("boost_orders").insert({
+            "user_id": user["id"],
+            "package_id": pkg_id,
+            "payment_method": "wallet",
+            "sender_number": "WALLET",
+            "trx_id": f"WALLET_{int(now_utc.timestamp())}",
+            "amount": price,
+            "status": "approved",
+        }).execute()
+
+        supabase.table("user_boosts").update({"is_active": False}).eq("user_id", user["id"]).execute()
+        supabase.table("user_boosts").insert({
+            "user_id": user["id"],
+            "package_id": pkg_id,
+            "started_at": now_utc.isoformat(),
+            "expires_at": exp_utc.isoformat(),
+            "is_active": True,
+        }).execute()
+
+        return redirect_with_flash("/boost", f"অভিনন্দন! ওয়ালেট ব্যালেন্স থেকে {pkg['name']} সাথে সাথেই অ্যাক্টিভ হয়েছে।", "success")
+
+    # সাধারণ পেমেন্ট গেটওয়ে (bKash, Nagad, Rocket, Binance)
+    if not sender_number.strip() or not trx_id.strip():
+        return redirect_with_flash("/boost", "দয়া করে সেন্ডার নম্বর এবং TrxID দিন!", "error")
+
+    supabase.table("boost_orders").insert({
+        "user_id": user["id"],
+        "package_id": pkg_id,
+        "payment_method": payment_method.strip(),
+        "sender_number": sender_number.strip(),
+        "trx_id": trx_id.strip(),
+        "amount": price,
+        "status": "pending",
+    }).execute()
+
+    return redirect_with_flash("/boost", f"{pkg['name']} অর্ডার সাবমিট হয়েছে! অ্যাডমিন যাচাই করে অ্যাক্টিভ করে দেবে।", "success")
 # ========================
 # ১৪. Special Tasks (/specail) — Boost অথবা ৩ বারের বেশি Withdraw ইউজারদের জন্য
 # ========================
@@ -1452,35 +1558,6 @@ def boost_daily_claim(request: Request):
 
     return redirect_with_flash("/boost", f"অভিনন্দন! আজকের {claim_amt}৳ ফ্রি ক্লেইম ব্যালেন্সে যোগ হয়েছে।", "success")
 
-
-@router.post("/boost/buy/{pkg_id}")
-def boost_buy_submit(
-    request: Request,
-    pkg_id: int,
-    payment_method: str = Form(...),
-    sender_number: str = Form(...),
-    trx_id: str = Form(...),
-):
-    user = get_current_user(request)
-    if not user:
-        return RedirectResponse("/login", status_code=303)
-
-    pkg_res = supabase.table("boost_packages").select("*").eq("id", pkg_id).eq("is_active", True).limit(1).execute()
-    if not pkg_res.data:
-        return redirect_with_flash("/boost", "প্যাকেজটি পাওয়া যায়নি!", "error")
-    pkg = pkg_res.data[0]
-
-    supabase.table("boost_orders").insert({
-        "user_id": user["id"],
-        "package_id": pkg_id,
-        "payment_method": payment_method.strip(),
-        "sender_number": sender_number.strip(),
-        "trx_id": trx_id.strip(),
-        "amount": pkg["price"],
-        "status": "pending",
-    }).execute()
-
-    return redirect_with_flash("/boost", f"{pkg['name']} অর্ডার সাবমিট হয়েছে! অ্যাডমিন যাচাই করে অ্যাক্টিভ করে দেবে।", "success")
 
 # ========================
 # ১২. Official App Config (/manifest.json, /sw.js, /install)
