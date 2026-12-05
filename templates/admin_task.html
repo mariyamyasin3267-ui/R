@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}টাস্ক ও জব পোস্ট ম্যানেজ — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-6 pb-8">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-purple-600"></i> টাস্ক ও FB জব পোস্ট ম্যানেজমেন্ট
+      </h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="/admin/sp" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition">
+        <i class="fa-solid fa-crown mr-1"></i> Special Task
+      </a>
+      <a href="/admin/submit" class="px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition">
+        সাবমিশন দেখুন →
+      </a>
+    </div>
+  </div>
+
+  <!-- ট্যাব বাটন: Micro Task বনাম FB Job Post -->
+  <div class="flex gap-2">
+    <button type="button" onclick="switchTaskTab('micro')" id="tBtn-micro"
+            class="t-tab px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white shadow-xs transition">
+      মাইক্রো / টাইপিং / Map টাস্ক ({{ tasks|length }})
+    </button>
+    <button type="button" onclick="switchTaskTab('job')" id="tBtn-job"
+            class="t-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-orange-100 text-gray-600 hover:bg-orange-50 transition">
+      FB গ্রুপ জব পোস্ট ({{ job_posts|length }})
+    </button>
+  </div>
+
+  <!-- ট্যাব ১: Micro / Typing / Map Tasks -->
+  <div id="tPanel-micro" class="t-panel space-y-6">
+    <!-- Add Task Form -->
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-plus-circle text-orange-500"></i> নতুন টাস্ক যুক্ত করুন
+      </h2>
+      <form method="POST" action="/admin/task/add" class="grid sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">টাস্ক টাইটেল *</label>
+          <input type="text" name="title" required placeholder="যেমন: Google Map ৫★ রিভিউ দিন"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">ক্যাটাগরি *</label>
+          <select name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white font-semibold">
+            <option value="micro_task">Micro Task</option>
+            <option value="typing_task">Typing Task</option>
+            <option value="google_map_review">Google Map Review</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">রেট (৳) *</label>
+          <input type="number" step="0.01" min="0.5" name="rate" required placeholder="যেমন: 10"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">সর্বোচ্চ স্লট (ফাঁকা রাখলে Unlimited)</label>
+          <input type="number" min="1" name="max_slots" placeholder="যেমন: 100"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">কাজের লিংক (URL)</label>
+          <input type="url" name="task_link" placeholder="https://..."
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">বিবরণ ও নিয়মাবলি *</label>
+          <textarea name="description" rows="2" required placeholder="কাজটি কীভাবে করতে হবে..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500"></textarea>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">টাইপিং টেক্সট (শুধুমাত্র Typing Task হলে)</label>
+          <textarea name="typing_text" rows="2" placeholder="ইউজার যে লেখাটি দেখে টাইপ করবে..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500"></textarea>
+        </div>
+
+        <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+          টাস্ক পাবলিশ করুন
+        </button>
+      </form>
+    </div>
+
+    <!-- All Tasks List with Edit & Delete -->
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-base font-bold text-gray-900 mb-4">সকল টাস্ক তালিকা ({{ tasks|length }})</h2>
+
+      {% if tasks %}
+      <div class="space-y-3">
+        {% for t in tasks %}
+        <div class="p-4 rounded-2xl border {% if t.is_active %}border-orange-100 bg-white{% else %}border-gray-200 bg-gray-50 opacity-75{% endif %} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold uppercase">{{ t.category }}</span>
+              <span class="text-xs font-bold text-emerald-600">{{ t.rate }}৳</span>
+              {% if not t.is_active %}
+              <span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold">PAUSED</span>
+              {% endif %}
+            </div>
+            <h3 class="font-bold text-sm text-gray-900 truncate">#{{ t.id }} — {{ t.title }}</h3>
+            <p class="text-xs text-gray-500 truncate">{{ t.description }}</p>
+            <p class="text-[11px] text-gray-400">স্লট সম্পন্ন: <b>{{ t.completed_slots }}</b> / {{ t.max_slots if t.max_slots else 'Unlimited' }}</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openEditTaskModal(this)"
+                    data-id="{{ t.id }}"
+                    data-title="{{ t.title }}"
+                    data-category="{{ t.category }}"
+                    data-rate="{{ t.rate }}"
+                    data-slots="{{ t.max_slots or '' }}"
+                    data-link="{{ t.task_link or '' }}"
+                    data-desc="{{ t.description }}"
+                    data-typing="{{ t.typing_text or '' }}"
+                    data-active="{{ 'yes' if t.is_active else 'no' }}"
+                    class="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 text-xs font-bold transition">
+              Edit
+            </button>
+            <form method="POST" action="/admin/task/delete/{{ t.id }}" onsubmit="return confirm('টাস্কটি ডিলিট করতে চান?')">
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+                Delete
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-center text-xs text-gray-400 py-8">এখনো কোনো টাস্ক অ্যাড করা হয়নি।</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ট্যাব ২: FB Group Job Post Management -->
+  <div id="tPanel-job" class="t-panel hidden space-y-6">
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-share-nodes text-indigo-600"></i> নতুন FB জব পোস্ট যুক্ত করুন
+      </h2>
+      <form method="POST" action="/admin/job-posts/add" enctype="multipart/form-data" class="grid sm:grid-cols-2 gap-3.5">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">কাজের টাইটেল *</label>
+          <input type="text" name="title" required placeholder="যেমন: বড় FB গ্রুপে এই জব পোস্টটি শেয়ার করুন"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">কতটি দরকার (Total Needed) *</label>
+          <input type="number" min="1" name="total_needed" required placeholder="যেমন: 50"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">রিওয়ার্ড (৳) *</label>
+          <input type="number" step="0.01" min="0.5" name="reward" required placeholder="যেমন: 5"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold outline-none focus:border-orange-500" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-gray-600 mb-1">পোস্ট ক্যাপশন (ইউজার কপি করবে) *</label>
+          <textarea name="caption" rows="3" required placeholder="FB গ্রুপে পোস্ট করার লেখাটি লিখুন..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">ছবি আপলোড (ImgBB দিয়ে আপলোড হবে)</label>
+          <input type="file" name="post_image" accept="image/*"
+                 class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-orange-50 file:text-orange-600 border border-gray-200 rounded-xl p-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">অথবা সরাসরি ছবির URL (অপশনাল)</label>
+          <input type="url" name="image_url_fallback" placeholder="https://i.ibb.co/..."
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+        <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+          FB জব পোস্ট পাবলিশ করুন
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+      <h2 class="text-base font-bold text-gray-900 mb-4">সকল জব পোস্ট ({{ job_posts|length }})</h2>
+      <div class="space-y-3">
+        {% for jp in job_posts %}
+        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="{{ jp.image_url }}" class="w-12 h-12 rounded-xl object-cover border shrink-0" alt="Job" />
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-gray-900 truncate">{{ jp.title }}</p>
+              <p class="text-xs text-gray-500">
+                রিওয়ার্ড: <b class="text-emerald-600">{{ jp.reward }}৳</b> • Approved: <b>{{ jp.approved_count }}</b> + Pending: <b>{{ jp.pending_count }}</b> / {{ jp.total_needed }}
+              </p>
+            </div>
+          </div>
+          <form method="POST" action="/admin/job-posts/delete/{{ jp.id }}" onsubmit="return confirm('ডিলিট করতে চান?')">
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-bold">Delete</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-xs text-gray-400 text-center py-6">কোনো FB জব পোস্ট নেই।</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Edit Task Modal -->
+<div id="editTaskModal" style="display: none;" onclick="if(event.target===this) closeEditTaskModal()"
+     class="fixed inset-0 z-[999] bg-black/50 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-orange-100 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+      <h3 class="font-bold text-gray-900 text-base">টাস্ক এডিট করুন</h3>
+      <button type="button" onclick="closeEditTaskModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <form id="editTaskForm" method="POST" action="" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">টাইটেল</label>
+        <input type="text" name="title" id="etTitle" required class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">ক্যাটাগরি</label>
+          <select name="category" id="etCat" class="w-full px-3 py-2 rounded-xl border text-sm bg-white">
+            <option value="micro_task">Micro Task</option>
+            <option value="typing_task">Typing Task</option>
+            <option value="google_map_review">Google Map Review</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">রেট (৳)</label>
+          <input type="number" step="0.01" name="rate" id="etRate" required class="w-full px-3.5 py-2 rounded-xl border text-sm font-bold" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Max Slots</label>
+          <input type="number" name="max_slots" id="etSlots" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+        </div>
+        <div class="flex items-end pb-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+            <input type="checkbox" name="is_active" id="etActive" value="on" class="w-4 h-4 accent-orange-500" />
+            <span>টাস্কটি Active রাখুন</span>
+          </label>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">লিংক</label>
+        <input type="url" name="task_link" id="etLink" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">বিবরণ</label>
+        <textarea name="description" id="etDesc" rows="2" required class="w-full px-3.5 py-2 rounded-xl border text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">টাইপিং টেক্সট</label>
+        <textarea name="typing_text" id="etTyping" rows="2" class="w-full px-3.5 py-2 rounded-xl border text-sm"></textarea>
+      </div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm">
+        পরিবর্তন সেভ করুন
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchTaskTab(tab) {
+    document.querySelectorAll('.t-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.t-tab').forEach(b => {
+      b.classList.remove('bg-orange-500', 'text-white', 'shadow-xs');
+      b.classList.add('bg-white', 'border', 'border-orange-100', 'text-gray-600');
+    });
+    document.getElementById('tPanel-' + tab).classList.remove('hidden');
+    const btn = document.getElementById('tBtn-' + tab);
+    btn.classList.add('bg-orange-500', 'text-white', 'shadow-xs');
+    btn.classList.remove('bg-white', 'border', 'border-orange-100', 'text-gray-600');
+  }
+
+  function openEditTaskModal(btn) {
+    const d = btn.dataset;
+    document.getElementById('editTaskForm').action = '/admin/task/edit/' + d.id;
+    document.getElementById('etTitle').value = d.title;
+    document.getElementById('etCat').value = d.category;
+    document.getElementById('etRate').value = d.rate;
+    document.getElementById('etSlots').value = d.slots;
+    document.getElementById('etLink').value = d.link;
+    document.getElementById('etDesc').value = d.desc;
+    document.getElementById('etTyping').value = d.typing;
+    document.getElementById('etActive').checked = (d.active === 'yes');
+
+    const m = document.getElementById('editTaskModal');
+    m.style.display = 'flex';
+  }
+
+  function closeEditTaskModal() {
+    document.getElementById('editTaskModal').style.display = 'none';
+  }
+</script>
+{% endblock %}
