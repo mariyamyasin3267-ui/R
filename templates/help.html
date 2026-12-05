@@ -2,20 +2,31 @@
 {% block title %}হেল্প ও সাপোর্ট — RushEarn{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto py-2 space-y-8">
+<style>
+  @keyframes hFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .h-anim-1 { animation: hFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .h-anim-2 { animation: hFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+  .h-anim-3 { animation: hFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+</style>
 
-  <!-- ১. হিরো ও সার্চ বার -->
-  <section class="bg-gradient-to-br from-orange-50 via-amber-50/70 to-white rounded-3xl p-6 sm:p-8 border border-orange-200/80 shadow-xs">
+<div class="max-w-4xl mx-auto py-2 space-y-7 pb-8">
+
+  <!-- ১. প্রিমিয়াম হিরো ও লাইভ সার্চ বার -->
+  <section class="h-anim-1 bg-gradient-to-br from-orange-50 via-white to-amber-50/80 rounded-3xl p-5 sm:p-8 border border-orange-200/80 shadow-xs">
     <div class="grid md:grid-cols-5 gap-6 items-center">
       <div class="md:col-span-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-orange-200 text-orange-600 text-xs font-bold mb-3">
-          <i class="fa-solid fa-life-ring"></i> RushEarn হেল্প সেন্টার
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-orange-200 text-orange-600 text-xs font-bold mb-3 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>RushEarn 24/7 ট্রাস্টেড হেল্প সেন্টার</span>
         </div>
         <h1 class="text-2xl sm:text-4xl font-bold text-gray-900 leading-tight">
           কীভাবে সাহায্য করতে পারি?
         </h1>
         <p class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
-          যেকোনো প্রশ্ন বা সমস্যার সমাধান নিচের FAQ-এ খুঁজুন অথবা সরাসরি আমাদের টেলিগ্রাম সাপোর্টে যোগাযোগ করুন।
+          কাজ, পেমেন্ট কিংবা অ্যাকাউন্ট সংক্রান্ত যেকোনো প্রশ্নের উত্তর নিচে খুঁজুন অথবা সরাসরি আমাদের সাপোর্ট টিমের সাথে কথা বলুন।
         </p>
 
         <!-- FAQ Live Search -->
@@ -26,36 +37,88 @@
         </div>
       </div>
 
-      <!-- Custom Support Vector SVG -->
+      <!-- Custom Support & Trust Vector SVG -->
       <div class="md:col-span-2 flex justify-center">
-        <svg viewBox="0 0 240 180" class="w-52 h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="120" cy="90" r="72" fill="#FFEDD5" opacity="0.7"/>
-          <rect x="52" y="42" width="136" height="92" rx="20" fill="#FFFFFF" stroke="#FB923C" stroke-width="3"/>
-          <path d="M90 134L75 152V134H90Z" fill="#FFFFFF" stroke="#FB923C" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="74" y="66" width="92" height="10" rx="5" fill="#FED7AA"/>
-          <rect x="74" y="86" width="70" height="10" rx="5" fill="#FFEDD5"/>
-          <rect x="74" y="106" width="52" height="10" rx="5" fill="#FFEDD5"/>
-          <circle cx="176" cy="48" r="20" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="3"/>
-          <path d="M167 48L173 53L186 42" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg viewBox="0 0 240 185" class="w-52 h-auto drop-shadow-xs" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="92" r="74" fill="#FFEDD5" opacity="0.75"/>
+          <rect x="46" y="40" width="148" height="96" rx="22" fill="#FFFFFF" stroke="#FB923C" stroke-width="3"/>
+          <path d="M88 136L72 154V136H88Z" fill="#FFFFFF" stroke="#FB923C" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="68" y="64" width="96" height="10" rx="5" fill="#FED7AA"/>
+          <rect x="68" y="84" width="76" height="10" rx="5" fill="#FFEDD5"/>
+          <rect x="68" y="104" width="54" height="10" rx="5" fill="#FFEDD5"/>
+          <!-- Verified Shield Badge -->
+          <circle cx="182" cy="46" r="22" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M173 46L179 52L192 39" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
+      </div>
+    </div>
+
+    <!-- ৩টি ট্রাস্ট ব্যাজ স্ট্রিপ -->
+    <div class="grid grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-orange-200/60 text-center">
+      <div class="bg-white/90 p-2.5 sm:p-3 rounded-2xl border border-orange-100">
+        <p class="text-xs sm:text-sm font-bold text-emerald-600 font-sans">100% Free</p>
+        <p class="text-[10px] sm:text-[11px] text-gray-500 font-semibold">কোনো ডিপোজিট নেই</p>
+      </div>
+      <div class="bg-white/90 p-2.5 sm:p-3 rounded-2xl border border-orange-100">
+        <p class="text-xs sm:text-sm font-bold text-orange-600 font-sans">1–24 Hours</p>
+        <p class="text-[10px] sm:text-[11px] text-gray-500 font-semibold">দ্রুত পেমেন্ট গ্যারান্টি</p>
+      </div>
+      <div class="bg-white/90 p-2.5 sm:p-3 rounded-2xl border border-orange-100">
+        <p class="text-xs sm:text-sm font-bold text-sky-600 font-sans">24/7 Support</p>
+        <p class="text-[10px] sm:text-[11px] text-gray-500 font-semibold">টেলিগ্রাম হেল্পলাইন</p>
       </div>
     </div>
   </section>
 
-  <!-- ২. Telegram Channel & Live Support Cards -->
-  <section class="grid sm:grid-cols-2 gap-4">
+  <!-- ২. Tutorial Page CTA (/video) ও App Install CTA (/install) -->
+  <section class="h-anim-1 grid sm:grid-cols-2 gap-4">
+    <!-- Tutorial Page CTA -->
+    <a href="/video" class="bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 rounded-3xl p-5 text-white shadow-lg shadow-orange-200/80 hover:-translate-y-0.5 transition flex items-center justify-between gap-4 group relative overflow-hidden">
+      <div class="flex items-center gap-3.5 relative z-10">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/25 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
+          <i class="fa-solid fa-play"></i>
+        </div>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-white text-orange-600 text-[10px] font-bold uppercase mb-1">VIDEO TUTORIAL</span>
+          <h2 class="font-bold text-base sm:text-lg leading-snug">কাজের ভিডিও টিউটোরিয়াল দেখুন</h2>
+          <p class="text-xs text-orange-50 mt-0.5">স্টেপ-বাই-স্টেপ ভিডিও গাইড দেখে কাজ শিখুন</p>
+        </div>
+      </div>
+      <span class="w-9 h-9 rounded-full bg-white text-orange-600 flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
+        <i class="fa-solid fa-arrow-right"></i>
+      </span>
+    </a>
+
+    <!-- App Install CTA (PWA শব্দ ছাড়া) -->
+    <a href="/install" class="bg-white hover:bg-orange-50/40 rounded-3xl p-5 border border-orange-200/80 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between gap-4 group">
+      <div class="flex items-center gap-3.5">
+        <img src="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" alt="RushEarn App" class="w-12 h-12 rounded-2xl object-cover border border-orange-100 shadow-2xs shrink-0 group-hover:scale-105 transition" />
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase mb-1">OFFICIAL APP</span>
+          <h2 class="font-bold text-base sm:text-lg text-gray-900 leading-snug">RushEarn অ্যাপ ইন্সটল করুন</h2>
+          <p class="text-xs text-gray-500 mt-0.5">১ ক্লিকে ফোনের হোম স্ক্রিন থেকে দ্রুত ব্যবহার করুন</p>
+        </div>
+      </div>
+      <span class="px-3.5 py-2 rounded-xl bg-gray-900 group-hover:bg-orange-500 text-white text-xs font-bold shrink-0 transition">
+        ইন্সটল →
+      </span>
+    </a>
+  </section>
+
+  <!-- ৩. Telegram Channel & Live Support Cards -->
+  <section class="h-anim-2 grid sm:grid-cols-2 gap-4">
     <!-- Official Telegram Channel -->
     <div class="bg-white rounded-3xl p-6 border border-sky-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl border border-sky-100">
+        <div class="flex items-center justify-between mb-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl border border-sky-100">
             <i class="fa-brands fa-telegram"></i>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-600 text-[11px] font-bold">অফিসিয়াল আপডেট</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-600 text-[11px] font-bold">অফিসিয়াল চ্যানেল</span>
         </div>
         <h2 class="text-lg font-bold text-gray-900">RushEarn টেলিগ্রাম চ্যানেল</h2>
         <p class="text-xs sm:text-sm text-gray-500 mt-1.5 leading-relaxed">
-          প্রতিদিনের পেমেন্ট প্রুফ, নতুন হাই-রেট টাস্ক এবং সাইটের গুরুত্বপূর্ণ সব নোটিশ সবার আগে পেতে চ্যানেলে জয়েন করুন।
+          প্রতিদিনের লাইভ পেমেন্ট প্রুফ, নতুন হাই-রেট টাস্ক এবং সাইটের গুরুত্বপূর্ণ ঘোষণা সবার আগে পেতে চ্যানেলে জয়েন করুন।
         </p>
       </div>
       <a href="{{ settings.telegram_channel }}" target="_blank" rel="noopener noreferrer"
@@ -68,8 +131,8 @@
     <!-- Live Support Link -->
     <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between mb-4">
-          <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-2xl border border-orange-100">
+        <div class="flex items-center justify-between mb-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl border border-orange-100">
             <i class="fa-solid fa-headset"></i>
           </div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">
@@ -78,7 +141,7 @@
         </div>
         <h2 class="text-lg font-bold text-gray-900">সরাসরি লাইভ সাপোর্ট</h2>
         <p class="text-xs sm:text-sm text-gray-500 mt-1.5 leading-relaxed">
-          উইথড্র, অ্যাকাউন্ট ভেরিফিকেশন, বুস্ট প্যাকেজ বা কাজের কোনো সমস্যায় পড়লে সরাসরি আমাদের সাপোর্ট অ্যাডমিনকে মেসেজ দিন।
+          উইথড্র, অ্যাকাউন্ট, বুস্ট প্যাক বা কাজের যেকোনো সমস্যায় সরাসরি আমাদের সাপোর্ট টিমকে টেলিগ্রামে মেসেজ দিন।
         </p>
       </div>
       <a href="{{ settings.telegram_support }}" target="_blank" rel="noopener noreferrer"
@@ -89,15 +152,15 @@
     </div>
   </section>
 
-  <!-- ৩. Smart Telegram Support Message Builder -->
-  <section class="bg-white rounded-3xl p-6 border border-orange-100 shadow-xs">
+  <!-- ৪. Smart 1-Click Support Message Builder -->
+  <section class="h-anim-2 bg-white rounded-3xl p-5 sm:p-6 border border-orange-100 shadow-xs">
     <div class="flex items-center gap-3 pb-4 border-b border-gray-100 mb-4">
       <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg shrink-0">
         <i class="fa-solid fa-bolt"></i>
       </div>
       <div>
         <h2 class="font-bold text-gray-900 text-base">১-ক্লিক কুইক সাপোর্ট মেসেজ</h2>
-        <p class="text-xs text-gray-500">আপনার সমস্যার ধরন সিলেক্ট করে সরাসরি টেলিগ্রামে তথ্যসহ মেসেজ পাঠান</p>
+        <p class="text-xs text-gray-500">সমস্যার ধরন সিলেক্ট করে সরাসরি আপনার UID-সহ টেলিগ্রামে মেসেজ পাঠান</p>
       </div>
     </div>
 
@@ -107,6 +170,7 @@
         <select id="issueType" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white outline-none focus:border-orange-500">
           <option value="Withdraw Problem">উইথড্র / পেমেন্ট সমস্যা</option>
           <option value="Boost Package">VIP Boost প্যাকেজ</option>
+          <option value="Drive / Recharge">ড্রাইভ অফার / রিচার্জ</option>
           <option value="Task Rejected">টাস্ক / সেল রিজেক্ট হয়েছে</option>
           <option value="Account Issue">অ্যাকাউন্ট / পাসওয়ার্ড</option>
           <option value="Other Help">অন্যান্য সাহায্য</option>
@@ -118,90 +182,84 @@
                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-orange-500" />
       </div>
       <button type="button" onclick="sendQuickSupport()"
-              class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-orange-600 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
         <i class="fa-brands fa-telegram text-sky-400"></i>
         <span>টেলিগ্রামে পাঠান</span>
       </button>
     </div>
   </section>
 
-  <!-- ৪. বিস্তারিত FAQ সেকশন -->
-  <section>
-    <div class="flex items-center justify-between mb-4">
+  <!-- ৫. ট্রাস্ট লিংক বার + বিস্তারিত FAQ -->
+  <section class="h-anim-3 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
         <i class="fa-solid fa-circle-question text-orange-500"></i> সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)
       </h2>
-      <a href="/io" class="text-xs font-bold text-orange-600 hover:underline">টাকা কীভাবে দেই? →</a>
+      <div class="flex gap-3 text-xs font-bold">
+        <a href="/io" class="text-orange-600 hover:underline">টাকা কীভাবে দেই?</a>
+        <span class="text-gray-300">|</span>
+        <a href="/live-payouts" class="text-emerald-600 hover:underline">লাইভ পেমেন্ট</a>
+      </div>
     </div>
 
-    <div id="faqList" class="space-y-3">
+    <div id="faqList" class="space-y-3 font-sans">
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group" open>
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>১. এখানে কাজ করতে বা Withdraw করতে কি কোনো ডিপোজিট লাগে?</span>
+          <span>1. এখানে কাজ করতে বা Withdraw করতে কি কোনো ডিপোজিট লাগে?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          একদমই না! আমাদের সাইটে ফ্রীতে কোনো ডিপোজিট ছাড়াই ১০০% Withdraw করতে পারবেন। এটি সম্পূর্ণ গ্যারান্টিড।
+          একদমই না! আমাদের সাইটে ফ্রীতে কোনো ডিপোজিট ছাড়াই 100% Withdraw করতে পারবেন। এটি সম্পূর্ণ গ্যারান্টিড।
         </p>
       </details>
 
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>২. ফ্রি অ্যাকাউন্ট থেকে Withdraw করার শর্ত কী?</span>
+          <span>2. ফ্রি অ্যাকাউন্ট থেকে Withdraw করার শর্ত কী?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          ফ্রি ইউজারদের ক্ষেত্রে সর্বনিম্ন Withdraw <b>{{ settings.free_min_withdraw|default(300)|int }}৳</b>, চার্জ <b>{{ settings.free_withdraw_fee_percent|default(2)|int }}%</b> এবং <b>{{ settings.free_required_refers|default(4) }}টি রেফার</b> প্রয়োজন। আর আপনি যদি মাত্র ১৫০৳ থেকে শুরু <b>VIP Boost প্যাকেজ</b> নেন, তাহলে কোনো রেফার ছাড়াই টাকা তুলতে পারবেন!
+          ফ্রি ইউজারদের ক্ষেত্রে সর্বনিম্ন Withdraw <b>{{ settings.free_min_withdraw|default(300)|int }}৳</b>, সার্ভিস চার্জ <b>{{ settings.free_withdraw_fee_percent|default(2)|int }}%</b> এবং <b>{{ settings.free_required_refers|default(4) }}টি রেফার</b> প্রয়োজন। আর Boost প্যাক নিলে কোনো রেফার ছাড়াই মাত্র 100৳/50৳ থেকে টাকা তুলতে পারবেন।
         </p>
       </details>
 
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>৩. একটি মোবাইলে কয়টি অ্যাকাউন্ট খোলা যাবে?</span>
+          <span>3. একটি মোবাইলে কয়টি অ্যাকাউন্ট খোলা যাবে?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          নিরাপত্তার জন্য একটি ডিভাইসে শুধুমাত্র একটি অ্যাকাউন্টই খোলা যাবে। একাধিক অ্যাকাউন্ট খোলার চেষ্টা করলে সিস্টেম অটোমেটিক ব্লক করে দেবে।
+          প্ল্যাটফর্মের নিরাপত্তার জন্য একটি ডিভাইসে শুধুমাত্র 1টি অ্যাকাউন্টই খোলা যাবে। একাধিক অ্যাকাউন্ট খোলার চেষ্টা করলে সিস্টেম অটোমেটিক ব্লক করে দেবে।
         </p>
       </details>
 
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>৪. রেফারেল বোনাস ও কমিশন কত?</span>
+          <span>4. রেফারেল বোনাস ও কমিশন কত?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          আপনার রেফার কোড দিয়ে কেউ জয়েন করলে নতুন ইউজার পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং আপনি পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>। এছাড়াও আপনার রেফার করা ইউজার যতবার Withdraw করবে, প্রতিবার আপনি <b>{{ settings.withdraw_commission_percent|int }}% লাইফটাইম কমিশন</b> পাবেন!
+          আপনার রেফার কোড দিয়ে কেউ জয়েন করলে নতুন ইউজার পাবে <b>{{ settings.referred_user_bonus|int }}৳</b> এবং আপনি পাবেন <b>{{ settings.referrer_bonus|int }}৳</b>। এছাড়াও আপনার বন্ধু যতবার Withdraw করবে, প্রতিবার আপনি <b>{{ settings.withdraw_commission_percent|int }}% লাইফটাইম কমিশন</b> পাবেন!
         </p>
       </details>
 
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>৫. YouTube ভিডিও দেখে কীভাবে ক্লেইম করব?</span>
+          <span>5. YouTube ভিডিও দেখে কীভাবে ক্লেইম করব?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          YouTube পেজে ভিডিও চালু করে ৪০ সেকেন্ড অপেক্ষা করুন। ৪০ সেকেন্ড পর ক্লেইম বাটন আসবে—ক্লিক করলেই সাথে সাথে ব্যালেন্সে টাকা যোগ হবে। একটি ভিডিও একবারই দেখা যায়।
+          YouTube পেজে ভিডিও চালু করে 40 সেকেন্ড অপেক্ষা করুন। টাইম শেষ হলেই Claim বাটন আসবে—ক্লিক করলেই সাথে সাথে ব্যালেন্সে টাকা যোগ হবে।
         </p>
       </details>
 
       <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
         <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>৬. Gmail, Facebook বা Task কেন Reject হয়?</span>
+          <span>6. Withdraw দেওয়ার কতক্ষণ পর পেমেন্ট পাওয়া যায়?</span>
           <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
         </summary>
         <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          একই Gmail বা FB আইডি দ্বিতীয়বার সাবমিট করা যায় না। ভুল পাসওয়ার্ড, ভুল স্ক্রিনশট বা নিয়ম না মেনে কাজ করলে অ্যাডমিন তা Reject করে দেন। সঠিক প্রুফ দিলে ১০০% অ্যাপ্রুভ হয়।
-        </p>
-      </details>
-
-      <details class="faq-item bg-white rounded-2xl p-4 sm:p-5 border border-orange-100 shadow-2xs group">
-        <summary class="font-bold text-gray-900 text-sm sm:text-base cursor-pointer flex justify-between items-center list-none">
-          <span>৭. Withdraw দেওয়ার কতক্ষণ পর পেমেন্ট পাওয়া যায়?</span>
-          <i class="fa-solid fa-chevron-down text-orange-500 text-xs group-open:rotate-180 transition"></i>
-        </summary>
-        <p class="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed">
-          সাধারণত ১ থেকে ১০ ঘণ্টার মধ্যেই bKash, Nagad, Rocket বা Upay-এর মাধ্যমে আপনার পেমেন্ট পাঠিয়ে দেওয়া হয়। লাইভ পেমেন্ট পেজ থেকেও আপডেট দেখতে পারবেন।
+          সাধারণত 1 থেকে 24 ঘণ্টার মধ্যেই bKash, Nagad, Rocket বা Upay-এর মাধ্যমে পেমেন্ট পাঠিয়ে দেওয়া হয় (আর Boost মেম্বারদের জন্য 2 মিনিট থেকে দ্রুত প্রসেসিং সুবিধা রয়েছে)।
         </p>
       </details>
     </div>
