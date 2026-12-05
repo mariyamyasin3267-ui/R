@@ -1451,15 +1451,14 @@ def special_tasks_page(request: Request, category: str = "all"):
         return RedirectResponse("/login", status_code=303)
 
     access = check_special_access(user)
-    tasks = []
+
+    # লক অবস্থাতেও সব Special Tasks দেখানোর জন্য বাইরে ফেচ করা হলো
+    all_tasks = supabase.table("special_tasks").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
+    categories = sorted({t["category"] for t in all_tasks if t.get("category")})
+    tasks = [t for t in all_tasks if category == "all" or t["category"] == category]
+
     sub_map = {}
-    categories = []
-
     if access["is_unlocked"]:
-        all_tasks = supabase.table("special_tasks").select("*").eq("is_active", True).order("id", desc=True).execute().data or []
-        categories = sorted({t["category"] for t in all_tasks if t.get("category")})
-        tasks = [t for t in all_tasks if category == "all" or t["category"] == category]
-
         subs = supabase.table("special_task_submissions").select("task_id, status").eq("user_id", user["id"]).execute().data or []
         sub_map = {s["task_id"]: s["status"] for s in subs}
 
@@ -1471,8 +1470,6 @@ def special_tasks_page(request: Request, category: str = "all"):
         "active_category": category,
         **access,
     })
-
-
 @router.post("/specail/{task_id}")
 @router.post("/special/{task_id}")
 async def special_task_submit(
