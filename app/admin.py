@@ -782,33 +782,7 @@ def admin_task_page(request: Request):
         "tasks": tasks,
         "job_posts": job_posts,
     })
-
-
-@admin_router.post("/admin/task/add")
-def admin_add_task(
-    request: Request,
-    title: str = Form(...),
-    category: str = Form(...),
-    description: str = Form(...),
-    rate: float = Form(...),
-    task_link: str = Form(""),
-    typing_text: str = Form(""),
-    max_slots: str = Form(""),
-):
-    if not require_admin(request):
-        return RedirectResponse("/app", status_code=303)
-
-    slots_val = int(max_slots) if max_slots.strip().isdigit() and int(max_slots) > 0 else None
-    supabase.table("tasks").insert({
-        "title": title.strip(),
-        "category": category,
-        "description": description.strip(),
-        "rate": rate,
-        "task_link": task_link.strip(),
-        "typing_text": typing_text.strip(),
-        "max_slots": slots_val,
-    }).execute()
-    return redirect_with_flash("/admin/task", "নতুন টাস্ক যুক্ত হয়েছে!", "success")
+    
 # ========================
 # ১২. Drive Offer & Recharge Management (/admin/drive)
 # ========================
@@ -882,8 +856,48 @@ def admin_drive_order_action(request: Request, order_id: str, action: str):
     msg = "অর্ডার সফলভাবে সম্পন্ন (Approved) হয়েছে!" if action == "approve" else "অর্ডার রিজেক্ট করা হয়েছে।"
     return redirect_with_flash("/admin/drive", msg, "success")
 
+# ---- টাস্ক যুক্ত করার সময় টাইপিং ইমেজ আপলোড হ্যান্ডলার ----
+@admin_router.post("/admin/task/add")
+async def admin_add_task(
+    request: Request,
+    title: str = Form(...),
+    category: str = Form(...),
+    description: str = Form(...),
+    rate: float = Form(...),
+    task_link: str = Form(""),
+    typing_text: str = Form(""),
+    typing_image_url_fallback: str = Form(""),
+    typing_image: UploadFile = File(None),
+    max_slots: str = Form(""),
+):
+    if not require_admin(request):
+        return RedirectResponse("/app", status_code=303)
+
+    typing_img = typing_image_url_fallback.strip()
+    if typing_image and typing_image.filename:
+        img_bytes = await typing_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            if up.get("url"):
+                typing_img = up["url"]
+
+    slots_val = int(max_slots) if max_slots.strip().isdigit() and int(max_slots) > 0 else None
+    supabase.table("tasks").insert({
+        "title": title.strip(),
+        "category": category,
+        "description": description.strip(),
+        "rate": rate,
+        "task_link": task_link.strip(),
+        "typing_text": typing_text.strip(),
+        "typing_image_url": typing_img or None,
+        "max_slots": slots_val,
+    }).execute()
+    return redirect_with_flash("/admin/task", "নতুন টাস্ক যুক্ত হয়েছে!", "success")
+
+
+# ---- টাস্ক এডিট করার হ্যান্ডলার ----
 @admin_router.post("/admin/task/edit/{task_id}")
-def admin_edit_task(
+async def admin_edit_task(
     request: Request,
     task_id: int,
     title: str = Form(...),
@@ -892,26 +906,37 @@ def admin_edit_task(
     rate: float = Form(...),
     task_link: str = Form(""),
     typing_text: str = Form(""),
+    typing_image_url_fallback: str = Form(""),
+    typing_image: UploadFile = File(None),
     max_slots: str = Form(""),
     is_active: str = Form("on"),
 ):
     if not require_admin(request):
         return RedirectResponse("/app", status_code=303)
 
-    slots_val = int(max_slots) if max_slots.strip().isdigit() and int(max_slots) > 0 else None
-    supabase.table("tasks").update({
+    update_payload = {
         "title": title.strip(),
         "category": category,
         "description": description.strip(),
         "rate": rate,
         "task_link": task_link.strip(),
         "typing_text": typing_text.strip(),
-        "max_slots": slots_val,
+        "max_slots": int(max_slots) if max_slots.strip().isdigit() and int(max_slots) > 0 else None,
         "is_active": is_active == "on",
-    }).eq("id", task_id).execute()
-    return redirect_with_flash("/admin/task", "টাস্ক সফলভাবে এডিট/আপডেট হয়েছে!", "success")
+    }
 
+    if typing_image and typing_image.filename:
+        img_bytes = await typing_image.read()
+        if len(img_bytes) > 0:
+            up = await upload_to_imgbb(img_bytes)
+            if up.get("url"):
+                update_payload["typing_image_url"] = up["url"]
+    elif typing_image_url_fallback.strip():
+        update_payload["typing_image_url"] = typing_image_url_fallback.strip()
 
+    supabase.table("tasks").update(update_payload).eq("id", task_id).execute()
+    return redirect_with_flash("/admin/task", "টাস্ক সফলভাবে এডিট হয়েছে!", "success")
+    
 @admin_router.post("/admin/task/delete/{task_id}")
 def admin_delete_task(request: Request, task_id: int):
     if not require_admin(request):
