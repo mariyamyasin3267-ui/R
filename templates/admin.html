@@ -2,80 +2,117 @@
 {% block title %}অ্যাডমিন ড্যাশবোর্ড — RushEarn{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto py-2 space-y-6">
+<style>
+  @keyframes admFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .adm-1 { animation: admFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .adm-2 { animation: admFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+  .adm-3 { animation: admFadeUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+</style>
 
-  <!-- টপ অ্যাডমিন হেডার -->
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-900 text-orange-400 text-[11px] font-bold mb-2">
-        <i class="fa-solid fa-shield-halved"></i> ADMIN CONTROL CENTER
+<div class="max-w-5xl mx-auto py-2 space-y-7 pb-8">
+
+  <!-- ১. টপ অ্যাডমিন হিরো হেডার -->
+  <div class="adm-1 bg-gradient-to-r from-gray-900 via-gray-900 to-orange-950 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-orange-500/20 blur-xl pointer-events-none"></div>
+
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-bold mb-2">
+          <i class="fa-solid fa-shield-halved"></i> RUSHEARN ADMIN CENTER
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">স্বাগতম, {{ user.name }}</h1>
+        <p class="text-xs sm:text-sm text-gray-300 mt-1">সকল মেম্বার, পেমেন্ট, কাজ, ড্রাইভ অফার এবং সাইট সেটিংস এখান থেকে নিয়ন্ত্রণ করুন</p>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">RushEarn অ্যাডমিন প্যানেল</h1>
-      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">সকল মেম্বার, সাবমিশন, উইথড্র ও সেটিংস এখান থেকে পরিচালনা করুন</p>
-    </div>
 
-    <div class="flex items-center gap-2">
-      <a href="/settings" class="px-4 py-2.5 rounded-xl bg-white border border-orange-200 text-gray-800 hover:bg-orange-50 text-xs font-bold transition flex items-center gap-1.5">
-        <i class="fa-solid fa-gear text-orange-500"></i> সেটিংস
-      </a>
-      <a href="/app" class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-        <i class="fa-solid fa-arrow-left"></i> ইউজার অ্যাপ
-      </a>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a href="/settings" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-orange-400"></i> সেটিংস
+        </a>
+        <a href="/app" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
+          <i class="fa-solid fa-mobile-screen"></i> ইউজার অ্যাপ
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- ১. মেম্বার ও সাবমিশন পরিসংখ্যান (Total, Today, Yesterday) -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-    <!-- Total Member -->
+  <!-- ২. পেন্ডিং অ্যাকশন কুইক অ্যালার্ট (যদি কোনো কাজ পেন্ডিং থাকে) -->
+  {% set total_pending = (pending_withdrawals + pending_submissions + pending_gmail + pending_fb + pending_boost) %}
+  {% if total_pending > 0 %}
+  <div class="adm-1 bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-amber-900">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+      <span>মোট <span class="font-sans">{{ total_pending }}</span> টি রিকোয়েস্ট রিভিউয়ের অপেক্ষায় আছে:</span>
+    </div>
+    <div class="flex flex-wrap gap-2 text-[11px] font-bold font-sans">
+      {% if pending_withdrawals > 0 %}
+      <a href="/withdrawal" class="px-3 py-1 rounded-xl bg-emerald-600 text-white hover:opacity-90 transition">Withdraw ({{ pending_withdrawals }})</a>
+      {% endif %}
+      {% if pending_submissions > 0 %}
+      <a href="/admin/submit" class="px-3 py-1 rounded-xl bg-orange-500 text-white hover:opacity-90 transition">Submit ({{ pending_submissions }})</a>
+      {% endif %}
+      {% if pending_gmail > 0 %}
+      <a href="/admin/gmail" class="px-3 py-1 rounded-xl bg-amber-500 text-white hover:opacity-90 transition">Gmail ({{ pending_gmail }})</a>
+      {% endif %}
+      {% if pending_fb > 0 %}
+      <a href="/admin/fb" class="px-3 py-1 rounded-xl bg-blue-600 text-white hover:opacity-90 transition">FB ({{ pending_fb }})</a>
+      {% endif %}
+      {% if pending_boost > 0 %}
+      <a href="/settings" class="px-3 py-1 rounded-xl bg-gray-900 text-amber-400 hover:opacity-90 transition">Boost ({{ pending_boost }})</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ৩. মেম্বার ও সাবমিশন পরিসংখ্যান (৫টি কার্ড) -->
+  <div class="adm-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 font-sans">
     <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-orange-500 to-amber-500 text-white p-4 rounded-3xl shadow-lg shadow-orange-200/70">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-orange-100 uppercase">Total Member</span>
+        <span class="text-[10px] font-bold text-orange-100 uppercase tracking-wider">Total Member</span>
         <i class="fa-solid fa-users text-orange-100"></i>
       </div>
       <p class="text-3xl font-bold">{{ total_members }}</p>
-      <p class="text-[11px] text-orange-50 mt-1">সর্বমোট রেজিস্টার্ড ইউজার</p>
+      <p class="text-[11px] text-orange-50 mt-1">সর্বমোট মেম্বার</p>
     </div>
 
-    <!-- Today Member -->
     <div class="bg-white p-4 rounded-3xl border border-orange-100 shadow-2xs">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-gray-400 uppercase">Today Member</span>
+        <span class="text-[10px] font-bold text-gray-400 uppercase">Today Member</span>
         <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
           <i class="fa-solid fa-user-plus"></i>
         </span>
       </div>
       <p class="text-2xl font-bold text-gray-900">{{ today_members }}</p>
-      <p class="text-[11px] text-emerald-600 font-semibold mt-1">আজকে জয়েন করেছে</p>
+      <p class="text-[11px] text-emerald-600 font-semibold mt-1">আজকে জয়েন</p>
     </div>
 
-    <!-- Yesterday Member -->
     <div class="bg-white p-4 rounded-3xl border border-orange-100 shadow-2xs">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-gray-400 uppercase">Yesterday Member</span>
+        <span class="text-[10px] font-bold text-gray-400 uppercase">Yesterday</span>
         <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
           <i class="fa-solid fa-users"></i>
         </span>
       </div>
       <p class="text-2xl font-bold text-gray-900">{{ yesterday_members }}</p>
-      <p class="text-[11px] text-gray-400 font-semibold mt-1">গতকাল জয়েন করেছে</p>
+      <p class="text-[11px] text-gray-400 font-semibold mt-1">গতকাল জয়েন</p>
     </div>
 
-    <!-- Today Task Submission -->
     <div class="bg-white p-4 rounded-3xl border border-orange-100 shadow-2xs">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-gray-400 uppercase">Today Submit</span>
+        <span class="text-[10px] font-bold text-gray-400 uppercase">Today Submit</span>
         <span class="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center text-xs">
           <i class="fa-solid fa-paper-plane"></i>
         </span>
       </div>
       <p class="text-2xl font-bold text-gray-900">{{ today_submissions }}</p>
-      <p class="text-[11px] text-orange-600 font-semibold mt-1">আজকের টাস্ক সাবমিশন</p>
+      <p class="text-[11px] text-orange-600 font-semibold mt-1">আজকের সাবমিশন</p>
     </div>
 
-    <!-- Yesterday Task Submission -->
     <div class="bg-white p-4 rounded-3xl border border-orange-100 shadow-2xs">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-gray-400 uppercase">Yesterday Submit</span>
+        <span class="text-[10px] font-bold text-gray-400 uppercase">Yesterday Sub</span>
         <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
           <i class="fa-solid fa-clock-rotate-left"></i>
         </span>
@@ -85,110 +122,144 @@
     </div>
   </div>
 
-  <!-- ২. Quick Nav All Things -->
-  <div>
-    <h2 class="text-base sm:text-lg font-bold text-gray-900 mb-3.5 flex items-center gap-2">
-      <i class="fa-solid fa-grip text-orange-500"></i> কুইক নেভিগেশন (All Controls)
-    </h2>
+  <!-- ৪. ক্যাটাগরি অনুযায়ী সাজানো কুইক নেভিগেশন (সব ১২টি মডিউল) -->
+  <div class="adm-3 space-y-6">
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Withdrawal Requests -->
-      <a href="/withdrawal" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-emerald-300 shadow-2xs hover:shadow-md transition group relative">
-        {% if pending_withdrawals > 0 %}
-        <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-red-500 text-white text-[11px] font-bold animate-pulse">
-          {{ pending_withdrawals }} Pending
-        </span>
-        {% endif %}
-        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">Withdrawals</h3>
-        <p class="text-xs text-gray-500 mt-1">পেমেন্ট অ্যাপ্রুভ/রিজেক্ট (২০টি পেজিনেশন)</p>
-      </a>
+    <!-- গ্রুপ ১: পেমেন্ট ও সাবমিশন অ্যাপ্রুভাল -->
+    <div>
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> পেমেন্ট ও অ্যাপ্রুভাল প্যানেল
+      </h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <a href="/withdrawal" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-emerald-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group relative">
+          {% if pending_withdrawals > 0 %}
+          <span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold font-sans animate-pulse">{{ pending_withdrawals }}</span>
+          {% endif %}
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Withdrawals</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">20/পেজ • Reject হাইড</p>
+        </a>
 
-      <!-- Task Submissions & Bulk Approve -->
-      <a href="/admin/submit" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-orange-300 shadow-2xs hover:shadow-md transition group relative">
-        {% if pending_submissions > 0 %}
-        <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-[11px] font-bold">
-          {{ pending_submissions }} Pending
-        </span>
-        {% endif %}
-        <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-clipboard-check"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">All Submissions</h3>
-        <p class="text-xs text-gray-500 mt-1">Bulk Approve ও ৫০-এ ৫ Random Reject</p>
-      </a>
+        <a href="/admin/submit" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-orange-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group relative">
+          {% if pending_submissions > 0 %}
+          <span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold font-sans">{{ pending_submissions }}</span>
+          {% endif %}
+          <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">All Submissions</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">Bulk ও Random 5 Reject</p>
+        </a>
 
-      <!-- Pending Gmail -->
-      <a href="/admin/gmail" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-amber-300 shadow-2xs hover:shadow-md transition group relative">
-        {% if pending_gmail > 0 %}
-        <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">
-          {{ pending_gmail }} Pending
-        </span>
-        {% endif %}
-        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-envelope"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">Pending Gmail</h3>
-        <p class="text-xs text-gray-500 mt-1">ইনস্ট্যান্ট কপি ও অ্যাপ্রুভ/রিজেক্ট</p>
-      </a>
+        <a href="/admin/gmail" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-amber-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group relative">
+          {% if pending_gmail > 0 %}
+          <span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold font-sans">{{ pending_gmail }}</span>
+          {% endif %}
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Pending Gmail</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">ইনস্ট্যান্ট কপি ও রিভিউ</p>
+        </a>
 
-      <!-- Pending FB -->
-      <a href="/admin/fb" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-blue-300 shadow-2xs hover:shadow-md transition group relative">
-        {% if pending_fb > 0 %}
-        <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">
-          {{ pending_fb }} Pending
-        </span>
-        {% endif %}
-        <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-brands fa-facebook"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">Pending Facebook</h3>
-        <p class="text-xs text-gray-500 mt-1">FB আইডি চেক, কপি ও অ্যাপ্রুভ/রিজেক্ট</p>
-      </a>
-
-      <!-- Task & Job Post Manage -->
-      <a href="/admin/task" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-purple-300 shadow-2xs hover:shadow-md transition group">
-        <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-list-check"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">Task &amp; Job Post</h3>
-        <p class="text-xs text-gray-500 mt-1">নতুন কাজ অ্যাড, এডিট ও ডিলিট</p>
-      </a>
-
-      <!-- Users Manage -->
-      <a href="/admin/user" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-sky-300 shadow-2xs hover:shadow-md transition group">
-        <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-users-gear"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">User Manage</h3>
-        <p class="text-xs text-gray-500 mt-1">সার্চ, ব্যালেন্স যোগ, ব্যান ও ডিলিট</p>
-      </a>
-
-      <!-- ImgBB Load Balancer -->
-      <a href="/admin/imgbb" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-pink-300 shadow-2xs hover:shadow-md transition group">
-        <div class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-images"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">ImgBB API</h3>
-        <p class="text-xs text-gray-500 mt-1">লোড ব্যালেন্সিং API Key ম্যানেজ</p>
-      </a>
-
-      <!-- Global Settings, Video Links & Payment Panel -->
-      <a href="/settings" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-gray-400 shadow-2xs hover:shadow-md transition group relative">
-        {% if pending_boost > 0 %}
-        <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">
-          {{ pending_boost }} Boost
-        </span>
-        {% endif %}
-        <div class="w-11 h-11 rounded-2xl bg-gray-100 text-gray-800 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
-          <i class="fa-solid fa-sliders"></i>
-        </div>
-        <h3 class="font-bold text-gray-900">Settings &amp; Payment</h3>
-        <p class="text-xs text-gray-500 mt-1">Global Notice, ভিডিও লিংক, গেটওয়ে</p>
-      </a>
+        <a href="/admin/fb" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-blue-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group relative">
+          {% if pending_fb > 0 %}
+          <span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold font-sans">{{ pending_fb }}</span>
+          {% endif %}
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-brands fa-facebook"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Pending FB</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">FB আইডি কপি ও রিভিউ</p>
+        </a>
+      </div>
     </div>
+
+    <!-- গ্রুপ ২: কাজ, ভিডিও ও ড্রাইভ অফার -->
+    <div>
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-orange-500"></span> কাজ ও অফার ম্যানেজমেন্ট
+      </h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <a href="/admin/task" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-purple-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Task &amp; Job Post</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">টাস্ক অ্যাড, এডিট ও জব পোস্ট</p>
+        </a>
+
+        <a href="/admin/sp" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-amber-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Special Tasks</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">12+ ক্যাটাগরি VIP টাস্ক</p>
+        </a>
+
+        <a href="/admin/yt" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-red-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-brands fa-youtube"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">YouTube Tasks</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">শুধু লিংক ও রেট অ্যাড</p>
+        </a>
+
+        <a href="/admin/drive" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-orange-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-sim-card"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Drive &amp; Recharge</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">অফার প্যাক ও পেন্ডিং অর্ডার</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- গ্রুপ ৩: মেম্বার, সিস্টেম ও সেটিংস -->
+    <div>
+      <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-sky-500"></span> মেম্বার, রিভিউ ও সিস্টেম
+      </h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <a href="/admin/user" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-sky-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">User Manage</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">সার্চ, ব্যালেন্স, ব্যান (50/পেজ)</p>
+        </a>
+
+        <a href="/admin/imgbb" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-pink-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-images"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">ImgBB API</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">লোড ব্যালেন্সিং Key ম্যানেজ</p>
+        </a>
+
+        <a href="/admin/review" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-amber-300 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Reviews Manage</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">ফেক রিভিউ ও তারিখ সেট</p>
+        </a>
+
+        <a href="/settings" class="bg-white p-4 sm:p-5 rounded-3xl border border-orange-100 hover:border-gray-400 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition group relative">
+          {% if pending_boost > 0 %}
+          <span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold font-sans">{{ pending_boost }}</span>
+          {% endif %}
+          <div class="w-10 h-10 rounded-2xl bg-gray-100 text-gray-800 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <h3 class="font-bold text-sm sm:text-base text-gray-900">Settings &amp; Pay</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">Notice, ভিডিও, গেটওয়ে, Boost</p>
+        </a>
+      </div>
+    </div>
+
   </div>
 
 </div>
