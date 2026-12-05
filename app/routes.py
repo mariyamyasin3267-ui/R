@@ -348,7 +348,8 @@ def profile_change_password(
 
     supabase.table("users").update({"password_hash": hash_password(new_password.strip())}).eq("id", user["id"]).execute()
     return redirect_with_flash("/profile", "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!", "success")
-    def generate_simulated_withdraw():
+
+def generate_simulated_withdraw():
     """
     মেথড: 65% bKash, 28% Nagad, 5% Rocket, 2% Upay
     স্ট্যাটাস: 49% Approved, 48% Pending, 3% Rejected
