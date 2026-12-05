@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}RushEarn — Trusted Online Earning{% endblock %}</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#f97316" />
+  <meta name="theme-color" content="#ea580c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="RushEarn" />
@@ -63,7 +63,66 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col {% if user %}pb-28{% endif %}">
+<!-- High-Contrast App Top Loading Bar (YouTube / Chrome Style) -->
+  <div id="rushTopLoader" style="width: 0%; opacity: 0;"
+       class="fixed top-0 left-0 z-[9999] h-[3.5px] bg-gradient-to-r from-gray-900 via-orange-600 to-rose-500 shadow-[0_0_12px_rgba(234,88,12,0.85)] transition-all duration-300 ease-out pointer-events-none">
+  </div>
 
+  <script>
+    // অ্যাপ বা ব্রাউজারে যেকোনো লিংক ক্লিক বা ফর্ম সাবমিটে উপরের লোডিং লাইন চালু হবে
+    (function initTopPageLoader() {
+      const loader = document.getElementById('rushTopLoader');
+      if (!loader) return;
+      let loadTimer = null;
+
+      function startTopLoad() {
+        clearInterval(loadTimer);
+        loader.style.transition = 'width 0.25s ease-out, opacity 0.15s';
+        loader.style.opacity = '1';
+        loader.style.width = '30%';
+
+        let progress = 30;
+        loadTimer = setInterval(() => {
+          if (progress < 88) {
+            progress += (90 - progress) * 0.18;
+            loader.style.width = progress.toFixed(1) + '%';
+          }
+        }, 220);
+      }
+
+      function resetTopLoad() {
+        clearInterval(loadTimer);
+        loader.style.opacity = '0';
+        setTimeout(() => { loader.style.width = '0%'; }, 200);
+      }
+
+      // সব ইন্টারনাল <a> লিংক ক্লিকে ট্রিগার
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        if (
+          !href ||
+          href.startsWith('#') ||
+          href.startsWith('javascript:') ||
+          link.target === '_blank' ||
+          link.hasAttribute('download') ||
+          e.ctrlKey || e.metaKey || e.shiftKey
+        ) return;
+        startTopLoad();
+      });
+
+      // সব ফর্ম সাবমিটে ট্রিগার
+      document.addEventListener('submit', (e) => {
+        if (!e.defaultPrevented) {
+          startTopLoad();
+        }
+      });
+
+      // ব্যাক বাটনে ফিরে এলে লোডার রিসেট
+      window.addEventListener('pageshow', resetTopLoad);
+    })();
+  </script>
   <!-- Top-Left Animated Flash SMS -->
   {% if flash %}
   <div id="flashToast" class="flash-enter fixed top-4 left-4 z-50 max-w-xs sm:max-w-sm w-full bg-white border {% if flash.type == 'error' %}border-red-200{% else %}border-orange-200{% endif %} rounded-2xl shadow-xl overflow-hidden">
