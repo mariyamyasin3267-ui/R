@@ -212,8 +212,7 @@ def join_submit(
 
     msg = f"স্বাগতম {clean_name}! রেফার বোনাস {referred_bonus}৳ যুক্ত হয়েছে।" if referrer else f"স্বাগতম {clean_name}! অ্যাকাউন্ট তৈরি সফল হয়েছে।"
     return set_flash(resp, msg, "success")
-    
-@router.get("/login")
+    @router.get("/login")
 def login_page(request: Request):
     if get_current_user(request):
         return RedirectResponse("/app", status_code=303)
@@ -223,27 +222,70 @@ def login_page(request: Request):
 @router.post("/login")
 def login_submit(request: Request, email: str = Form(...), password: str = Form(...)):
     clean_email = email.strip().lower()
+    if not clean_email or not password:
+        return redirect_with_flash("/login", "ইমেইল এবং পাসওয়ার্ড দিন!", "error")
+
     res = supabase.table("users").select("*").eq("email", clean_email).limit(1).execute()
-    if not res.data or not verify_password(password, res.data[0]["password_hash"]):
+    if not res.data:
         return redirect_with_flash("/login", "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!", "error")
 
     user = res.data[0]
+    pw_hash = user.get("password_hash", "")
+
+    # পাসওয়ার্ড ভেরিফাই (স্পেস সহ/ছাড়া উভয় ক্ষেত্রে সেফ চেক)
+    if not (verify_password(password, pw_hash) or verify_password(password.strip(), pw_hash)):
+        return redirect_with_flash("/login", "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!", "error")
+
     if user.get("is_banned"):
         return redirect_with_flash("/login", "আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে!", "error")
 
+    cookie_dom = get_cookie_domain(request)
     token = create_jwt({"sub": user["id"]})
+
     resp = RedirectResponse("/app", status_code=303)
-    resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
+    resp.set_cookie(
+        "rush_token",
+        token,
+        max_age=60 * 60 * 24 * 30,
+        httponly=True,
+        samesite="lax",
+        domain=cookie_dom,
+    )
+
+    # ডিভাইস লক টোকেনগুলোও কুকিতে রি-সিংক রাখা (যাতে লগইনের পরও ৪-লেয়ার লক সক্রিয় থাকে)
+    resp.set_cookie("rush_registered", "1", max_age=60 * 60 * 24 * 365 * 5, samesite="lax", domain=cookie_dom)
+    if user.get("device_fingerprint"):
+        resp.set_cookie(
+            "rush_device",
+            user["device_fingerprint"],
+            max_age=60 * 60 * 24 * 365 * 5,
+            samesite="lax",
+            domain=cookie_dom,
+        )
+    if user.get("lock_token"):
+        resp.set_cookie(
+            "rush_lock_token",
+            user["lock_token"],
+            max_age=60 * 60 * 24 * 365 * 5,
+            samesite="lax",
+            domain=cookie_dom,
+        )
+
     return set_flash(resp, f"স্বাগতম {user['name']}!", "success")
 
 
 @router.get("/logout")
-def logout():
+def logout(request: Request):
+    cookie_dom = get_cookie_domain(request)
     resp = RedirectResponse("/login", status_code=303)
+
+    # ডোমেইন ও হোস্ট-অনলি উভয় কুকি থেকেই rush_token ক্লিয়ার করা (লক কুকিগুলো থাকবে)
     resp.delete_cookie("rush_token")
+    if cookie_dom:
+        resp.delete_cookie("rush_token", domain=cookie_dom)
+
     return set_flash(resp, "সফলভাবে লগআউট হয়েছেন।", "success")
-
-
+    
 # ========================
 # ২. Dashboard (/app), Work (/work), History, Profile
 # ========================
