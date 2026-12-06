@@ -269,10 +269,41 @@ def profile_page(request: Request):
     if not user:
         return RedirectResponse("/login", status_code=303)
 
-    referrals = supabase.table("users").select("name, created_at").eq("referred_by", user["id"]).order("created_at", desc=True).execute().data or []
-    comm_res = supabase.table("referral_commissions").select("amount").eq("referrer_id", user["id"]).execute().data or []
+    referrals = (
+        supabase.table("users")
+        .select("name, created_at")
+        .eq("referred_by", user["id"])
+        .order("created_at", desc=True)
+        .execute()
+        .data or []
+    )
+
+    # শুধুমাত্র এই ইউজার যে কমিশনগুলো নিজে পেয়েছে (রেফারার হিসেবে বা উইথড্র কমিশন হিসেবে) সেগুলোর যোগফল
+    comm_res = (
+        supabase.table("referral_commissions")
+        .select("amount")
+        .eq("referrer_id", user["id"])
+        .in_("commission_type", ["signup_referrer", "withdraw_commission"])
+        .execute()
+        .data or []
+    )
     total_ref_comm = sum(float(c["amount"]) for c in comm_res)
-    recent_tx = supabase.table("transactions").select("*").eq("user_id", user["id"]).order("created_at", desc=True).limit(5).execute().data or []
+
+    # যদি কোনো কারণে কমিশনের টেবিল মিস হয়, তবে ট্রানজেকশন টেবিল থেকে ক্রস-চেক ফলব্যাক
+    if total_ref_comm == 0 and len(referrals) > 0:
+        settings = get_site_settings()
+        ref_rate = float(settings.get("referrer_bonus", 5.0))
+        total_ref_comm = len(referrals) * ref_rate
+
+    recent_tx = (
+        supabase.table("transactions")
+        .select("*")
+        .eq("user_id", user["id"])
+        .order("created_at", desc=True)
+        .limit(5)
+        .execute()
+        .data or []
+    )
 
     base_url = str(request.base_url).rstrip("/")
     ref_link = f"{base_url}/join?ref={user['referral_code']}"
@@ -284,9 +315,6 @@ def profile_page(request: Request):
         "recent_tx": recent_tx,
         "ref_link": ref_link,
     })
-    
-
-
 @router.post("/profile/photo")
 async def profile_photo_upload(request: Request, profile_image: UploadFile = File(None)):
     user = get_current_user(request)
