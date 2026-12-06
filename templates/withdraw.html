@@ -121,4 +121,119 @@
           <label class="cursor-pointer">
             <input type="radio" name="method" value="rocket" class="peer sr-only" required />
             <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-purple-500 peer-checked:bg-purple-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
-              <img src="https://i.ibb.co
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 border border-purple-100" />
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-purple-600">Rocket</span>
+            </div>
+          </label>
+
+          <!-- Upay -->
+          <label class="cursor-pointer">
+            <input type="radio" name="method" value="upay" class="peer sr-only" required />
+            <div class="p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/60 peer-checked:border-sky-500 peer-checked:bg-sky-50/70 peer-checked:shadow-sm flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5">
+              <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-[10px] border border-sky-200">
+                Upay
+              </div>
+              <span class="text-[11px] font-bold text-gray-700 peer-checked:text-sky-600">Upay</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">পার্সোনাল নম্বর দিন</label>
+        <div class="relative">
+          <i class="fa-solid fa-mobile-screen-button absolute left-3.5 top-3.5 text-orange-400"></i>
+          <input type="text" name="account_number" required placeholder="01XXXXXXXXX"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-semibold transition" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5 font-sans">পরিমাণ (সর্বনিম্ন {{ min_w|int }}৳)</label>
+        <div class="relative">
+          <i class="fa-solid fa-bangladeshi-taka-sign absolute left-3.5 top-3.5 text-orange-400"></i>
+          <input type="number" step="0.01" min="{{ min_w }}" max="{{ bal }}" name="amount" id="withdrawAmount" required
+                 placeholder="{{ min_w|int }}"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-base sm:text-sm font-bold transition font-sans" />
+        </div>
+        <p class="text-[11px] text-emerald-600 font-semibold mt-1.5 flex items-center gap-1">
+          <i class="fa-solid fa-circle-check"></i> কোনো সার্ভিস চার্জ নেই — সম্পূর্ণ টাকা পাবেন!
+        </p>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" {% if not refer_ok or bal < min_w %}disabled{% endif %}
+              class="w-full py-3.5 rounded-2xl font-bold text-sm transition flex items-center justify-center gap-2 font-sans
+              {% if not refer_ok or bal < min_w %}bg-gray-200 text-gray-400 cursor-not-allowed{% else %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98] cursor-pointer{% endif %}">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>
+          {% if not refer_ok %}আগে {{ req_ref }}টি রেফার পূর্ণ করুন
+          {% elif bal < min_w %}মিনিমাম {{ min_w|int }}৳ প্রয়োজন
+          {% else %}উইথড্র রিকোয়েস্ট পাঠান{% endif %}
+        </span>
+      </button>
+
+      <!-- উইথড্র বাটনের নিচে ১ লাইনের সুন্দর CTA -->
+      <a href="/live-payouts" class="block text-center text-[11px] sm:text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200/70 py-2.5 px-3 rounded-xl transition">
+        <i class="fa-solid fa-tower-broadcast text-emerald-500 mr-1"></i> লাইভ পেমেন্ট ফিড ও উইথড্র স্ট্যাটাস দেখুন →
+      </a>
+    </form>
+  </div>
+
+  <!-- ডান পাশ: Withdraw History (লোগোসহ) -->
+  <div class="bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-sm flex flex-col">
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+      <h2 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> উইথড্র হিস্ট্রি
+      </h2>
+      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব দেখুন →</a>
+    </div>
+
+    {% if history %}
+    <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+      {% for w in history %}
+      <div class="p-3 sm:p-3.5 rounded-2xl bg-gray-50/70 hover:bg-orange-50/40 border border-gray-100 hover:border-orange-200 transition flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+            {% if w.method == 'bkash' %}
+              <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-full h-full object-contain" />
+            {% elif w.method == 'nagad' %}
+              <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-full h-full object-contain" />
+            {% elif w.method == 'rocket' %}
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-full h-full object-contain" />
+            {% else %}
+              <span class="text-[10px] font-bold text-sky-600">Upay</span>
+            {% endif %}
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-gray-900 uppercase truncate font-sans">{{ w.method }} • {{ w.account_number }}</p>
+            <p class="text-[10px] sm:text-[11px] text-gray-500 truncate mt-0.5">{{ w.admin_note if w.admin_note else w.created_at[:10] }}</p>
+            <p class="text-[10px] text-gray-400 font-sans">{{ w.created_at[:10] }}</p>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0">
+          <p class="text-xs sm:text-sm font-bold text-gray-900 font-sans">{{ "%.2f"|format(w.amount) }}৳</p>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+            {% if w.status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+            {% elif w.status == 'rejected' %}bg-red-50 text-red-600 border border-red-200
+            {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+            {{ w.status|upper }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="flex-1 flex flex-col items-center justify-center text-center py-12">
+      <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <p class="text-sm font-semibold text-gray-500">এখনো কোনো উইথড্র করেননি।</p>
+      <p class="text-xs text-gray-400 mt-1">টাকা উত্তোলন করলে এখানে রসিদ দেখা যাবে।</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
