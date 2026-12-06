@@ -632,17 +632,30 @@ async def task_submit(
         return redirect_with_flash("/task", "টাস্কটি আর অ্যাক্টিভ নেই!", "error")
     task = task_res.data[0]
 
+    # ডুপ্লিকেট সাবমিশন চেক
     existing = supabase.table("task_submissions").select("id").eq("task_id", task_id).eq("user_id", user["id"]).limit(1).execute()
     if existing.data:
         return redirect_with_flash(f"/task/{task_id}", "আপনি এই টাস্কটি আগেই সাবমিট করেছেন!", "error")
 
+    # স্লট পূর্ণ কি না চেক
     if task.get("max_slots") and int(task["completed_slots"]) >= int(task["max_slots"]):
         return redirect_with_flash("/task", "দুঃখিত, এই টাস্কের স্লট পূর্ণ হয়ে গেছে!", "error")
 
-    # ImgBB Load Balancer + Dummy Submit
-    proof_url = None
-    is_dummy = False
-    if proof_image and proof_image.filename:
+    clean_text = proof_text.strip()
+    is_typing = (task.get("category") == "typing_task")
+
+    # ভ্যালিডেশন: টাইপিং হলে টেক্সট লাগবে, অন্য টাস্ক হলে স্ক্রিনশট (SS) লাগবে
+    if is_typing:
+        if not clean_text:
+            return redirect_with_flash(f"/task/{task_id}", "দয়া করে ছবি দেখে টেক্সট টাইপ করুন!", "error")
+        proof_url = None
+        is_dummy = False
+    else:
+        if not proof_image or not proof_image.filename:
+            return redirect_with_flash(f"/task/{task_id}", "কাজের স্ক্রিনশট (SS) আপলোড করা বাধ্যতামূলক!", "error")
+        
+        proof_url = None
+        is_dummy = False
         img_bytes = await proof_image.read()
         if len(img_bytes) > 0:
             upload_result = await upload_to_imgbb(img_bytes)
@@ -652,16 +665,15 @@ async def task_submit(
     supabase.table("task_submissions").insert({
         "task_id": task_id,
         "user_id": user["id"],
-        "proof_text": proof_text.strip(),
+        "proof_text": clean_text if is_typing else None,
         "proof_image_url": proof_url,
         "is_dummy_proof": is_dummy,
         "reward_amount": task["rate"],
         "status": "pending",
     }).execute()
 
-    return redirect_with_flash(f"/task/{task_id}", "টাস্ক সফলভাবে সাবমিট হয়েছে! অ্যাডমিন রিভিউয়ের পর টাকা যোগ হবে।", "success")
-
-
+    return redirect_with_flash(f"/task/{task_id}", "প্রুফ সফলভাবে সাবমিট হয়েছে! রিভিউয়ের পর টাকা যোগ হবে।", "success")
+    
 # ========================
 # ৪. YouTube Video View (Embed + 40s Timer + Hide Claimed)
 # ========================
