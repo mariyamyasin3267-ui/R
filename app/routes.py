@@ -212,7 +212,8 @@ def join_submit(
 
     msg = f"স্বাগতম {clean_name}! রেফার বোনাস {referred_bonus}৳ যুক্ত হয়েছে।" if referrer else f"স্বাগতম {clean_name}! অ্যাকাউন্ট তৈরি সফল হয়েছে।"
     return set_flash(resp, msg, "success")
-    @router.get("/login")
+
+@router.get("/login")
 def login_page(request: Request):
     if get_current_user(request):
         return RedirectResponse("/app", status_code=303)
