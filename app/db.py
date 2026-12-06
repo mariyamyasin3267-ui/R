@@ -22,6 +22,7 @@ load_dotenv()
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "rushearn-super-secret-change-in-prod")
+JWT_FALLBACK_SECRET = os.getenv("JWT_FALLBACK_SECRET", "")
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
 # Supabase Client (Service Role Key দিয়ে RLS বাইপাস করে কাজ করবে)
@@ -56,16 +57,26 @@ def get_site_settings() -> dict:
         res = supabase.table("site_settings").select("*").eq("id", 1).limit(1).execute()
         if res.data:
             s = res.data[0]
+            s.setdefault("global_notice", "")
+            s.setdefault("payment_notice", "পেমেন্ট করার আগে নম্বরটি যাচাই করে Send Money করুন এবং সঠিক TrxID দিন।")
+            s.setdefault("free_min_withdraw", 300.0)
+            s.setdefault("free_withdraw_fee_percent", 2.0)
+            s.setdefault("free_required_refers", 4)
             s.setdefault("gmail_rate", 15.0)
             s.setdefault("fb_rate", 20.0)
             return s
     except Exception:
         pass
     return {
+        "global_notice": "",
+        "payment_notice": "পেমেন্ট করার আগে নম্বরটি যাচাই করে Send Money করুন এবং সঠিক TrxID দিন।",
         "referred_user_bonus": 10.0,
         "referrer_bonus": 5.0,
         "withdraw_commission_percent": 10.0,
-        "min_withdraw": 50.0,
+        "min_withdraw": 300.0,
+        "free_min_withdraw": 300.0,
+        "free_withdraw_fee_percent": 2.0,
+        "free_required_refers": 4,
         "gmail_rate": 15.0,
         "fb_rate": 20.0,
         "telegram_channel": "https://t.me/rushearn_official",
@@ -86,8 +97,15 @@ def render(request: Request, template_name: str, context: dict = None):
 
 
 # ========================
-# ৩. Security (Password & JWT Auth)
+# ৩. Security (Password, JWT Auth & Cross-Subdomain Cookie)
 # ========================
+def get_cookie_domain(request: Request) -> str | None:
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host == "rushearn.online" or host.endswith(".rushearn.online"):
+        return ".rushearn.online"
+    return None
+
+
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
@@ -106,10 +124,18 @@ def create_jwt(data: dict, days: int = 30) -> str:
 
 
 def decode_jwt(token: str) -> dict | None:
-    try:
-        return jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-    except Exception:
-        return None
+    secrets_to_try = [JWT_SECRET]
+    if JWT_FALLBACK_SECRET:
+        secrets_to_try.append(JWT_FALLBACK_SECRET)
+    if "rushearn-super-secret-change-in-prod" not in secrets_to_try:
+        secrets_to_try.append("rushearn-super-secret-change-in-prod")
+
+    for sec in secrets_to_try:
+        try:
+            return jwt.decode(token, sec, algorithms=["HS256"])
+        except Exception:
+            continue
+    return None
 
 
 def get_current_user(request: Request) -> dict | None:
@@ -186,11 +212,6 @@ def update_user_balance(
 # ৫. ImgBB Load Balancer + Dummy Fallback
 # ========================
 async def upload_to_imgbb(image_bytes: bytes) -> dict:
-    """
-    অ্যাক্টিভ ImgBB API key গুলো usage_count অনুযায়ী এক এক করে ব্যবহার করে।
-    কোনোটা ফেইল করলে পরেরটা ট্রাই করে।
-    সব ফেইল করলে বা কোনো Key না থাকলে Dummy Submit (url=None, is_dummy=True) রিটার্ন করে।
-    """
     keys_res = (
         supabase.table("imgbb_api_keys")
         .select("*")
@@ -226,5 +247,4 @@ async def upload_to_imgbb(image_bytes: bytes) -> dict:
                 }).eq("id", key_row["id"]).execute()
                 continue
 
-    # সব API ফেইল হলে Dummy সাবমিট
     return {"url": None, "is_dummy": True}
