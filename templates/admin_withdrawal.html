@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}উইথড্র ম্যানেজমেন্ট — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-5 pb-8">
+
+  <!-- হেডার ও ফিল্টার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-money-bill-transfer text-emerald-600"></i> উইথড্র রিকোয়েস্ট সমূহ
+      </h1>
+      <p class="text-xs text-gray-500 mt-0.5">Reject করা রিকোয়েস্টগুলো হাইড থাকে এবং ইউজারের মোট Reject সংখ্যা পাশে দেখা যায়</p>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 text-xs font-bold font-sans">
+      <a href="/withdrawal?status=all" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'all' %}bg-orange-500 text-white shadow-xs{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
+        সব ({{ total_items }})
+      </a>
+      <a href="/withdrawal?status=pending" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'pending' %}bg-amber-500 text-white shadow-xs{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-amber-50{% endif %}">
+        Pending
+      </a>
+      <a href="/withdrawal?status=approved" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'approved' %}bg-emerald-500 text-white shadow-xs{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-emerald-50{% endif %}">
+        Approved
+      </a>
+    </div>
+  </div>
+
+  <!-- Withdrawals List -->
+  <div class="bg-white rounded-3xl border border-orange-100 shadow-xs overflow-hidden">
+    {% if withdrawals %}
+    <div class="divide-y divide-gray-100">
+      {% for w in withdrawals %}
+      <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-orange-50/20 transition">
+        
+        <div class="flex items-start gap-3 min-w-0">
+          <!-- Method Official Logo -->
+          <div class="w-11 h-11 rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+            {% if w.method == 'bkash' %}
+              <img src="https://i.ibb.co.com/sJFLsk86/images.png" alt="bKash" class="w-full h-full object-contain" />
+            {% elif w.method == 'nagad' %}
+              <img src="https://i.ibb.co.com/PGK30M24/images-1.png" alt="Nagad" class="w-full h-full object-contain" />
+            {% elif w.method == 'rocket' %}
+              <img src="https://i.ibb.co.com/gMLVbnfV/images-2.png" alt="Rocket" class="w-full h-full object-contain" />
+            {% else %}
+              <span class="text-[10px] font-bold text-sky-600">Upay</span>
+            {% endif %}
+          </div>
+
+          <div class="space-y-1 min-w-0">
+            <!-- User Name, UID, VIP & Reject Count -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-gray-900">{{ w.users.name if w.users else 'User' }}</span>
+              {% if w.users and w.users.uid_number %}
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-100">#{{ w.users.uid_number }}</span>
+              {% endif %}
+
+              {% if w.vip_boost_name %}
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                <i class="fa-solid fa-crown text-amber-600 mr-0.5"></i> {{ w.vip_boost_name }}
+              </span>
+              {% endif %}
+
+              <!-- ওই আইডিতে আগে কতবার Reject হয়েছে -->
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-sans {% if w.user_reject_count > 0 %}bg-red-50 text-red-600 border border-red-200{% else %}bg-gray-100 text-gray-500{% endif %}">
+                আগে Reject: {{ w.user_reject_count }} বার
+              </span>
+            </div>
+
+            <!-- Method & Number + Copy Button -->
+            <div class="text-xs sm:text-sm font-bold text-gray-800 uppercase flex items-center gap-2 flex-wrap font-sans">
+              <span class="text-orange-600">{{ w.method }}</span> •
+              <span class="select-all font-mono text-gray-900">{{ w.account_number }}</span>
+              <button type="button" onclick="copyWNum('{{ w.account_number }}', this)"
+                      class="px-2.5 py-0.5 rounded-lg bg-gray-100 hover:bg-orange-500 text-gray-700 hover:text-white text-[10px] font-bold transition cursor-pointer">
+                Copy
+              </button>
+            </div>
+
+            <!-- Amount & Meta Info -->
+            <p class="text-[11px] text-gray-500 font-sans">
+              পরিমাণ: <b class="text-emerald-700 text-sm">{{ "%.2f"|format(w.amount) }}৳</b>
+              {% if w.users and w.users.email %} • {{ w.users.email }}{% endif %}
+              • {{ w.created_at[:16].replace('T', ' ') }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Approve / Reject Actions -->
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          {% if w.status == 'pending' %}
+          <form method="POST" action="/admin/withdraw/{{ w.id }}/approve">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              Approve (PAID)
+            </button>
+          </form>
+          <form method="POST" action="/admin/withdraw/{{ w.id }}/reject" onsubmit="return confirm('রিজেক্ট করলে টাকা ইউজারের ব্যালেন্সে ফেরত যাবে এবং লিস্ট থেকে হাইড হবে। নিশ্চিত?')">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition cursor-pointer">
+              Reject
+            </button>
+          </form>
+          {% else %}
+          <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            APPROVED ✓
+          </span>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-sm text-gray-400">
+      কোনো উইথড্র রিকোয়েস্ট পাওয়া যায়নি।
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 20 Pre / Next Pagination -->
+  <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-orange-100 shadow-2xs font-sans">
+    {% if page > 1 %}
+      <a href="/withdrawal?page={{ page - 1 }}&status={{ active_status }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        ← Previous
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">← Previous</span>
+    {% endif %}
+
+    <span class="text-xs font-bold text-gray-600">Page {{ page }} of {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+      <a href="/withdrawal?page={{ page + 1 }}&status={{ active_status }}" class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white text-xs font-bold transition">
+        Next →
+      </a>
+    {% else %}
+      <span class="px-4 py-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">Next →</span>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyWNum(num, btn) {
+    navigator.clipboard.writeText(num);
+    const old = btn.innerText;
+    btn.innerText = 'Copied ✓';
+    setTimeout(() => btn.innerText = old, 1400);
+  }
+</script>
+{% endblock %}
