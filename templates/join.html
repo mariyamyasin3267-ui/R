@@ -15,14 +15,14 @@
 
     <!-- বাম পাশ: ডেস্কটপ SVG ও বোনাস হাইলাইট (কার্ড ছাড়া) -->
     <div class="hidden md:block auth-anim">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4">
-        <i class="fa-solid fa-shield-check"></i> ০৳ ডিপোজিট • ফ্রি জয়েনিং
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4 font-sans">
+        <i class="fa-solid fa-shield-check"></i> 0৳ ডিপোজিট • ফ্রি জয়েনিং
       </div>
       <h2 class="text-3xl font-bold text-gray-900 leading-snug">
         ফ্রি অ্যাকাউন্ট খুলুন, <br>
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">আজ থেকেই আয় শুরু!</span>
       </h2>
-      <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+      <p class="text-sm text-gray-600 mt-3 leading-relaxed font-sans">
         রেফারেল কোড দিয়ে জয়েন করলে সাথে সাথে পাবেন <b>{{ settings.referred_user_bonus|int }}৳ বোনাস</b> এবং প্রতি উইথড্রতে থাকবে <b>{{ settings.withdraw_commission_percent|int }}% রেফারেল কমিশন</b>।
       </p>
 
@@ -50,7 +50,7 @@
           <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-lg shadow-md shadow-orange-200 md:hidden">
             <i class="fa-solid fa-bolt"></i>
           </div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[10px] sm:text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[10px] sm:text-[11px] font-bold font-sans">
             <i class="fa-solid fa-gift text-orange-500"></i> রেফার কোডে {{ settings.referred_user_bonus|int }}৳ বোনাস
           </span>
         </div>
@@ -58,12 +58,13 @@
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">নতুন অ্যাকাউন্ট খুলুন</h1>
         <p class="text-xs sm:text-sm font-semibold text-emerald-600 mt-1 flex items-center gap-1.5">
           <i class="fa-solid fa-shield-check shrink-0"></i>
-          <span>কোনো ডিপোজিট ছাড়াই ১০০% ফ্রীতে Withdraw গ্যারান্টি</span>
+          <span>কোনো ডিপোজিট ছাড়াই 100% ফ্রীতে Withdraw গ্যারান্টি</span>
         </p>
       </div>
 
       <form method="POST" action="/join" id="joinForm" class="space-y-3.5">
         <input type="hidden" name="device_fingerprint" id="device_fingerprint" />
+        <input type="hidden" name="lock_token" id="lock_token" />
 
         <div>
           <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">আপনার নাম</label>
@@ -87,7 +88,7 @@
           <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">পাসওয়ার্ড</label>
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 sm:left-4 top-3.5 text-orange-400 text-sm"></i>
-            <input type="password" name="password" id="joinPassword" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
+            <input type="password" name="password" id="joinPassword" required minlength="6" placeholder="কমপক্ষে 6 অক্ষরের পাসওয়ার্ড"
                    class="w-full pl-10 sm:pl-11 pr-11 py-2.5 sm:py-3 rounded-2xl bg-white border border-orange-200/80 focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-base sm:text-sm transition shadow-2xs" />
             <button type="button" onclick="toggleJoinPass()" class="absolute right-3.5 sm:right-4 top-3 text-gray-400 hover:text-orange-500 p-0.5">
               <i class="fa-solid fa-eye text-sm" id="joinEyeIcon"></i>
@@ -105,7 +106,7 @@
         </div>
 
         <div class="pt-1.5">
-          <button type="submit" class="w-full py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <button type="submit" class="w-full py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-200 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-bolt"></i>
             <span>ফ্রি অ্যাকাউন্ট তৈরি করুন</span>
           </button>
@@ -138,7 +139,7 @@
     }
   }
 
-  // ব্রাউজার ও হার্ডওয়্যার দিয়ে স্থায়ী Device Fingerprint তৈরি (সাইলেন্ট সিকিউরিটি)
+  // ১. হার্ডওয়্যার + WebGL + Canvas দিয়ে Device Fingerprint তৈরি
   (function generateDeviceFingerprint() {
     function simpleHash(str) {
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -162,16 +163,72 @@
       canvasSig = c.toDataURL().slice(-40);
     } catch (e) {}
 
+    let webglSig = "";
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      if (dbg) webglSig = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "";
+    } catch (e) {}
+
     const raw = [
       navigator.platform || "",
       navigator.hardwareConcurrency || "",
       screen.width + "x" + screen.height + "x" + screen.colorDepth,
       Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-      canvasSig
+      canvasSig,
+      webglSig
     ].join("|");
 
     const hwHash = "fp_" + simpleHash(raw) + "_" + simpleHash(raw.split("").reverse().join(""));
     document.getElementById("device_fingerprint").value = hwHash;
+  })();
+
+  // ২. 4-Layer Persistent Lock Token রিকভার (Cookie, localStorage, IndexedDB, CacheStorage)
+  (async function readPersistentLock() {
+    let found = "";
+
+    // Layer 1: Cookie
+    try {
+      const m = document.cookie.match(/(?:^|; )rush_lock_token=([^;]+)/);
+      if (m) found = decodeURIComponent(m[1]);
+    } catch (e) {}
+
+    // Layer 2: localStorage
+    if (!found) {
+      try { found = localStorage.getItem("rush_lock_token") || ""; } catch (e) {}
+    }
+
+    // Layer 3: IndexedDB
+    if (!found && window.indexedDB) {
+      try {
+        found = await new Promise((resolve) => {
+          const req = indexedDB.open("RushSecurityDB", 1);
+          req.onupgradeneeded = (ev) => ev.target.result.createObjectStore("locks");
+          req.onsuccess = (ev) => {
+            try {
+              const tx = ev.target.result.transaction("locks", "readonly");
+              const getReq = tx.objectStore("locks").get("lock_token");
+              getReq.onsuccess = () => resolve(getReq.result || "");
+              getReq.onerror = () => resolve("");
+            } catch (e) { resolve(""); }
+          };
+          req.onerror = () => resolve("");
+        });
+      } catch (e) {}
+    }
+
+    // Layer 4: CacheStorage
+    if (!found && "caches" in window) {
+      try {
+        const cache = await caches.open("rush-sec-cache");
+        const resp = await cache.match("/__rush_lock__");
+        if (resp) found = await resp.text();
+      } catch (e) {}
+    }
+
+    if (found) {
+      document.getElementById("lock_token").value = found;
+    }
   })();
 </script>
 {% endblock %}
