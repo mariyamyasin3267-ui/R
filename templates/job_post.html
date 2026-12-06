@@ -2,139 +2,299 @@
 {% block title %}FB গ্রুপ জব পোস্ট — RushEarn{% endblock %}
 
 {% block content %}
-<div class="mb-5">
-  <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
-    <i class="fa-solid fa-share-nodes text-orange-500"></i> FB গ্রুপ জব পোস্ট টাস্ক
-  </h1>
-  <p class="text-sm text-gray-500 mt-1">ছবি ডাউনলোড করুন, ক্যাপশন কপি করে Facebook গ্রুপে পোস্ট করুন এবং স্ক্রিনশট আপলোড করুন।</p>
-</div>
+<style>
+  @keyframes modalScale {
+    0% { opacity: 0; transform: scale(0.94) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .job-modal-anim { animation: modalScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+</style>
 
-{% if jobs %}
-<div class="grid md:grid-cols-2 gap-5 mb-8">
-  {% for job in jobs %}
-  <div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-xs flex flex-col justify-between">
+<div class="max-w-4xl mx-auto py-2 space-y-6 pb-8">
+
+  <!-- হেডার -->
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-orange-100">
     <div>
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-bold border border-orange-200">
-          বাকি আছে: {{ job.remaining }} / {{ job.total_needed }} টি
-        </span>
-        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-sm font-bold">
-          রিওয়ার্ড: {{ job.reward }}৳
-        </span>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold mb-1.5">
+        <i class="fa-solid fa-share-nodes"></i> Facebook Marketing
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">FB গ্রুপ জব পোস্ট টাস্ক</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">ছবি ডাউনলোড ও ক্যাপশন কপি করে Facebook গ্রুপে পোস্ট করুন এবং স্ক্রিনশট জমা দিন</p>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold font-sans">
+      Available: {{ jobs|length }} টি
+    </span>
+  </div>
+
+  <!-- ১. জব পোস্ট লিস্ট ভিউ (কমপ্যাক্ট ও ক্লিন) -->
+  {% if jobs %}
+  <div class="space-y-3">
+    {% for job in jobs %}
+    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-orange-100/90 shadow-2xs hover:shadow-md hover:border-indigo-200 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- প্রিভিউ থাম্বনেইল -->
+        <div class="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 overflow-hidden shrink-0 flex items-center justify-center p-1">
+          <img src="{{ job.image_url }}" alt="Preview" class="w-full h-full object-cover rounded-xl" />
+        </div>
+
+        <div class="min-w-0 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold">Facebook Group</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold font-sans">
+              +{{ job.reward }}৳
+            </span>
+          </div>
+          <h2 class="font-bold text-sm sm:text-base text-gray-900 truncate">{{ job.title }}</h2>
+          <p class="text-[11px] text-gray-500 line-clamp-1">{{ job.caption }}</p>
+        </div>
       </div>
 
-      <h2 class="font-bold text-lg text-gray-900 mb-3">{{ job.title }}</h2>
-
-      <!-- Image + Direct Download -->
-      <div class="relative rounded-2xl overflow-hidden border border-orange-100 bg-orange-50/40 mb-3">
-        <img src="{{ job.image_url }}" alt="Job Image" class="w-full max-h-56 object-contain mx-auto" />
-        <button type="button" onclick="downloadJobImg('{{ job.image_url }}', 'rushearn-job-{{ job.id }}.jpg', this)"
-                class="w-full py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-download"></i> ছবি ডাউনলোড করুন
+      <!-- কাজ করুন বাটন -->
+      <div class="shrink-0 flex items-center justify-end">
+        <button type="button" 
+                onclick="openJobModal('{{ job.id }}', '{{ job.title|escape }}', '{{ job.reward }}', '{{ job.image_url }}', this)"
+                data-caption="{{ job.caption|escape }}"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm shadow-orange-200 transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+          <span>কাজ করুন</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
         </button>
       </div>
-
-      <!-- Caption + One-Click Copy -->
-      <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-bold text-orange-700 uppercase">পোস্ট ক্যাপশন:</span>
-          <button type="button" onclick="copyCaption('cap-{{ job.id }}', this)"
-                  class="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-bold hover:bg-orange-600 transition">
-            <i class="fa-regular fa-copy mr-1"></i> কপি করুন
-          </button>
-        </div>
-        <p id="cap-{{ job.id }}" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed">{{ job.caption }}</p>
-      </div>
-    </div>
-
-    <!-- Screenshot Proof Upload Form -->
-    <form method="POST" action="/job-post/{{ job.id }}" enctype="multipart/form-data" class="space-y-3 pt-3 border-t border-gray-100">
-      <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">পোস্টের স্ক্রিনশট (SS) আপলোড করুন *</label>
-        <input type="file" name="proof_image" accept="image/*" required
-               class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100 border border-gray-200 rounded-xl p-1.5" />
-      </div>
-      <div>
-        <input type="text" name="note" placeholder="গ্রুপের নাম বা পোস্ট লিংক (অপশনাল)"
-               class="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-xs" />
-      </div>
-      <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition">
-        প্রুফ সাবমিট করুন ({{ job.reward }}৳)
-      </button>
-    </form>
-  </div>
-  {% endfor %}
-</div>
-{% else %}
-<div class="bg-white rounded-3xl p-10 text-center border border-orange-100 mb-8">
-  <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
-    <i class="fa-solid fa-hourglass-half"></i>
-  </div>
-  <h3 class="font-bold text-gray-800">এই মুহূর্তে কোনো খালি জব পোস্ট নেই</h3>
-  <p class="text-xs text-gray-500 mt-1">নতুন কাজ অ্যাড হলে বা কোনো স্লট খালি হলে এখানে দেখতে পাবেন।</p>
-</div>
-{% endif %}
-
-<!-- ইউজারের জব পোস্ট সাবমিশন হিস্ট্রি -->
-<div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-xs">
-  <h2 class="font-bold text-gray-900 mb-3 flex items-center gap-2">
-    <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> আপনার জব পোস্ট হিস্ট্রি
-  </h2>
-  {% if history %}
-  <div class="divide-y divide-gray-100">
-    {% for h in history %}
-    <div class="py-3 flex items-center justify-between gap-2">
-      <div>
-        <p class="text-sm font-bold text-gray-800">{{ h.job_posts.title if h.job_posts else 'Job #' ~ h.job_id }}</p>
-        <p class="text-[11px] text-gray-400">রিওয়ার্ড: {{ h.reward_amount }}৳ • {{ h.created_at[:10] }}</p>
-      </div>
-      <span class="px-2.5 py-1 rounded-full text-[11px] font-bold
-        {% if h.status == 'approved' %}bg-emerald-50 text-emerald-600
-        {% elif h.status == 'rejected' %}bg-red-50 text-red-500
-        {% else %}bg-amber-50 text-amber-600{% endif %}">
-        {{ h.status|upper }}
-      </span>
     </div>
     {% endfor %}
   </div>
+
   {% else %}
-  <p class="text-xs text-gray-400 text-center py-6">এখনো কোনো জব পোস্ট সাবমিট করেননি।</p>
+  <div class="bg-white rounded-3xl p-12 text-center border border-orange-100 shadow-2xs">
+    <div class="w-16 h-16 mx-auto rounded-3xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-3xl mb-3">
+      <i class="fa-solid fa-hourglass-half"></i>
+    </div>
+    <h3 class="font-bold text-gray-800 text-base">এই মুহূর্তে কোনো জব পোস্ট নেই</h3>
+    <p class="text-xs text-gray-500 mt-1">নতুন কাজ যুক্ত হলে এখানে দেখতে পাবেন। অন্যান্য কাজগুলো সম্পন্ন করুন।</p>
+    <a href="/work" class="inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">
+      অন্যান্য কাজ দেখুন →
+    </a>
+  </div>
   {% endif %}
+
+  <!-- ২. জব পোস্ট হিস্ট্রি -->
+  {% if history %}
+  <div class="bg-white rounded-3xl p-5 sm:p-6 border border-orange-100 shadow-xs">
+    <h2 class="font-bold text-gray-900 mb-3 text-base flex items-center gap-2">
+      <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> আপনার জব পোস্ট হিস্ট্রি
+    </h2>
+    <div class="divide-y divide-gray-100">
+      {% for h in history %}
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-gray-900 truncate">{{ h.job_posts.title if h.job_posts else 'Job Post' }}</p>
+          <p class="text-[11px] text-gray-500 font-sans mt-0.5">রিওয়ার্ড: {{ h.reward_amount }}৳ • {{ h.created_at[:10] }}</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold font-sans shrink-0
+          {% if h.status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+          {% elif h.status == 'rejected' %}bg-red-50 text-red-600 border border-red-200
+          {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+          {{ h.status|upper }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- ৩. Fullscreen Responsive Modal (সব বিস্তারিত বিবরণ ও সাবমিট ফর্ম) -->
+<div id="jobModal" style="display: none;" onclick="if(event.target===this) closeJobModal()"
+     class="fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-orange-100 job-modal-anim flex flex-col justify-between">
+    
+    <!-- Modal Top Header -->
+    <div class="p-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="min-w-0">
+        <span class="text-[10px] font-bold uppercase text-orange-400">Facebook Job Task</span>
+        <h3 class="font-bold text-sm sm:text-base truncate" id="mJobTitle">Job Details</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold font-sans" id="mJobReward">+0.00৳</span>
+        <button type="button" onclick="closeJobModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-5 sm:p-6 space-y-4">
+
+      <!-- ইমেজ ও ডাইরেক্ট ডাউনলোড অপশন -->
+      <div class="rounded-2xl border border-orange-100 bg-orange-50/40 p-3 space-y-2.5">
+        <div class="rounded-xl overflow-hidden bg-white max-h-72 flex items-center justify-center border border-orange-100">
+          <img id="mJobImg" src="" alt="Job Image" class="w-full h-full object-contain max-h-72" />
+        </div>
+
+        <!-- সরাসরি ডাউনলোড বাটন (কোনো লিংকে যাবে না) -->
+        <button type="button" id="mDownloadBtn" onclick="forceDownloadJobImage()"
+                class="w-full py-2.5 rounded-xl bg-gray-900 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+          <span id="mDownText">সরাসরি ছবি ডাউনলোড করুন</span>
+        </button>
+      </div>
+
+      <!-- ক্যাপশন ও ১-ক্লিক কপি -->
+      <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-orange-800 uppercase flex items-center gap-1">
+            <i class="fa-regular fa-clipboard"></i> পোস্ট ক্যাপশন:
+          </span>
+          <button type="button" id="mCopyBtn" onclick="copyJobCaption()"
+                  class="px-3 py-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+            <i class="fa-regular fa-copy"></i>
+            <span>কপি করুন</span>
+          </button>
+        </div>
+        <div id="mJobCaption" class="text-xs sm:text-sm text-gray-800 whitespace-pre-line leading-relaxed font-sans select-all bg-white p-3 rounded-xl border border-orange-100"></div>
+      </div>
+
+      <!-- নির্দেশনা -->
+      <div class="text-[11px] sm:text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-100">
+        <p class="font-bold text-gray-700">কাজের নিয়ম:</p>
+        <p>১. উপরের বাটন চেপে ছবি ডাউনলোড করুন এবং ক্যাপশনটি কপি করুন।</p>
+        <p>২. যেকোনো বড় Facebook গ্রুপে ছবিটি পোস্ট করে কপি করা লেখাটি ক্যাপশনে দিন।</p>
+        <p>৩. পোস্ট করার পর সেই পোস্টটির স্পষ্ট স্ক্রিনশট (SS) তুলে নিচে জমা দিন।</p>
+      </div>
+
+      <!-- শুধুমাত্র স্ক্রিনশট সাবমিট ফর্ম (কোনো লিংক বা নোট বক্স নেই) -->
+      <form id="mJobForm" method="POST" action="" enctype="multipart/form-data" onsubmit="submitJobProof(this)" class="pt-2 space-y-3">
+        <!-- হিডেন নোট (ব্যাকএন্ড এরর এড়াতে) -->
+        <input type="hidden" name="note" value="FB Group Post Screenshot" />
+
+        <div>
+          <label class="block text-xs font-bold text-gray-800 mb-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-camera text-orange-500"></i> পোস্টের স্ক্রিনশট (SS) আপলোড করুন *
+          </label>
+          <input type="file" name="proof_image" id="mProofFile" accept="image/*" required onchange="previewProof(this)"
+                 class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100 border border-gray-200 rounded-2xl p-1.5 bg-white cursor-pointer" />
+          
+          <!-- প্রিভিউ ছবি -->
+          <div id="mSsPreviewBox" class="hidden mt-2 rounded-xl overflow-hidden border border-orange-100">
+            <img id="mSsPreviewImg" class="max-h-48 rounded-xl object-contain mx-auto" alt="Proof Preview" />
+          </div>
+        </div>
+
+        <button type="submit" id="mSubmitBtn"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-md shadow-orange-200 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>স্ক্রিনশট জমা দিন</span>
+        </button>
+      </form>
+
+    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-  function copyCaption(id, btn) {
-    const text = document.getElementById(id).innerText;
-    navigator.clipboard.writeText(text);
-    const old = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> কপি হয়েছে!';
-    btn.classList.replace('bg-orange-500', 'bg-emerald-500');
-    setTimeout(() => {
-      btn.innerHTML = old;
-      btn.classList.replace('bg-emerald-500', 'bg-orange-500');
-    }, 2000);
+  let currentImgUrl = '';
+  let currentCaptionText = '';
+  let currentJobId = '';
+
+  function openJobModal(id, title, reward, imgUrl, btn) {
+    currentJobId = id;
+    currentImgUrl = imgUrl;
+    currentCaptionText = btn.dataset.caption || '';
+
+    document.getElementById('mJobTitle').innerText = title;
+    document.getElementById('mJobReward').innerText = '+' + reward + '৳';
+    document.getElementById('mJobImg').src = imgUrl;
+    document.getElementById('mJobCaption').innerText = currentCaptionText;
+    document.getElementById('mJobForm').action = '/job-post/' + id;
+
+    // ফাইল ও প্রিভিউ রিসেট
+    document.getElementById('mProofFile').value = '';
+    document.getElementById('mSsPreviewBox').classList.add('hidden');
+    document.getElementById('mSubmitBtn').disabled = false;
+    document.getElementById('mSubmitBtn').innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>স্ক্রিনশট জমা দিন</span>';
+
+    const modal = document.getElementById('jobModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
   }
 
-  async function downloadJobImg(url, filename, btn) {
+  function closeJobModal() {
+    const modal = document.getElementById('jobModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // ১-ক্লিক ক্যাপশন কপি
+  function copyJobCaption() {
+    navigator.clipboard.writeText(currentCaptionText);
+    const btn = document.getElementById('mCopyBtn');
     const old = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ডাউনলোড হচ্ছে...';
-    try {
-      const res = await fetch(url);
-      const blob = await res.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(a.href);
-    } catch (e) {
-      window.open(url, '_blank');
-    } finally {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>কপি হয়েছে ✓</span>';
+    btn.classList.replace('bg-orange-500', 'bg-emerald-600');
+    setTimeout(() => {
       btn.innerHTML = old;
+      btn.classList.replace('bg-emerald-600', 'bg-orange-500');
+    }, 1800);
+  }
+
+  // সরাসরি ডিভাইসে ইমেজ ডাউনলোড (লিংকে রিডাইরেক্ট হবে না)
+  async function forceDownloadJobImage() {
+    if (!currentImgUrl) return;
+    const btn = document.getElementById('mDownloadBtn');
+    const txt = document.getElementById('mDownText');
+    const oldText = txt.innerText;
+
+    txt.innerText = 'ডাউনলোড হচ্ছে...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(currentImgUrl);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `job-post-${currentJobId}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+
+      txt.innerText = 'ডাউনলোড সম্পন্ন ✓';
+      setTimeout(() => {
+        txt.innerText = oldText;
+        btn.disabled = false;
+      }, 2000);
+    } catch (err) {
+      // ক্রস-অরিজিন ফেইল করলে ফলব্যাক ডাউনলোড ট্রাই
+      const a = document.createElement('a');
+      a.href = currentImgUrl;
+      a.download = `job-post-${currentJobId}.jpg`;
+      a.target = '_blank';
+      a.click();
+      txt.innerText = oldText;
+      btn.disabled = false;
     }
+  }
+
+  function previewProof(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('mSsPreviewImg').src = e.target.result;
+        document.getElementById('mSsPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function submitJobProof(form) {
+    const btn = document.getElementById('mSubmitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>স্ক্রিনশট জমা হচ্ছে...</span>';
   }
 </script>
 {% endblock %}
