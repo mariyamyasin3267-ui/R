@@ -9,6 +9,7 @@ from app.db import (
     ADMIN_EMAIL,
     get_current_user,
     get_site_settings,
+    get_cookie_domain,
     render,
     redirect_with_flash,
     set_flash,
@@ -41,7 +42,6 @@ def join_page(request: Request, ref: str = ""):
         return RedirectResponse("/app", status_code=303)
     return render(request, "join.html", {"ref_code": ref})
 
-
 @router.get("/join")
 def join_page(request: Request, ref: str = ""):
     if get_current_user(request):
@@ -57,8 +57,10 @@ def join_submit(
     password: str = Form(...),
     referral_code: str = Form(""),
     device_fingerprint: str = Form(""),
+    lock_token: str = Form(""),
 ):
     import random
+    import secrets
 
     clean_email = email.strip().lower()
     clean_name = name.strip()
@@ -69,25 +71,51 @@ def join_submit(
     if len(password.strip()) < 6:
         return redirect_with_flash("/join", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!", "error")
 
-    # Vercel Proxy থেকে আসল IP নেওয়া
+    # Vercel Proxy থেকে আসল Client IP নেওয়া
     forwarded = request.headers.get("x-forwarded-for", "")
-    client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
+    client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "")
 
-    # ডিভাইস আইডি না এলে IP + User-Agent হ্যাশ ব্যবহার হবে
-    fp = device_fingerprint.strip()
-    if not fp:
-        ua = request.headers.get("user-agent", "unknown")
-        fp = hashlib.sha256(f"{client_ip}:{ua}".encode()).hexdigest()
+    # ৪-লেয়ার Lock Token এবং Device Fingerprint পড়া
+    lock_clean = lock_token.strip() or request.cookies.get("rush_lock_token") or ""
+    device_clean = device_fingerprint.strip() or request.cookies.get("rush_device") or ""
+    if len(device_clean) < 8:
+        ua = request.headers.get("user-agent", "")
+        lang = request.headers.get("accept-language", "")
+        device_clean = hashlib.sha256(f"{ua}|{lang}|{client_ip}".encode()).hexdigest()[:32]
 
-    # ১. ইমেইল ডুপ্লিকেট চেক
+    # ১. Cookie OR 4-Layer Persistent Lock Check (Cookies ডিলিট করলেও ধরবে)
+    if request.cookies.get("rush_registered") == "1" or lock_clean:
+        return redirect_with_flash(
+            "/join",
+            "এই ডিভাইস থেকে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা হয়েছে!",
+            "error",
+        )
+
+    # ২. Combined (Same Device Fingerprint + Same IP) Check
+    # (একই মডেলের ২ জন ভিন্ন জায়গার মানুষের ফোন ক্লাশ করবে না, কিন্তু একই নেটওয়ার্কে Incognito/২য় ব্রাউজার ধরবে)
+    if client_ip:
+        try:
+            same_ip_users = (
+                supabase.table("users")
+                .select("device_fingerprint")
+                .eq("signup_ip", client_ip)
+                .execute()
+                .data or []
+            )
+            if any(u.get("device_fingerprint") == device_clean for u in same_ip_users):
+                return redirect_with_flash(
+                    "/join",
+                    "একই ডিভাইসে একাধিক অ্যাকাউন্ট খোলা অনুমোদিত নয়!",
+                    "error",
+                )
+        except Exception:
+            pass
+
+    # ৩. ইমেইল ডুপ্লিকেট চেক
     if supabase.table("users").select("id").eq("email", clean_email).limit(1).execute().data:
         return redirect_with_flash("/join", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!", "error")
 
-    # ২. এক ডিভাইসে এক অ্যাকাউন্ট চেক
-    if supabase.table("users").select("id").eq("device_fingerprint", fp).limit(1).execute().data:
-        return redirect_with_flash("/join", "একটি ডিভাইসে একটার বেশি অ্যাকাউন্ট খোলা যাবে না!", "error")
-
-    # ৩. রেফারেল কোড চেক (যদি দেওয়া হয়)
+    # ৪. রেফারেল কোড চেক (যদি দেওয়া হয়)
     referrer = None
     if clean_ref:
         ref_res = supabase.table("users").select("id, name").eq("referral_code", clean_ref).limit(1).execute()
@@ -95,12 +123,11 @@ def join_submit(
             return redirect_with_flash("/join", "রেফারেল কোডটি সঠিক নয়!", "error")
         referrer = ref_res.data[0]
 
-    # ৪. ইউনিক ৮-অক্ষরের রেফারেল কোড তৈরি
+    # ৫. ইউনিক ৮-অক্ষরের রেফারেল কোড এবং ৬-ডিজিট UID তৈরি
     my_ref_code = generate_referral_code()
     while supabase.table("users").select("id").eq("referral_code", my_ref_code).limit(1).execute().data:
         my_ref_code = generate_referral_code()
 
-    # ৫. ইউনিক ৬-ডিজিটের UID তৈরি
     my_uid = random.randint(100000, 999999)
     while supabase.table("users").select("id").eq("uid_number", my_uid).limit(1).execute().data:
         my_uid = random.randint(100000, 999999)
@@ -109,25 +136,42 @@ def join_submit(
     referred_bonus = float(settings.get("referred_user_bonus", 10.0)) if referrer else 0.0
     referrer_bonus = float(settings.get("referrer_bonus", 5.0))
     role = "admin" if (ADMIN_EMAIL and clean_email == ADMIN_EMAIL) else "user"
+    new_lock_token = secrets.token_hex(16)
 
-    # ৬. নতুন ইউজার ইনসার্ট করা
-    new_user_res = supabase.table("users").insert({
+    user_payload = {
         "name": clean_name,
         "email": clean_email,
         "password_hash": hash_password(password.strip()),
         "role": role,
-        "device_fingerprint": fp,
-        "signup_ip": client_ip,
+        "device_fingerprint": device_clean,
+        "signup_ip": client_ip or None,
+        "lock_token": new_lock_token,
         "balance": referred_bonus,
         "total_earned": referred_bonus,
         "referral_code": my_ref_code,
         "uid_number": my_uid,
         "referred_by": referrer["id"] if referrer else None,
-    }).execute()
+    }
+
+    try:
+        new_user_res = supabase.table("users").insert(user_payload).execute()
+    except Exception:
+        user_payload.pop("lock_token", None)
+        try:
+            new_user_res = supabase.table("users").insert(user_payload).execute()
+        except Exception:
+            return redirect_with_flash(
+                "/join",
+                "অ্যাকাউন্ট তৈরি করা যায়নি! একই ডিভাইসে আগে থেকেই অ্যাকাউন্ট থাকতে পারে।",
+                "error",
+            )
+
+    if not new_user_res.data:
+        return redirect_with_flash("/join", "সার্ভার ত্রুটি! দয়া করে আবার চেষ্টা করুন।", "error")
 
     new_user = new_user_res.data[0]
 
-    # ৭. রেফারেল বোনাস ও কমিশন লগ (১০৳ নতুন ইউজার, ৫৳ যে রেফার করেছে)
+    # ৬. রেফারেল বোনাস ও কমিশন লগ (১০৳ নতুন ইউজার, ৫৳ যে রেফার করেছে)
     if referrer:
         supabase.table("referral_commissions").insert({
             "referrer_id": referrer["id"],
@@ -156,10 +200,16 @@ def join_submit(
             "amount": referrer_bonus,
         }).execute()
 
-    # ৮. অটো-লগইন কুকি ও ড্যাশবোর্ডে রিডাইরেক্ট
+    # ৭. Auth কুকি + ৫ বছরের Persistent Lock Cookies (rushearn.online ও www.rushearn.online দুই জায়গায় কাজ করবে)
+    cookie_dom = get_cookie_domain(request)
     token = create_jwt({"sub": new_user["id"]})
+
     resp = RedirectResponse("/app", status_code=303)
-    resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
+    resp.set_cookie("rush_token", token, max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax", domain=cookie_dom)
+    resp.set_cookie("rush_device", device_clean, max_age=60 * 60 * 24 * 365 * 5, samesite="lax", domain=cookie_dom)
+    resp.set_cookie("rush_registered", "1", max_age=60 * 60 * 24 * 365 * 5, samesite="lax", domain=cookie_dom)
+    resp.set_cookie("rush_lock_token", new_lock_token, max_age=60 * 60 * 24 * 365 * 5, samesite="lax", domain=cookie_dom)
+
     msg = f"স্বাগতম {clean_name}! রেফার বোনাস {referred_bonus}৳ যুক্ত হয়েছে।" if referrer else f"স্বাগতম {clean_name}! অ্যাকাউন্ট তৈরি সফল হয়েছে।"
     return set_flash(resp, msg, "success")
     
