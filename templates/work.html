@@ -1,233 +1,168 @@
 {% extends "base.html" %}
-{% block title %}সকল কাজ — RushEarn{% endblock %}
+{% block title %}টাস্ক মার্কেটপ্লেস — RushEarn{% endblock %}
 
 {% block content %}
 <style>
-  @keyframes workFadeUp {
+  @keyframes tkFadeUp {
     0% { opacity: 0; transform: translateY(12px); }
     100% { opacity: 1; transform: translateY(0); }
   }
-  .w-anim { animation: workFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .tk-anim { animation: tkFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
 </style>
 
-<div class="max-w-5xl mx-auto py-2 space-y-6">
+<div class="max-w-5xl mx-auto py-2 space-y-5 pb-8">
 
-  <!-- হেডার -->
-  <div class="flex flex-wrap items-center justify-between gap-3 w-anim">
+  <!-- হেডার ও কুইক লিংক -->
+  <div class="tk-anim flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-bolt text-orange-500"></i> কাজের মাধ্যমসমূহ
-      </h1>
-      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">আপনার পছন্দের কাজ বেছে নিয়ে প্রতিদিন আয় করুন</p>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-1.5">
+        <i class="fa-solid fa-bolt text-orange-500"></i> ইনস্ট্যান্ট টাস্ক মার্কেট
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">সহজ কাজ করে আয় করুন</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">পছন্দের টাস্ক ওপেন করে নিয়ম দেখে সম্পন্ন করুন এবং প্রুফ জমা দিন</p>
     </div>
-    <a href="/task" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition">
-      সব টাস্ক দেখুন →
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/job-post" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition">
+        <i class="fa-solid fa-share-nodes mr-1"></i> FB জব পোস্ট
+      </a>
+      <a href="/specail" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">
+        <i class="fa-solid fa-star mr-1 text-amber-500"></i> Special Task
+      </a>
+    </div>
+  </div>
+
+  <!-- ইউজার যেন সহজে বোঝে: ৩টি সহজ ধাপের মিনি গাইড -->
+  <div class="tk-anim grid grid-cols-3 gap-2 sm:gap-3 bg-white p-3 sm:p-3.5 rounded-2xl border border-orange-100 shadow-2xs text-center font-sans">
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700">
+      <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-[10px]">1</span>
+      <span>কাজ ওপেন করুন</span>
+    </div>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold text-gray-700 border-x border-orange-100">
+      <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-[10px]">2</span>
+      <span>নিয়ম দেখে কাজ করুন</span>
+    </div>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-700">
+      <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px]">3</span>
+      <span>SS / টাইপ জমা দিন</span>
+    </div>
+  </div>
+
+  <!-- ক্যাটাগরি ফিল্টার পিলস -->
+  <div class="tk-anim flex flex-wrap items-center gap-2">
+    <a href="/task?category=all"
+       class="px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5
+       {% if active_category == 'all' %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-200{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
+      <i class="fa-solid fa-border-all"></i> সব টাস্ক
+    </a>
+    <a href="/task?category=micro_task"
+       class="px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5
+       {% if active_category == 'micro_task' %}bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-200{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-orange-50{% endif %}">
+      <i class="fa-solid fa-list-check"></i> মাইক্রো টাস্ক
+    </a>
+    <a href="/task?category=typing_task"
+       class="px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5
+       {% if active_category == 'typing_task' %}bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-purple-50{% endif %}">
+      <i class="fa-solid fa-keyboard"></i> টাইপিং টাস্ক
+    </a>
+    <a href="/task?category=google_map_review"
+       class="px-4 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-1.5
+       {% if active_category == 'google_map_review' %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm{% else %}bg-white border border-orange-100 text-gray-600 hover:bg-emerald-50{% endif %}">
+      <i class="fa-solid fa-map-location-dot"></i> Google Map রিভিউ
     </a>
   </div>
 
-  <!-- ১. First: Short CTA — ভিডিও দেখুন (/video) -->
-  <a href="/video" class="w-anim block bg-white hover:bg-orange-50/40 rounded-2xl p-3.5 sm:p-4 border border-orange-200/80 shadow-2xs flex items-center justify-between gap-3 transition group">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0 group-hover:scale-105 transition">
-        <i class="fa-solid fa-play"></i>
-      </div>
-      <div class="min-w-0">
-        <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">কাজ কীভাবে করবেন? ভিডিও গাইড দেখুন</p>
-        <p class="text-[11px] text-gray-500 truncate">সহজ টিউটোরিয়াল ও রিলস দেখে কাজ শুরু করুন</p>
-      </div>
-    </div>
-    <span class="px-3.5 py-1.5 rounded-xl bg-orange-50 text-orange-600 text-xs font-bold shrink-0 group-hover:bg-orange-500 group-hover:text-white transition">
-      ভিডিও দেখুন →
-    </span>
-  </a>
+  <!-- Task Grid (সুন্দর ও স্পষ্ট কার্ড গ্রিড) -->
+  {% if tasks %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for t in tasks %}
+    {% set my_status = sub_map.get(t.id) %}
+    {% set is_full = (t.max_slots and t.completed_slots >= t.max_slots) %}
 
-  <!-- ২. All Task Grid (সব কাজ) -->
-  <section class="w-anim">
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-layer-group text-orange-500"></i> সকল সাধারণ কাজ (All Tasks)
-      </h2>
-    </div>
-
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <!-- মাইক্রো টাস্ক -->
-      <a href="/task?category=micro_task" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-orange-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-solid fa-list-check"></i>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-gray-900">মাইক্রো টাস্ক</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">HOT</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">ওয়েবসাইট ভিজিট, ফলো বা সহজ সাইনআপ করে আয় করুন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-orange-600">কাজ দেখুন →</span>
-        </div>
-      </a>
-
-      <!-- FB গ্রুপ জব পোস্ট -->
-      <a href="/job-post" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-indigo-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-solid fa-share-nodes"></i>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-gray-900">FB গ্রুপ জব পোস্ট</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">NEW</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">ছবি ডাউনলোড ও ক্যাপশন কপি করে গ্রুপে পোস্ট করে SS দিন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-indigo-600">পোস্ট করুন →</span>
-        </div>
-      </a>
-
-      <!-- YouTube ভিডিও ভিউ -->
-      <a href="/youtube" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-red-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-500 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-brands fa-youtube"></i>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-gray-900">YouTube ভিডিও</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-500">40s Instant</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">এম্বেডেড ভিডিও ৪০ সেকেন্ড দেখেই সাথে সাথে ক্লেইম করুন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-red-500">ভিডিও দেখুন →</span>
-        </div>
-      </a>
-
-      <!-- টাইপিং টাস্ক -->
-      <a href="/task?category=typing_task" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-purple-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-solid fa-keyboard"></i>
-        </div>
-        <div class="flex-1">
-          <h3 class="font-bold text-gray-900">টাইপিং টাস্ক</h3>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">দেওয়া টেক্সট সঠিকভাবে টাইপ ও সাবমিট করে ইনকাম করুন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-purple-600">কাজ দেখুন →</span>
-        </div>
-      </a>
-
-      <!-- Google Map রিভিউ -->
-      <a href="/task?category=google_map_review" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-emerald-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-solid fa-map-location-dot"></i>
-        </div>
-        <div class="flex-1">
-          <h3 class="font-bold text-gray-900">Google Map রিভিউ</h3>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">লোকেশনে ৫-স্টার রিভিউ দিয়ে স্ক্রিনশট সাবমিট করুন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-emerald-600">কাজ দেখুন →</span>
-        </div>
-      </a>
-
-      <!-- Gmail সেল -->
-      <a href="/gmail-sell" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-amber-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-solid fa-envelope"></i>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-gray-900">Gmail সেল</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">{{ settings.gmail_rate|int }}৳+</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">ফ্রেশ Gmail অ্যাকাউন্ট সাবমিট করে ভালো রেট পান।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-amber-600">সাবমিট করুন →</span>
-        </div>
-      </a>
-
-      <!-- Facebook আইডি সেল -->
-      <a href="/fb-sell" class="bg-white p-5 rounded-3xl border border-orange-100 hover:border-blue-300 shadow-2xs hover:shadow-md transition flex items-start gap-4 group">
-        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition">
-          <i class="fa-brands fa-facebook"></i>
-        </div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-gray-900">Facebook আইডি সেল</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">{{ settings.fb_rate|int }}৳+</span>
-          </div>
-          <p class="text-xs text-gray-500 mt-1 leading-relaxed">আপনার Facebook অ্যাকাউন্টের তথ্য দিয়ে সেল করুন।</p>
-          <span class="inline-block mt-2.5 text-xs font-bold text-blue-600">সাবমিট করুন →</span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- ৩. Special Task Card (/specail) -->
-  <section class="w-anim">
-    <a href="/specail" class="block bg-gradient-to-r from-amber-50 via-white to-orange-50 rounded-3xl p-5 sm:p-6 border border-amber-300/80 shadow-sm hover:shadow-md transition group">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-orange-200 group-hover:scale-105 transition">
-            <i class="fa-solid fa-star"></i>
-          </div>
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase mb-1">
-              VIP EXCLUSIVE • HIGH RATE EASY TASKS
-            </span>
-            <h2 class="text-lg sm:text-xl font-bold text-gray-900">Special Task সেকশন (১২+ সহজ ক্যাটাগরি)</h2>
-            <p class="text-xs text-gray-600 mt-0.5">
-              যাদের <b>VIP Boost প্যাক</b> আছে অথবা যারা <b>৩ বারের বেশি Withdraw</b> করেছেন, তাদের জন্য হাই-রেট স্পেশাল কাজ!
-            </p>
-          </div>
-        </div>
-        <span class="shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs text-center shadow-sm">
-          Special Task দেখুন →
-        </span>
-      </div>
-    </a>
-  </section>
-
-  <!-- ৪. VIP Boost নিন CTA (নোটসহ) -->
-  <section class="w-anim">
-    <div class="bg-gradient-to-br from-gray-900 via-gray-900 to-orange-950 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
-      <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-orange-500/20 pointer-events-none"></div>
-      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div class="space-y-2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-bold">
-            <i class="fa-solid fa-crown text-amber-400"></i> VIP Boost প্যাকেজ
+    <div style="animation-delay: {{ loop.index0 * 40 }}ms;"
+         class="tk-anim bg-white rounded-3xl p-5 border border-orange-100 shadow-2xs hover:shadow-md hover:border-orange-300 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
+      <div>
+        <!-- টপ ব্যাজ ও রেট -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          {% if t.category == 'typing_task' %}
+          <span class="px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-100 text-[11px] font-bold flex items-center gap-1">
+            <i class="fa-solid fa-keyboard text-purple-500"></i> টাইপিং টাস্ক
           </span>
-          <h3 class="text-lg sm:text-xl font-bold">VIP Boost নিন — রেফার ছাড়াই Withdraw &amp; ডেইলি ক্লেইম!</h3>
-          <div class="p-3 rounded-2xl bg-white/10 border border-white/15 text-xs text-orange-100 leading-relaxed flex items-start gap-2">
-            <i class="fa-solid fa-circle-info text-amber-400 mt-0.5 shrink-0"></i>
-            <span><b>নোট:</b> আপনি এটি নেওয়া ছাড়াই বিনামূল্যে কাজ করে কোনো ডিপোজিট ছাড়া টাকা তুলতে পারবেন।</span>
-          </div>
+          {% elif t.category == 'google_map_review' %}
+          <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-bold flex items-center gap-1">
+            <i class="fa-solid fa-map-pin text-emerald-500"></i> Map রিভিউ
+          </span>
+          {% else %}
+          <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 border border-orange-100 text-[11px] font-bold flex items-center gap-1">
+            <i class="fa-solid fa-bolt text-orange-500"></i> মাইক্রো টাস্ক
+          </span>
+          {% endif %}
+
+          <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold font-sans">
+            +{{ "%.2f"|format(t.rate) }}৳
+          </span>
         </div>
-        <a href="/boost" class="shrink-0 px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg text-center transition">
-          VIP Boost নিন →
-        </a>
+
+        <!-- টাইটেল ও সংক্ষিপ্ত বিবরণ -->
+        <h2 class="font-bold text-gray-900 text-base leading-snug mb-1.5 group-hover:text-orange-600 transition">
+          {{ t.title }}
+        </h2>
+        <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-3">
+          {{ t.description }}
+        </p>
+
+        <!-- কাজের ধরন অনুযায়ী সহজ প্রুফ ইন্ডিকেটর -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-100 text-[11px] font-semibold text-gray-600 mb-4">
+          {% if t.category == 'typing_task' %}
+            <i class="fa-solid fa-font text-purple-500"></i> প্রুফ: ছবি দেখে টেক্সট টাইপ
+          {% else %}
+            <i class="fa-solid fa-camera text-orange-500"></i> প্রুফ: স্ক্রিনশট (SS) আপলোড
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- কার্ডের নিচের অংশ: স্লট ও অ্যাকশন বাটন -->
+      <div class="pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2 font-sans">
+        <span class="text-[11px] font-semibold text-gray-400">
+          {% if t.max_slots %}
+            স্লট: <b class="text-gray-700">{{ t.completed_slots }}</b>/{{ t.max_slots }}
+          {% else %}
+            <i class="fa-solid fa-infinity text-orange-400 mr-1"></i>ওপেন টাস্ক
+          {% endif %}
+        </span>
+
+        {% if my_status %}
+          <a href="/task/{{ t.id }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1
+            {% if my_status == 'approved' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+            {% elif my_status == 'rejected' %}bg-red-50 text-red-600 border border-red-200
+            {% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+            <span>{{ my_status|upper }}</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        {% elif is_full %}
+          <span class="px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-400 text-xs font-bold">স্লট পূর্ণ</span>
+        {% else %}
+          <a href="/task/{{ t.id }}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white text-xs font-bold shadow-xs shadow-orange-200 transition flex items-center gap-1">
+            <span>কাজ করুন</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        {% endif %}
       </div>
     </div>
-  </section>
-
-  <!-- ৫. Telegram Channel & Help -->
-  <section class="w-anim grid sm:grid-cols-2 gap-4 pb-4">
-    <a href="{{ settings.telegram_channel }}" target="_blank" rel="noopener noreferrer"
-       class="bg-white rounded-3xl p-5 border border-sky-100 shadow-2xs hover:shadow-md hover:border-sky-300 transition flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl shrink-0">
-          <i class="fa-brands fa-telegram"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-gray-900 text-sm sm:text-base">অফিসিয়াল টেলিগ্রাম চ্যানেল</h3>
-          <p class="text-xs text-gray-500">পেমেন্ট প্রুফ ও নতুন কাজের আপডেট পান</p>
-        </div>
-      </div>
-      <i class="fa-solid fa-arrow-up-right-from-square text-sky-500 text-sm"></i>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white rounded-3xl p-12 text-center border border-orange-100 shadow-2xs">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-orange-400 flex items-center justify-center text-2xl mb-3">
+      <i class="fa-solid fa-hourglass-half"></i>
+    </div>
+    <h3 class="font-bold text-gray-800 text-base">এই ক্যাটাগরিতে এখন কোনো কাজ নেই</h3>
+    <p class="text-xs text-gray-500 mt-1">অন্যান্য ক্যাটাগরি বা কাজগুলো দেখতে নিচের বাটনে ক্লিক করুন।</p>
+    <a href="/work" class="inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">
+      সব কাজ দেখুন →
     </a>
-
-    <a href="/help"
-       class="bg-white rounded-3xl p-5 border border-orange-100 shadow-2xs hover:shadow-md hover:border-orange-300 transition flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl shrink-0">
-          <i class="fa-solid fa-circle-question"></i>
-        </div>
-        <div>
-          <h3 class="font-bold text-gray-900 text-sm sm:text-base">হেল্প, FAQ ও লাইভ সাপোর্ট</h3>
-          <p class="text-xs text-gray-500">যেকোনো প্রশ্ন বা সাহায্য পেতে এখানে যান</p>
-        </div>
-      </div>
-      <i class="fa-solid fa-arrow-right text-orange-500 text-sm"></i>
-    </a>
-  </section>
+  </div>
+  {% endif %}
 
 </div>
 {% endblock %}
