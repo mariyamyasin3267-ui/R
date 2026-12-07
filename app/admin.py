@@ -624,7 +624,13 @@ def admin_withdrawal_page(request: Request, page: int = 1, status: str = "all"):
 
 
 @admin_router.post("/admin/withdraw/{w_id}/{action}")
-def admin_withdraw_action(request: Request, w_id: str, action: str):
+async def admin_withdraw_action(
+    request: Request,
+    w_id: str,
+    action: str,
+    proof_url_direct: str = Form(""),
+    proof_image: UploadFile = File(None),
+):
     if not require_admin(request):
         return RedirectResponse("/app", status_code=303)
 
@@ -637,7 +643,27 @@ def admin_withdraw_action(request: Request, w_id: str, action: str):
     now_iso = datetime.now(timezone.utc).isoformat()
 
     if action == "approve":
-        supabase.table("withdrawals").update({"status": "approved", "processed_at": now_iso}).eq("id", w_id).execute()
+        final_proof_url = proof_url_direct.strip()
+        if proof_image and proof_image.filename:
+            img_bytes = await proof_image.read()
+            if len(img_bytes) > 0:
+                up = await upload_to_imgbb(img_bytes)
+                if up.get("url"):
+                    final_proof_url = up["url"]
+
+        update_payload = {
+            "status": "approved",
+            "processed_at": now_iso,
+        }
+        if final_proof_url:
+            update_payload["proof_image_url"] = final_proof_url
+
+        try:
+            supabase.table("withdrawals").update(update_payload).eq("id", w_id).execute()
+        except Exception:
+            update_payload.pop("proof_image_url", None)
+            supabase.table("withdrawals").update(update_payload).eq("id", w_id).execute()
+
         u_res = supabase.table("users").select("referred_by, total_withdrawn, name").eq("id", w["user_id"]).limit(1).execute()
         if u_res.data:
             u = u_res.data[0]
@@ -663,13 +689,14 @@ def admin_withdraw_action(request: Request, w_id: str, action: str):
                         "withdrawal_id": w_id,
                     }).execute()
 
-        return redirect_with_flash("/withdrawal", "উইথড্র অ্যাপ্রুভ ও ১০% রেফার কমিশন যুক্ত হয়েছে!", "success")
+        msg = "উইথড্র অ্যাপ্রুভ ও পেমেন্ট প্রুফ যুক্ত হয়েছে!" if final_proof_url else "উইথড্র অ্যাপ্রুভ ও ১০% রেফার কমিশন যুক্ত হয়েছে!"
+        return redirect_with_flash("/withdrawal", msg, "success")
+
     else:
         supabase.table("withdrawals").update({"status": "rejected", "processed_at": now_iso}).eq("id", w_id).execute()
         update_user_balance(w["user_id"], amt, "admin_adjust", "উইথড্র রিজেক্ট হওয়ায় ব্যালেন্স রিফান্ড", ref_id=w_id, is_earned=False)
         return redirect_with_flash("/withdrawal", "উইথড্র রিজেক্ট ও হাইড করা হয়েছে (ব্যালেন্স রিফান্ড সম্পন্ন)।", "success")
-
-
+        
 # ========================
 # ৪. Pending Gmail Sell (/admin/gmail)
 #    Instant Copy, Reject করলে আর দেখাবে না
