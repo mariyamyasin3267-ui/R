@@ -17,7 +17,6 @@
   }
   .td-anim-1 { animation: tdFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .td-anim-2 { animation: tdFadeUp 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both; }
-  .td-anim-3 { animation: tdFadeUp 0.54s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
   .td-zoom-anim { animation: tdZoomIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .shimmer-btn { position: relative; overflow: hidden; }
   .shimmer-btn::after {
@@ -31,25 +30,12 @@
 
 <div class="max-w-2xl mx-auto py-2 space-y-5 pb-8">
 
-  <!-- ১. টপ মিনিমাল বার (Back + Task ID & Slots) -->
-  <div class="td-anim-1 flex items-center justify-between gap-3">
-    <a href="/task" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white hover:bg-orange-50 border border-orange-100 text-xs font-bold text-gray-700 hover:text-orange-600 shadow-2xs transition">
+  <!-- ১. টপ ব্যাক বাটন (Task # ও Open ব্যাজ রিমুভ করা হয়েছে) -->
+  <div class="td-anim-1 flex items-center justify-between">
+    <a href="/task" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white hover:bg-orange-50 border border-orange-100 text-xs font-bold text-gray-700 hover:text-orange-600 shadow-2xs transition">
       <i class="fa-solid fa-arrow-left text-orange-500"></i>
       <span>সব টাস্ক</span>
     </a>
-
-    <div class="flex items-center gap-2 font-sans">
-      <span class="px-3 py-1.5 rounded-xl bg-white border border-orange-100 text-[11px] font-bold text-gray-500 shadow-2xs">
-        Task #{{ task.id }}
-      </span>
-      <span class="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-700">
-        {% if task.max_slots %}
-          {{ task.completed_slots }} / {{ task.max_slots }} Slots
-        {% else %}
-          <i class="fa-solid fa-infinity mr-1"></i> Open
-        {% endif %}
-      </span>
-    </div>
   </div>
 
   <!-- ২. মেইন টাস্ক হিরো ও নির্দেশনা কার্ড -->
@@ -150,7 +136,7 @@
     </div>
   </div>
 
-  <!-- ৩. সাবমিশন সেকশন (আগে সাবমিট করা থাকলে স্ট্যাটাস, নাহলে ফর্ম) -->
+  <!-- ৩. সাবমিশন সেকশন -->
   {% if submission %}
   <div class="td-anim-2 bg-white rounded-[28px] p-6 border border-orange-100 shadow-sm space-y-4">
     <div class="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
@@ -189,6 +175,7 @@
            class="max-h-64 rounded-2xl border border-orange-100 object-cover shadow-xs cursor-zoom-in hover:opacity-95 transition" />
     </div>
     {% elif submission.is_dummy_proof %}
+    <!-- ImgBB ফেইল হলেও ইউজার একদম স্বাভাবিক সাকসেস মেসেজই দেখবে -->
     <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-700 font-semibold flex items-center gap-2">
       <i class="fa-solid fa-circle-check text-base"></i>
       <span>আপনার স্ক্রিনশট সফলভাবে জমা হয়েছে এবং রিভিউয়ের জন্য সংরক্ষিত আছে।</span>
@@ -216,7 +203,7 @@
   </div>
 
   {% else %}
-  <!-- প্রুফ সাবমিশন ফর্ম (Typing = Only Text | Others = Only Screenshot) -->
+  <!-- প্রুফ সাবমিশন ফর্ম -->
   <div class="td-anim-2 bg-white rounded-[28px] p-5 sm:p-7 border border-orange-100 shadow-sm">
     <div class="flex items-center gap-3 pb-4 border-b border-gray-100 mb-5">
       <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-base shadow-xs shrink-0">
@@ -232,10 +219,10 @@
       </div>
     </div>
 
-    <form method="POST" action="/task/{{ task.id }}" enctype="multipart/form-data" onsubmit="disableSubmit(this)" class="space-y-4">
+    <form method="POST" action="/task/{{ task.id }}" id="taskSubmitForm" enctype="multipart/form-data" onsubmit="disableSubmit(this)" class="space-y-4">
 
       {% if task.category == 'typing_task' %}
-      <!-- ১. টাইপিং টাস্ক: শুধুমাত্র টেক্সট বক্স + Live Counter -->
+      <!-- ১. টাইপিং টাস্ক: শুধুমাত্র টেক্সট বক্স -->
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <label class="text-xs font-bold text-gray-700">ছবিতে যা লেখা আছে হুবহু টাইপ করুন *</label>
@@ -247,10 +234,10 @@
       </div>
 
       {% else %}
-      <!-- ২. অন্যান্য সকল টাস্ক: আধুনিক Dropzone স্ক্রিনশট আপলোড -->
+      <!-- ২. অন্যান্য সকল টাস্ক: অটো-কম্প্রেসড স্ক্রিনশট আপলোড -->
       <div>
         <label class="block text-xs font-bold text-gray-700 mb-2">কাজের স্ক্রিনশট (SS) সিলেক্ট করুন *</label>
-        <input type="file" name="proof_image" id="proofFileInput" accept="image/*" required onchange="previewProofSS(this)" class="hidden" />
+        <input type="file" name="proof_image" id="proofFileInput" accept="image/*" required onchange="compressAndPreviewSS(this)" class="hidden" />
 
         <!-- Dropzone Trigger Box -->
         <div id="uploadDropzone" onclick="document.getElementById('proofFileInput').click()"
@@ -265,9 +252,9 @@
         <!-- Live SS Preview Card -->
         <div id="ssPreviewContainer" class="hidden space-y-2.5 bg-orange-50/50 p-3.5 rounded-3xl border border-orange-200">
           <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+            <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5 font-sans">
               <i class="fa-solid fa-circle-check"></i>
-              <span id="ssFileName" class="truncate max-w-[200px]">Screenshot Selected</span>
+              <span id="ssFileName" class="truncate max-w-[200px]">Screenshot Ready</span>
             </span>
             <button type="button" onclick="document.getElementById('proofFileInput').click()"
                     class="px-3 py-1 rounded-xl bg-white hover:bg-orange-500 text-orange-600 hover:text-white border border-orange-200 text-[11px] font-bold transition cursor-pointer">
@@ -284,7 +271,7 @@
       <button type="submit" id="submitBtn"
               class="shimmer-btn w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-orange-200 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer font-sans">
         <i class="fa-solid fa-paper-plane"></i>
-        <span>
+        <span id="submitBtnLabel">
           {% if task.category == 'typing_task' %}টাইপিং সাবমিট করুন{% else %}স্ক্রিনশট সাবমিট করুন{% endif %} (+{{ "%.2f"|format(task.rate) }}৳)
         </span>
       </button>
@@ -319,22 +306,70 @@
     }
   }
 
-  function previewProofSS(input) {
+  // ইমেজকে একদম ছোট সাইজে (সর্বোচ্চ 720px, JPEG 45% quality) কম্প্রেস করে ইনপুটে সেট করা
+  function compressAndPreviewSS(input) {
+    if (!input.files || !input.files[0]) return;
+    const rawFile = input.files[0];
+
     const dropzone = document.getElementById('uploadDropzone');
     const container = document.getElementById('ssPreviewContainer');
     const preview = document.getElementById('ssPreviewImg');
     const fileName = document.getElementById('ssFileName');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitLbl = document.getElementById('submitBtnLabel');
+    const origBtnText = submitLbl ? submitLbl.innerText : '';
 
-    if (input.files && input.files[0]) {
-      if (fileName) fileName.innerText = input.files[0].name;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        preview.src = e.target.result;
-        if (dropzone) dropzone.classList.add('hidden');
-        container.classList.remove('hidden');
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLbl) submitLbl.innerText = 'ছবি অপটিমাইজ হচ্ছে...';
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const MAX_DIM = 720;
+        let w = img.width;
+        let h = img.height;
+
+        if (w > h && w > MAX_DIM) {
+          h = Math.round((h * MAX_DIM) / w);
+          w = MAX_DIM;
+        } else if (h >= w && h > MAX_DIM) {
+          w = Math.round((w * MAX_DIM) / h);
+          h = MAX_DIM;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            try {
+              const tinyFile = new File([blob], 'proof.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+              const dt = new DataTransfer();
+              dt.items.add(tinyFile);
+              input.files = dt.files;
+
+              const kb = Math.max(1, Math.round(blob.size / 1024));
+              if (fileName) fileName.innerText = `Ready (${kb} KB)`;
+            } catch (err) {
+              if (fileName) fileName.innerText = rawFile.name;
+            }
+          }
+
+          preview.src = canvas.toDataURL('image/jpeg', 0.45);
+          if (dropzone) dropzone.classList.add('hidden');
+          container.classList.remove('hidden');
+
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLbl) submitLbl.innerText = origBtnText;
+        }, 'image/jpeg', 0.45);
       };
-      reader.readAsDataURL(input.files[0]);
-    }
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(rawFile);
   }
 
   function openZoomModal(src) {
@@ -353,7 +388,7 @@
   function disableSubmit(form) {
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>প্রুফ জমা হচ্ছে...</span>';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>সাবমিট হচ্ছে...</span>';
   }
 </script>
 {% endblock %}
