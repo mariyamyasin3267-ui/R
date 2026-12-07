@@ -793,7 +793,7 @@ async def task_submit(
         "status": "pending",
     }).execute()
 
-    return redirect_with_flash(f"/task/{task_id}", "প্রুফ সফলভাবে সাবমিট হয়েছে! রিভিউয়ের পর টাকা যোগ হবে।", "success")
+    return redirect_with_flash(f"/task", "প্রুফ সফলভাবে সাবমিট হয়েছে! রিভিউয়ের পর টাকা যোগ হবে।", "success")
     
 # ========================
 # ৪. YouTube Video View (Embed + 40s Timer + Hide Claimed)
