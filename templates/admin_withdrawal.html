@@ -13,7 +13,7 @@
       <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
         <i class="fa-solid fa-money-bill-transfer text-emerald-600"></i> উইথড্র রিকোয়েস্ট সমূহ
       </h1>
-      <p class="text-xs text-gray-500 mt-0.5">Reject করা রিকোয়েস্টগুলো হাইড থাকে এবং ইউজারের মোট Reject সংখ্যা পাশে দেখা যায়</p>
+      <p class="text-xs text-gray-500 mt-0.5">Approve বাটনে ক্লিক করে পেমেন্ট স্ক্রিনশট প্রুফ অ্যাটাচ করতে পারবেন</p>
     </div>
 
     <div class="flex flex-wrap gap-1.5 text-xs font-bold font-sans">
@@ -35,7 +35,7 @@
     <div class="divide-y divide-gray-100">
       {% for w in withdrawals %}
       <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-orange-50/20 transition">
-        
+
         <div class="flex items-start gap-3 min-w-0">
           <!-- Method Official Logo -->
           <div class="w-11 h-11 rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
@@ -51,7 +51,6 @@
           </div>
 
           <div class="space-y-1 min-w-0">
-            <!-- User Name, UID, VIP & Reject Count -->
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-sm text-gray-900">{{ w.users.name if w.users else 'User' }}</span>
               {% if w.users and w.users.uid_number %}
@@ -64,13 +63,11 @@
               </span>
               {% endif %}
 
-              <!-- ওই আইডিতে আগে কতবার Reject হয়েছে -->
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-sans {% if w.user_reject_count > 0 %}bg-red-50 text-red-600 border border-red-200{% else %}bg-gray-100 text-gray-500{% endif %}">
                 আগে Reject: {{ w.user_reject_count }} বার
               </span>
             </div>
 
-            <!-- Method & Number + Copy Button -->
             <div class="text-xs sm:text-sm font-bold text-gray-800 uppercase flex items-center gap-2 flex-wrap font-sans">
               <span class="text-orange-600">{{ w.method }}</span> •
               <span class="select-all font-mono text-gray-900">{{ w.account_number }}</span>
@@ -80,23 +77,29 @@
               </button>
             </div>
 
-            <!-- Amount & Meta Info -->
             <p class="text-[11px] text-gray-500 font-sans">
               পরিমাণ: <b class="text-emerald-700 text-sm">{{ "%.2f"|format(w.amount) }}৳</b>
               {% if w.users and w.users.email %} • {{ w.users.email }}{% endif %}
               • {{ w.created_at[:16].replace('T', ' ') }}
             </p>
+
+            {% if w.proof_image_url %}
+            <a href="{{ w.proof_image_url }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 hover:underline mt-0.5">
+              <i class="fa-solid fa-image"></i> অ্যাটাচড পেমেন্ট প্রুফ দেখুন ↗
+            </a>
+            {% endif %}
           </div>
         </div>
 
-        <!-- Approve / Reject Actions -->
+        <!-- Approve (With Proof Modal) / Reject Actions -->
         <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
           {% if w.status == 'pending' %}
-          <form method="POST" action="/admin/withdraw/{{ w.id }}/approve">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-              Approve (PAID)
-            </button>
-          </form>
+          <button type="button"
+                  onclick="openApproveModal('{{ w.id }}', '{{ w.users.name|e if w.users else 'User' }}', '{{ w.method|upper }}', '{{ w.account_number }}', '{{ '%.2f'|format(w.amount) }}')"
+                  class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+            Approve (PAID)
+          </button>
+
           <form method="POST" action="/admin/withdraw/{{ w.id }}/reject" onsubmit="return confirm('রিজেক্ট করলে টাকা ইউজারের ব্যালেন্সে ফেরত যাবে এবং লিস্ট থেকে হাইড হবে। নিশ্চিত?')">
             <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition cursor-pointer">
               Reject
@@ -141,6 +144,47 @@
   </div>
 
 </div>
+
+<!-- Approve & Attach Payment Proof Modal -->
+<div id="approveModal" style="display: none;" onclick="if(event.target===this) closeApproveModal()"
+     class="fixed inset-0 z-[999] bg-black/55 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-orange-100">
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-white flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-bold uppercase text-emerald-100">Approve &amp; Send Proof</span>
+        <h3 class="font-bold text-base leading-tight" id="apTitle">Approve Withdrawal</h3>
+        <p class="text-xs text-emerald-50 font-sans mt-0.5" id="apDetails"></p>
+      </div>
+      <button type="button" onclick="closeApproveModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+
+    <form id="approveForm" method="POST" action="" enctype="multipart/form-data" onsubmit="disableApBtn()" class="p-5 sm:p-6 space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1.5">পেমেন্ট স্ক্রিনশট প্রুফ (ImgBB - অপশনাল)</label>
+        <input type="file" name="proof_image" id="apProofFile" accept="image/*" onchange="compressAdminProof(this)"
+               class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 border border-gray-200 rounded-2xl p-1.5 bg-white" />
+        <img id="apPreviewImg" class="hidden mt-2.5 max-h-44 rounded-xl border border-emerald-200 mx-auto object-contain" alt="Proof Preview" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-600 mb-1">অথবা সরাসরি ছবির লিংক (অপশনাল)</label>
+        <input type="url" name="proof_url_direct" placeholder="https://i.ibb.co/..."
+               class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs outline-none focus:border-emerald-500" />
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeApproveModal()" class="px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold cursor-pointer">
+          বাতিল
+        </button>
+        <button type="submit" id="apSubmitBtn" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">
+          Approve &amp; Complete ✓
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -150,6 +194,68 @@
     const old = btn.innerText;
     btn.innerText = 'Copied ✓';
     setTimeout(() => btn.innerText = old, 1400);
+  }
+
+  function openApproveModal(wId, uName, method, accNum, amt) {
+    document.getElementById('apTitle').innerText = `${uName} — ${amt}৳`;
+    document.getElementById('apDetails').innerText = `${method} • ${accNum}`;
+    document.getElementById('approveForm').action = `/admin/withdraw/${wId}/approve`;
+    document.getElementById('apProofFile').value = '';
+    document.getElementById('apPreviewImg').classList.add('hidden');
+    const btn = document.getElementById('apSubmitBtn');
+    btn.disabled = false;
+    btn.innerText = 'Approve & Complete ✓';
+
+    const m = document.getElementById('approveModal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeApproveModal() {
+    document.getElementById('approveModal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // অ্যাডমিন প্রুফ ছবিও ছোট সাইজে কমপ্রেস করে দ্রুত আপলোড
+  function compressAdminProof(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const preview = document.getElementById('apPreviewImg');
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const MAX_DIM = 800;
+        let w = img.width, h = img.height;
+        if (w > h && w > MAX_DIM) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+        else if (h >= w && h > MAX_DIM) { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            try {
+              const tiny = new File([blob], 'payout_proof.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+              const dt = new DataTransfer();
+              dt.items.add(tiny);
+              input.files = dt.files;
+            } catch (err) {}
+          }
+          preview.src = canvas.toDataURL('image/jpeg', 0.55);
+          preview.classList.remove('hidden');
+        }, 'image/jpeg', 0.55);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function disableApBtn() {
+    const btn = document.getElementById('apSubmitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> প্রসেস হচ্ছে...';
   }
 </script>
 {% endblock %}
