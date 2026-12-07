@@ -35,20 +35,17 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
-    /* রিচ ওয়ার্ম SaaS মেস গ্রেডিয়েন্ট + সূক্ষ্ম ডট প্যাটার্ন ব্যাকগ্রাউন্ড */
+/* সতেজ ও জীবন্ত Pastel Orange -> Pure White গ্রেডিয়েন্ট */
     body {
       font-family: 'Hind Siliguri', system-ui, sans-serif;
       color: #1c1917;
-      background-color: #f9ece0;
+      background-color: #ffffff;
       background-image:
-        radial-gradient(at 8% 4%, rgba(251, 146, 60, 0.18) 0px, transparent 48%),
-        radial-gradient(at 92% 12%, rgba(245, 158, 11, 0.15) 0px, transparent 45%),
-        radial-gradient(at 50% 96%, rgba(249, 115, 22, 0.12) 0px, transparent 52%),
-        radial-gradient(rgba(234, 88, 12, 0.065) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+        radial-gradient(circle at 0% 0%, rgba(251, 146, 60, 0.32) 0%, rgba(254, 215, 170, 0.38) 28%, transparent 62%),
+        radial-gradient(circle at 100% 90%, rgba(245, 158, 11, 0.22) 0%, rgba(255, 237, 213, 0.42) 32%, transparent 64%),
+        linear-gradient(155deg, #fff4e8 0%, #ffffff 52%, #fff8f0 100%);
       background-attachment: fixed;
     }
-
     /* Top-Left Animated Flash SMS */
     @keyframes slideInLeft {
       0% { opacity: 0; transform: translateX(-110%); }
@@ -103,11 +100,7 @@
     }, 4500);
   </script>
   {% endif %}
-
-  <!-- সফট গ্রেডিয়েন্ট হেডার (Left: Toggle | Center: New Logo | Right: Wallet) -->
-  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#fffcf8]/95 via-[#fff4ea]/95 to-white/95 backdrop-blur-md border-b border-orange-200/60 shadow-[0_2px_14px_-6px_rgba(234,88,12,0.12)]">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-
+<header class="sticky top-0 z-40 bg-gradient-to-r from-[#ffedd5]/60 via-white/85 to-white/90 backdrop-blur-md border-b border-orange-200/50 shadow-[0_2px_14px_-6px_rgba(249,115,22,0.12)]">
       {% if user %}
       <!-- Left: Minimal Toggle Menu Button -->
       <button id="menuToggleBtn" onclick="toggleDrawer()" aria-label="Menu"
