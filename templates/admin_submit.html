@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block title %}সাবমিশন ও বাল্ক অ্যাপ্রুভ — RushEarn Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-2 space-y-5 pb-8">
+
+  <!-- হেডার ও স্ট্যাটাস ফিল্টার -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-orange-600 mb-1.5">
+        <i class="fa-solid fa-arrow-left"></i> অ্যাডমিন ড্যাশবোর্ডে ফিরুন
+      </a>
+      <h1 class="text-2xl font-bold text-stone-900 flex items-center gap-2">
+        <i class="fa-solid fa-clipboard-check text-orange-500"></i> সকল সাবমিশন রিভিউ
+      </h1>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 text-xs font-bold font-sans">
+      <a href="/admin/submit?status=pending" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'pending' %}bg-amber-500 text-white shadow-xs{% else %}bg-white border border-stone-200 text-stone-600 hover:bg-stone-50{% endif %}">Pending</a>
+      <a href="/admin/submit?status=approved" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'approved' %}bg-emerald-500 text-white shadow-xs{% else %}bg-white border border-stone-200 text-stone-600 hover:bg-stone-50{% endif %}">Approved</a>
+      <a href="/admin/submit?status=rejected" class="px-3.5 py-2 rounded-xl transition {% if active_status == 'rejected' %}bg-red-500 text-white shadow-xs{% else %}bg-white border border-stone-200 text-stone-600 hover:bg-stone-50{% endif %}">Rejected</a>
+    </div>
+  </div>
+
+  <!-- টাইপ ট্যাব (Tasks | FB Job Post | Special Tasks) -->
+  <div class="flex flex-wrap gap-2">
+    <button type="button" onclick="switchSubTab('tasks')" id="subTab-tasks"
+            class="sub-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#1c1917] text-white shadow-xs transition cursor-pointer font-sans">
+      Tasks ({{ task_subs|length }})
+    </button>
+    <button type="button" onclick="switchSubTab('jobs')" id="subTab-jobs"
+            class="sub-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition cursor-pointer font-sans">
+      FB Job Posts ({{ job_subs|length }})
+    </button>
+    <button type="button" onclick="switchSubTab('sp')" id="subTab-sp"
+            class="sub-tab px-4 py-2 rounded-xl text-xs font-bold bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition cursor-pointer font-sans">
+      Special Tasks ({{ sp_subs|default([])|length }})
+    </button>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- ট্যাব ১: Micro / Typing / Map Task Submissions -->
+  <!-- ================================================= -->
+  <div id="subPanel-tasks" class="sub-panel space-y-4">
+    {% if active_status == 'pending' and task_subs %}
+    <div class="bg-gradient-to-r from-orange-50 via-white to-amber-50 rounded-3xl p-4 sm:p-5 border border-orange-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-stone-800 bg-white px-3.5 py-2 rounded-xl border border-orange-200">
+          <input type="checkbox" id="selectAllSubs" onchange="toggleAll('.sub-chk', this)" class="w-4 h-4 accent-orange-500" />
+          <span>সব সিলেক্ট</span>
+        </label>
+
+        <form id="bulkApproveForm" method="POST" action="/admin/submit/bulk-approve">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-check-double mr-1"></i> Bulk Approve Selected
+          </button>
+        </form>
+      </div>
+
+      <!-- ৫০ এর মধ্যে Random ৫ Reject + বাকি ৪৫ Approve -->
+      <form method="POST" action="/admin/submit/random-batch" onsubmit="return confirm('সর্বোচ্চ ৫০টি পেন্ডিং টাস্কের মধ্যে Random ৫টি Reject এবং বাকিগুলো Approve হবে। নিশ্চিত?')">
+        <input type="hidden" name="batch_size" value="50" />
+        <input type="hidden" name="reject_count" value="5" />
+        <input type="hidden" name="approve_rest" value="yes" />
+        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#1c1917] hover:bg-orange-600 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer font-sans">
+          <i class="fa-solid fa-shuffle text-amber-400"></i>
+          <span>50-এ Random 5 Reject (বাকি Approve)</span>
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-2xs">
+      {% if task_subs %}
+      <div class="space-y-3">
+        {% for s in task_subs %}
+        <div class="p-4 rounded-2xl border border-stone-200/80 bg-stone-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            {% if s.status == 'pending' %}
+            <input type="checkbox" name="sub_ids" value="{{ s.id }}" form="bulkApproveForm" class="sub-chk w-4 h-4 mt-1 accent-orange-500 shrink-0 cursor-pointer" />
+            {% endif %}
+
+            <!-- Inline Thumbnail Preview (যদি Screenshot থাকে) -->
+            {% if s.proof_image_url %}
+            <img onclick="openSubZoom('{{ s.proof_image_url }}')" src="{{ s.proof_image_url }}" alt="SS"
+                 class="w-16 h-16 rounded-xl object-cover border border-orange-200 shrink-0 cursor-zoom-in hover:scale-105 transition bg-white" />
+            {% endif %}
+
+            <div class="min-w-0 space-y-1 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-stone-900">{{ s.tasks.title if s.tasks else 'Task #' ~ s.task_id }}</span>
+                <span class="text-xs font-bold text-emerald-600 font-sans">({{ s.reward_amount }}৳)</span>
+              </div>
+
+              <p class="text-xs text-stone-500 font-sans">
+                ইউজার: <b class="text-stone-800">{{ s.users.name if s.users else 'User' }}</b>
+                {% if s.users and s.users.uid_number %}<span class="font-mono text-orange-600">#{{ s.users.uid_number }}</span>{% endif %}
+                • {{ s.created_at[:10] }}
+              </p>
+
+              <!-- Typing Proof Text + Original Typing Image (যদি থাকে) -->
+              {% if s.proof_text %}
+              <div class="p-2.5 rounded-xl bg-white border border-stone-200 text-xs font-mono text-stone-800 whitespace-pre-line">
+                {{ s.proof_text }}
+              </div>
+              {% endif %}
+
+              {% if s.tasks and s.tasks.typing_image_url %}
+              <button type="button" onclick="openSubZoom('{{ s.tasks.typing_image_url }}')" class="text-[11px] font-bold text-purple-600 hover:underline cursor-pointer">
+                <i class="fa-solid fa-image mr-1"></i> মূল টাইপিং ছবি দেখুন
+              </button>
+              {% endif %}
+
+              {% if s.is_dummy_proof and not s.proof_image_url %}
+              <span class="inline-block text-[10px] font-bold text-stone-400">(Dummy Image Proof)</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if s.status == 'pending' %}
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <form method="POST" action="/admin/submissions/{{ s.id }}/approve">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">Approve</button>
+            </form>
+            <form method="POST" action="/admin/submissions/{{ s.id }}/reject">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition cursor-pointer">Reject</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 {% if s.status == 'approved' %}bg-emerald-50 text-emerald-700{% else %}bg-red-50 text-red-600{% endif %}">
+            {{ s.status|upper }}
+          </span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-center text-xs text-stone-400 py-10">এই স্ট্যাটাসে কোনো টাস্ক সাবমিশন নেই।</p>
+      {% endif %}
+    </div>
+
+    <!-- Pagination (50 per page) -->
+    {% if total_pages|default(1) > 1 %}
+    <div class="flex items-center justify-between bg-white px-5 py-3 rounded-2xl border border-orange-100 text-xs font-bold font-sans">
+      {% if page > 1 %}
+        <a href="/admin/submit?status={{ active_status }}&page={{ page - 1 }}" class="px-4 py-2 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-500 hover:text-white transition">← Previous</a>
+      {% else %}
+        <span class="px-4 py-2 rounded-xl bg-stone-100 text-stone-400 cursor-not-allowed">← Previous</span>
+      {% endif %}
+      <span class="text-stone-600">Page {{ page }} of {{ total_pages }}</span>
+      {% if page < total_pages %}
+        <a href="/admin/submit?status={{ active_status }}&page={{ page + 1 }}" class="px-4 py-2 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-500 hover:text-white transition">Next →</a>
+      {% else %}
+        <span class="px-4 py-2 rounded-xl bg-stone-100 text-stone-400 cursor-not-allowed">Next →</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ================================================= -->
+  <!-- ট্যাব ২: FB Group Job Post Submissions -->
+  <!-- ================================================= -->
+  <div id="subPanel-jobs" class="sub-panel hidden space-y-4">
+    {% if active_status == 'pending' and job_subs %}
+    <div class="bg-indigo-50/70 rounded-3xl p-4 border border-indigo-200 flex flex-wrap items-center gap-3">
+      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-stone-800 bg-white px-3.5 py-2 rounded-xl border border-indigo-200">
+        <input type="checkbox" onchange="toggleAll('.job-chk', this)" class="w-4 h-4 accent-indigo-600" />
+        <span>সব সিলেক্ট</span>
+      </label>
+      <form id="bulkJobForm" method="POST" action="/admin/submit/job-bulk-approve">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          <i class="fa-solid fa-check-double mr-1"></i> Bulk Approve Job Posts
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-2xs">
+      {% if job_subs %}
+      <div class="space-y-3">
+        {% for j in job_subs %}
+        <div class="p-4 rounded-2xl border border-indigo-100 bg-indigo-50/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3 min-w-0">
+            {% if j.status == 'pending' %}
+            <input type="checkbox" name="job_sub_ids" value="{{ j.id }}" form="bulkJobForm" class="job-chk w-4 h-4 mt-1 accent-indigo-600 shrink-0 cursor-pointer" />
+            {% endif %}
+
+            {% if j.proof_image_url %}
+            <img onclick="openSubZoom('{{ j.proof_image_url }}')" src="{{ j.proof_image_url }}" alt="Job SS"
+                 class="w-16 h-16 rounded-xl object-cover border border-indigo-200 shrink-0 cursor-zoom-in hover:scale-105 transition bg-white" />
+            {% endif %}
+
+            <div class="space-y-1 min-w-0">
+              <p class="text-sm font-bold text-stone-900">
+                {{ j.job_posts.title if j.job_posts else 'Job #' ~ j.job_id }}
+                <span class="ml-1 text-emerald-600 font-sans">({{ j.reward_amount }}৳)</span>
+              </p>
+              <p class="text-xs text-stone-500 font-sans">
+                ইউজার: <b class="text-stone-800">{{ j.users.name if j.users else 'User' }}</b>
+                {% if j.users and j.users.uid_number %}<span class="font-mono text-orange-600">#{{ j.users.uid_number }}</span>{% endif %}
+                • {{ j.created_at[:10] }}
+              </p>
+              {% if j.is_dummy_proof and not j.proof_image_url %}
+              <span class="inline-block text-[10px] font-bold text-stone-400">(Dummy Image Proof)</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if j.status == 'pending' %}
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <form method="POST" action="/admin/job-submissions/{{ j.id }}/approve">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">Approve</button>
+            </form>
+            <form method="POST" action="/admin/job-submissions/{{ j.id }}/reject">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold cursor-pointer">Reject</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 {% if j.status == 'approved' %}bg-emerald-50 text-emerald-700{% else %}bg-red-50 text-red-600{% endif %}">
+            {{ j.status|upper }}
+          </span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-center text-xs text-stone-400 py-10">এই স্ট্যাটাসে কোনো FB জব পোস্ট সাবমিশন নেই।</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- ট্যাব ৩: Special Task Submissions -->
+  <!-- ================================================= -->
+  <div id="subPanel-sp" class="sub-panel hidden bg-white rounded-3xl p-4 sm:p-6 border border-orange-100 shadow-2xs">
+    {% set sp_list = sp_subs|default([]) %}
+    {% if sp_list %}
+    <div class="space-y-3">
+      {% for sp in sp_list %}
+      <div class="p-4 rounded-2xl border border-amber-200/70 bg-amber-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3 min-w-0">
+          {% if sp.proof_image_url %}
+          <img onclick="openSubZoom('{{ sp.proof_image_url }}')" src="{{ sp.proof_image_url }}" alt="SP SS"
+               class="w-16 h-16 rounded-xl object-cover border border-amber-200 shrink-0 cursor-zoom-in bg-white" />
+          {% endif %}
+          <div class="space-y-1 min-w-0">
+            <p class="text-sm font-bold text-stone-900">
+              {{ sp.special_tasks.title if sp.special_tasks else 'Special #' ~ sp.task_id }}
+              <span class="ml-1 text-emerald-600 font-sans">({{ sp.reward_amount }}৳)</span>
+            </p>
+            <p class="text-xs text-stone-500">
+              ইউজার: <b>{{ sp.users.name if sp.users else 'User' }}</b> • নোট: {{ sp.proof_text or 'নেই' }}
+            </p>
+          </div>
+        </div>
+
+        {% if sp.status == 'pending' %}
+        <div class="flex items-center gap-2 shrink-0">
+          <form method="POST" action="/admin/sp/submissions/{{ sp.id }}/approve">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">Approve</button>
+          </form>
+          <form method="POST" action="/admin/sp/submissions/{{ sp.id }}/reject">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 text-xs font-bold cursor-pointer">Reject</button>
+          </form>
+        </div>
+        {% else %}
+        <span class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 {% if sp.status == 'approved' %}bg-emerald-50 text-emerald-700{% else %}bg-red-50 text-red-600{% endif %}">
+          {{ sp.status|upper }}
+        </span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-xs text-stone-400 py-10">এই স্ট্যাটাসে কোনো Special Task সাবমিশন নেই।</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Inline Screenshot Zoom Lightbox -->
+<div id="subZoomModal" style="display: none;" onclick="if(event.target===this) closeSubZoom()"
+     class="fixed inset-0 z-[999] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+  <div class="relative max-w-3xl w-full flex flex-col items-center">
+    <button type="button" onclick="closeSubZoom()" class="mb-3 self-end w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center cursor-pointer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="subZoomImg" src="" alt="Screenshot" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl bg-white object-contain" />
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchSubTab(tab) {
+    document.querySelectorAll('.sub-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.sub-tab').forEach(b => {
+      b.classList.remove('bg-[#1c1917]', 'text-white', 'shadow-xs');
+      b.classList.add('bg-white', 'border', 'border-stone-200', 'text-stone-600');
+    });
+    document.getElementById('subPanel-' + tab).classList.remove('hidden');
+    const active = document.getElementById('subTab-' + tab);
+    active.classList.add('bg-[#1c1917]', 'text-white', 'shadow-xs');
+    active.classList.remove('bg-white', 'border', 'border-stone-200', 'text-stone-600');
+  }
+
+  function toggleAll(selector, master) {
+    document.querySelectorAll(selector).forEach(chk => chk.checked = master.checked);
+  }
+
+  function openSubZoom(src) {
+    document.getElementById('subZoomImg').src = src;
+    document.getElementById('subZoomModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSubZoom() {
+    document.getElementById('subZoomModal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+</script>
+{% endblock %}
