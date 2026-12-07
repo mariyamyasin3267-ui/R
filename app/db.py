@@ -207,25 +207,36 @@ def update_user_balance(
     }).execute()
     return True
 
-
-# ========================
-# ৫. ImgBB Load Balancer + Dummy Fallback
-# ========================
 async def upload_to_imgbb(image_bytes: bytes) -> dict:
-    keys_res = (
-        supabase.table("imgbb_api_keys")
-        .select("*")
-        .eq("is_active", True)
-        .order("usage_count", desc=False)
-        .execute()
-    )
-    keys = keys_res.data or []
+    """
+    সুপার ফাস্ট ImgBB আপলোডার:
+    - টাইমআউট মাত্র ৩.৫ সেকেন্ড (Vercel-এ কোনো লোডিং ল্যাগ হবে না)।
+    - সর্বোচ্চ ২টি অ্যাক্টিভ কী ট্রাই করবে।
+    - স্লো বা ফেইল হলে সাথে সাথে সেফ ডামি সাবমিট রিটার্ন করবে।
+    """
+    if not image_bytes or len(image_bytes) == 0:
+        return {"url": None, "is_dummy": True}
+
+    try:
+        keys_res = (
+            supabase.table("imgbb_api_keys")
+            .select("id, api_key, usage_count, fail_count")
+            .eq("is_active", True)
+            .order("usage_count", desc=False)
+            .limit(2)
+            .execute()
+        )
+        keys = keys_res.data or []
+    except Exception:
+        return {"url": None, "is_dummy": True}
+
     if not keys:
         return {"url": None, "is_dummy": True}
 
     b64_img = base64.b64encode(image_bytes).decode("utf-8")
 
-    async with httpx.AsyncClient(timeout=12.0) as client:
+    # ৩.৫ সেকেন্ড দ্রুত টাইমআউট
+    async with httpx.AsyncClient(timeout=3.5) as client:
         for key_row in keys:
             try:
                 resp = await client.post(
@@ -234,17 +245,26 @@ async def upload_to_imgbb(image_bytes: bytes) -> dict:
                 )
                 data = resp.json()
                 if resp.status_code == 200 and data.get("success"):
-                    supabase.table("imgbb_api_keys").update({
-                        "usage_count": int(key_row["usage_count"]) + 1,
-                        "last_used_at": datetime.now(timezone.utc).isoformat(),
-                    }).eq("id", key_row["id"]).execute()
+                    # সফল হলে ব্যাকগ্রাউন্ড কাউন্ট আপডেট
+                    try:
+                        supabase.table("imgbb_api_keys").update({
+                            "usage_count": int(key_row.get("usage_count", 0)) + 1,
+                            "last_used_at": datetime.now(timezone.utc).isoformat(),
+                        }).eq("id", key_row["id"]).execute()
+                    except Exception:
+                        pass
                     return {"url": data["data"]["url"], "is_dummy": False}
                 else:
-                    raise Exception("ImgBB API rejected")
+                    raise Exception("ImgBB rejected")
             except Exception:
-                supabase.table("imgbb_api_keys").update({
-                    "fail_count": int(key_row["fail_count"]) + 1,
-                }).eq("id", key_row["id"]).execute()
+                try:
+                    supabase.table("imgbb_api_keys").update({
+                        "fail_count": int(key_row.get("fail_count", 0)) + 1,
+                    }).eq("id", key_row["id"]).execute()
+                except Exception:
+                    pass
                 continue
 
+    # স্লো বা ফেইল হলে সাথে সাথে ডামি সাবমিট রিটার্ন (ইউজার ১ সেকেন্ডেই সাকসেস পাবে)
     return {"url": None, "is_dummy": True}
+    
