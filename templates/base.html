@@ -34,7 +34,20 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-    body { font-family: 'Hind Siliguri', system-ui, sans-serif; background-color: #fff5eb; color: #1c1917; }
+
+    /* রিচ ওয়ার্ম SaaS মেস গ্রেডিয়েন্ট + সূক্ষ্ম ডট প্যাটার্ন ব্যাকগ্রাউন্ড */
+    body {
+      font-family: 'Hind Siliguri', system-ui, sans-serif;
+      color: #1c1917;
+      background-color: #f9ece0;
+      background-image:
+        radial-gradient(at 8% 4%, rgba(251, 146, 60, 0.18) 0px, transparent 48%),
+        radial-gradient(at 92% 12%, rgba(245, 158, 11, 0.15) 0px, transparent 45%),
+        radial-gradient(at 50% 96%, rgba(249, 115, 22, 0.12) 0px, transparent 52%),
+        radial-gradient(rgba(234, 88, 12, 0.065) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      background-attachment: fixed;
+    }
 
     /* Top-Left Animated Flash SMS */
     @keyframes slideInLeft {
@@ -91,14 +104,14 @@
   </script>
   {% endif %}
 
-  <!-- ইউনিক সফট গ্রেডিয়েন্ট হেডার (Left: Toggle | Center: New Logo | Right: Wallet) -->
-  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#fffcf8]/95 via-[#fff4ea]/95 to-white/95 backdrop-blur-md border-b border-orange-200/50">
+  <!-- সফট গ্রেডিয়েন্ট হেডার (Left: Toggle | Center: New Logo | Right: Wallet) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#fffcf8]/95 via-[#fff4ea]/95 to-white/95 backdrop-blur-md border-b border-orange-200/60 shadow-[0_2px_14px_-6px_rgba(234,88,12,0.12)]">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
 
       {% if user %}
       <!-- Left: Minimal Toggle Menu Button -->
       <button id="menuToggleBtn" onclick="toggleDrawer()" aria-label="Menu"
-              class="w-10 h-10 rounded-xl bg-white/80 hover:bg-white border border-stone-200/80 shadow-2xs flex flex-col items-center justify-center gap-1 transition cursor-pointer shrink-0">
+              class="w-10 h-10 rounded-xl bg-white/90 hover:bg-white border border-stone-200/80 shadow-2xs flex flex-col items-center justify-center gap-1 transition cursor-pointer shrink-0">
         <span class="ham-line line-1 w-4 h-0.5 bg-stone-700 rounded"></span>
         <span class="ham-line line-2 w-4 h-0.5 bg-stone-700 rounded"></span>
         <span class="ham-line line-3 w-4 h-0.5 bg-stone-700 rounded"></span>
@@ -125,13 +138,13 @@
       </a>
 
       <!-- Right: Minimal Wallet Balance Pill -->
-      <a href="/withdraw" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-stone-200/80 text-[#1c1917] font-bold text-xs sm:text-sm shadow-2xs transition shrink-0 font-sans">
+      <a href="/withdraw" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-orange-200/70 text-[#1c1917] font-bold text-xs sm:text-sm shadow-2xs transition shrink-0 font-sans">
         <i class="fa-solid fa-wallet text-orange-500 text-xs"></i>
         <span id="headerBalance">৳{{ "%.2f"|format(user.balance) }}</span>
       </a>
 
       {% else %}
-      <!-- Guest Header: Left Logo | Right Clean Auth Links -->
+      <!-- Guest Header -->
       <a href="/" class="flex items-center gap-2 group">
         <div class="w-9 h-9 rounded-xl bg-[#1c1917] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -163,11 +176,10 @@
   </header>
 
   {% if user %}
-  <!-- Left Slide-out Toggle Menu Drawer (এক-রঙা প্রফেশনাল আইকন + বটম নেভের কোনো আইটেম নেই) -->
+  <!-- Left Slide-out Toggle Menu Drawer (এক-রঙা প্রফেশনাল আইকন) -->
   <div id="drawerBackdrop" onclick="toggleDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-xs z-40 hidden transition-opacity"></div>
   <aside id="navDrawer" class="fixed top-0 left-0 h-full w-72 bg-white z-50 shadow-2xl border-r border-stone-200/80 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between">
     <div class="p-5 overflow-y-auto">
-      <!-- Drawer Top User Summary -->
       <div class="flex items-center justify-between pb-4 border-b border-stone-100">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-[#1c1917] text-white flex items-center justify-center font-bold text-sm shrink-0">
@@ -183,7 +195,6 @@
         </button>
       </div>
 
-      <!-- প্রফেশনাল এক-রঙা মেনু (বটম নেভের Home, History, Work, Withdraw, Profile বাদে) -->
       <p class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-4 mb-2 px-2">কাজ ও সার্ভিস</p>
       <nav class="space-y-0.5">
         <a href="/task" class="group flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-stone-950 transition">
@@ -250,7 +261,6 @@
       </nav>
     </div>
 
-    <!-- Drawer Bottom: Clean Help & Logout (Work বটম নেভে থাকায় এখানে রাখা হয়নি) -->
     <div class="p-4 border-t border-stone-100 bg-stone-50/70 grid grid-cols-2 gap-2">
       <a href="{{ settings.telegram_support }}" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-stone-200 text-stone-700 font-bold text-xs hover:bg-stone-100 transition">
         <i class="fa-solid fa-headset text-stone-500"></i> Support
@@ -269,8 +279,8 @@
 
   <!-- Minimal Direct Telegram Support Floating Button -->
   <a href="{{ settings.telegram_support }}" target="_blank" rel="noopener noreferrer" title="Telegram Support"
-     class="fixed {% if user %}bottom-22{% else %}bottom-5{% endif %} right-4 z-40 flex items-center gap-2 bg-[#1c1917] hover:bg-orange-600 text-white pl-3 pr-3.5 py-2 rounded-full shadow-lg border border-white/10 transition-all duration-200 hover:scale-105"
-     style="{% if user %}bottom: 5.5rem;{% endif %}">
+     class="fixed right-4 z-40 flex items-center gap-2 bg-[#1c1917] hover:bg-orange-600 text-white pl-3 pr-3.5 py-2 rounded-full shadow-lg border border-white/10 transition-all duration-200 hover:scale-105"
+     style="{% if user %}bottom: 5.5rem;{% else %}bottom: 1.25rem;{% endif %}">
     <span class="relative flex h-2 w-2">
       <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80"></span>
       <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
@@ -280,45 +290,44 @@
   </a>
 
   {% if user %}
-  <!-- ইউনিক Minimal Inline Bottom Dock (কোনো বড় গোল পপ-আউট বাটন ছাড়া, ক্লিন ইনলাইন পিল হাইলাইট) -->
+  <!-- আপগ্রেডেড Minimal Floating Dock (নিখুঁত Aligned Elevated Squircle Work Button) -->
   <nav class="fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto">
-    <div class="bg-white/95 backdrop-blur-xl rounded-2xl border border-stone-200/80 shadow-[0_10px_32px_-8px_rgba(28,25,23,0.16)] px-2 h-16 grid grid-cols-5 items-center text-center">
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl border border-orange-200/70 shadow-[0_12px_36px_-8px_rgba(234,88,12,0.18)] px-2 h-16 grid grid-cols-5 items-center text-center">
 
       <!-- Home -->
-      <a href="/app" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/app' %}text-[#1c1917] font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
-        {% if current_path == '/app' %}<span class="absolute top-0 w-6 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
-        <i class="fa-solid fa-house text-[15px]"></i>
-        <span class="text-[10px] mt-1">Home</span>
+      <a href="/app" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/app' %}text-orange-600 font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
+        {% if current_path == '/app' %}<span class="absolute top-0 w-5 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
+        <i class="fa-solid fa-house text-[16px]"></i>
+        <span class="text-[10px] mt-1 leading-none">Home</span>
       </a>
 
       <!-- History -->
-      <a href="/history" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/history' %}text-[#1c1917] font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
-        {% if current_path == '/history' %}<span class="absolute top-0 w-6 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
-        <i class="fa-solid fa-clock-rotate-left text-[15px]"></i>
-        <span class="text-[10px] mt-1">History</span>
+      <a href="/history" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/history' %}text-orange-600 font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
+        {% if current_path == '/history' %}<span class="absolute top-0 w-5 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
+        <i class="fa-solid fa-clock-rotate-left text-[16px]"></i>
+        <span class="text-[10px] mt-1 leading-none">History</span>
       </a>
 
-      <!-- Work (Sleek Inline Highlight Pill — Unique Minimal Style) -->
-      <div class="flex justify-center px-1">
-        <a href="/work" class="w-full py-2 rounded-xl flex flex-col items-center justify-center transition active:scale-95 shadow-xs
-          {% if current_path == '/work' %}bg-orange-600 text-white{% else %}bg-[#1c1917] hover:bg-orange-600 text-white{% endif %}">
-          <i class="fa-solid fa-bolt text-[14px] text-amber-300"></i>
-          <span class="text-[10px] font-bold mt-0.5 leading-none">Work</span>
-        </a>
-      </div>
+      <!-- Work (Sleek Elevated Squircle Icon + Baseline Aligned Label) -->
+      <a href="/work" class="relative flex flex-col items-center justify-end pb-2.5 h-full group transition active:scale-95">
+        <div class="-mt-6 w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 text-white shadow-[0_6px_18px_rgba(249,115,22,0.42)] ring-4 ring-white flex items-center justify-center group-hover:scale-105 transition">
+          <i class="fa-solid fa-bolt text-[17px]"></i>
+        </div>
+        <span class="text-[10px] font-bold mt-1 leading-none {% if current_path == '/work' %}text-orange-600{% else %}text-stone-800{% endif %}">Work</span>
+      </a>
 
       <!-- Withdraw -->
-      <a href="/withdraw" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/withdraw' %}text-[#1c1917] font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
-        {% if current_path == '/withdraw' %}<span class="absolute top-0 w-6 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
-        <i class="fa-solid fa-wallet text-[15px]"></i>
-        <span class="text-[10px] mt-1">Withdraw</span>
+      <a href="/withdraw" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/withdraw' %}text-orange-600 font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
+        {% if current_path == '/withdraw' %}<span class="absolute top-0 w-5 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
+        <i class="fa-solid fa-wallet text-[16px]"></i>
+        <span class="text-[10px] mt-1 leading-none">Withdraw</span>
       </a>
 
       <!-- Profile -->
-      <a href="/profile" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/profile' %}text-[#1c1917] font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
-        {% if current_path == '/profile' %}<span class="absolute top-0 w-6 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
-        <i class="fa-solid fa-user text-[15px]"></i>
-        <span class="text-[10px] mt-1">Profile</span>
+      <a href="/profile" class="relative flex flex-col items-center justify-center h-full transition active:scale-95 {% if current_path == '/profile' %}text-orange-600 font-bold{% else %}text-stone-400 hover:text-stone-700{% endif %}">
+        {% if current_path == '/profile' %}<span class="absolute top-0 w-5 h-0.5 rounded-full bg-orange-500"></span>{% endif %}
+        <i class="fa-solid fa-user text-[16px]"></i>
+        <span class="text-[10px] mt-1 leading-none">Profile</span>
       </a>
 
     </div>
@@ -374,14 +383,12 @@
       }
     }
 
-    // Service Worker Registration
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
 
-    // Global Notice Popup Logic (Login ও Signup পেজে বন্ধ + 3 Hours Interval + Instant Reset on New Notice)
     (function initGlobalNotice() {
       const path = window.location.pathname;
       if (path === '/login' || path === '/join' || path === '/signup') return;
@@ -415,7 +422,6 @@
       if (modal) modal.style.display = 'none';
     }
 
-    // High-Contrast App Top Loading Line
     (function initTopPageLoader() {
       const loader = document.getElementById('rushTopLoader');
       if (!loader) return;
@@ -456,7 +462,6 @@
       window.addEventListener('pageshow', resetTopLoad);
     })();
 
-    // 4-Layer Persistent Lock Token Sync (Cookie -> localStorage, IndexedDB, CacheStorage)
     (async function syncPersistentLock() {
       const m = document.cookie.match(/(?:^|; )rush_lock_token=([^;]+)/);
       if (!m) return;
