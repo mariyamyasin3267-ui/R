@@ -2,89 +2,172 @@
 {% block title %}{{ task.title }} — RushEarn{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto py-2">
-  <!-- Back Button -->
-  <a href="/task" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-orange-600 mb-4 transition">
-    <i class="fa-solid fa-arrow-left"></i>
-    <span>সব টাস্কে ফিরে যান</span>
-  </a>
+<style>
+  @keyframes tdFadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes tdZoomIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+  .td-anim-1 { animation: tdFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .td-anim-2 { animation: tdFadeUp 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both; }
+  .td-anim-3 { animation: tdFadeUp 0.54s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+  .td-zoom-anim { animation: tdZoomIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .shimmer-btn { position: relative; overflow: hidden; }
+  .shimmer-btn::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 45%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+    animation: shimmerSweep 2.8s infinite;
+  }
+</style>
 
-  <!-- Task Detail Card -->
-  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-2xs mb-5">
-    <!-- Header: Category & Reward -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <span class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold uppercase">
-        {% if task.category == 'typing_task' %}
-          <i class="fa-solid fa-keyboard mr-1 text-purple-600"></i> টাইপিং টাস্ক
+<div class="max-w-2xl mx-auto py-2 space-y-5 pb-8">
+
+  <!-- ১. টপ মিনিমাল বার (Back + Task ID & Slots) -->
+  <div class="td-anim-1 flex items-center justify-between gap-3">
+    <a href="/task" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white hover:bg-orange-50 border border-orange-100 text-xs font-bold text-gray-700 hover:text-orange-600 shadow-2xs transition">
+      <i class="fa-solid fa-arrow-left text-orange-500"></i>
+      <span>সব টাস্ক</span>
+    </a>
+
+    <div class="flex items-center gap-2 font-sans">
+      <span class="px-3 py-1.5 rounded-xl bg-white border border-orange-100 text-[11px] font-bold text-gray-500 shadow-2xs">
+        Task #{{ task.id }}
+      </span>
+      <span class="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-700">
+        {% if task.max_slots %}
+          {{ task.completed_slots }} / {{ task.max_slots }} Slots
         {% else %}
-          {{ task.category.replace('_', ' ') }}
+          <i class="fa-solid fa-infinity mr-1"></i> Open
         {% endif %}
       </span>
-      <div class="px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-bold flex items-center gap-1 font-sans">
-        <i class="fa-solid fa-coins text-emerald-500 text-xs"></i>
-        <span>রিওয়ার্ড: {{ "%.2f"|format(task.rate) }}৳</span>
-      </div>
     </div>
-
-    <!-- Title -->
-    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">{{ task.title }}</h1>
-
-    <!-- 1. Description Box -->
-    <div class="p-4 rounded-2xl bg-orange-50/60 border border-orange-100 mb-4">
-      <p class="text-[11px] font-bold text-orange-700 uppercase mb-1.5 flex items-center gap-1">
-        <i class="fa-solid fa-circle-info"></i>
-        <span>কাজের বিবরণ ও নির্দেশনা:</span>
-      </p>
-      <div class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">{{ task.description }}</div>
-    </div>
-
-    <!-- 2. Typing Image Box (শুধুমাত্র Typing Task হলে ছবি দেখাবে) -->
-    {% if task.category == 'typing_task' %}
-      {% if task.typing_image_url %}
-      <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 mb-4">
-        <div class="flex items-center justify-between mb-2">
-          <p class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-image text-purple-600"></i>
-            <span>নিচের ছবিটি দেখে দেখে টাইপ করুন:</span>
-          </p>
-          <a href="{{ task.typing_image_url }}" target="_blank" class="text-[11px] font-bold text-purple-700 hover:underline">
-            <i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i> জুম করুন
-          </a>
-        </div>
-        <div class="rounded-xl overflow-hidden border border-purple-100 bg-white p-2">
-          <img src="{{ task.typing_image_url }}" alt="Typing Source Image" class="w-full max-h-72 object-contain mx-auto rounded-lg" />
-        </div>
-      </div>
-      {% elif task.typing_text %}
-      <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 mb-4">
-        <p class="text-xs font-bold text-purple-900 mb-1.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-keyboard text-purple-600"></i>
-          <span>নিচের টেক্সটটি দেখে টাইপ করুন:</span>
-        </p>
-        <div class="p-3.5 rounded-xl bg-white border border-purple-100 font-mono text-xs sm:text-sm text-gray-800 leading-relaxed select-all">
-          {{ task.typing_text }}
-        </div>
-      </div>
-      {% endif %}
-    {% endif %}
-
-    <!-- External Link (যদি থাকে) -->
-    {% if task.task_link %}
-    <a href="{{ task.task_link }}" target="_blank" rel="noopener noreferrer"
-       class="w-full py-3 px-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-xs">
-      <span>কাজের লিংকে প্রবেশ করুন</span>
-      <i class="fa-solid fa-arrow-up-right-from-square text-orange-400 text-xs"></i>
-    </a>
-    {% endif %}
   </div>
 
-  <!-- Submission Status or Form Area -->
+  <!-- ২. মেইন টাস্ক হিরো ও নির্দেশনা কার্ড -->
+  <div class="td-anim-1 bg-white rounded-[28px] border border-orange-100 shadow-sm overflow-hidden">
+    <!-- Gradient Top Banner -->
+    <div class="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 p-5 sm:p-6 text-white relative overflow-hidden">
+      <svg class="absolute right-0 top-0 h-full opacity-15 pointer-events-none" viewBox="0 0 180 120" fill="none">
+        <circle cx="150" cy="25" r="55" fill="white"/>
+        <circle cx="170" cy="105" r="40" fill="white"/>
+      </svg>
+
+      <div class="relative z-10 flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-2 flex-1 min-w-[200px]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-bold uppercase tracking-wide">
+            {% if task.category == 'typing_task' %}
+              <i class="fa-solid fa-keyboard"></i> Typing Task
+            {% elif task.category == 'google_map_review' %}
+              <i class="fa-solid fa-map-location-dot"></i> Google Map Review
+            {% else %}
+              <i class="fa-solid fa-bolt"></i> {{ task.category.replace('_', ' ') }}
+            {% endif %}
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold leading-snug">{{ task.title }}</h1>
+        </div>
+
+        <!-- Reward Badge -->
+        <div class="px-4 py-2.5 rounded-2xl bg-white text-orange-600 shadow-md text-center shrink-0 font-sans">
+          <p class="text-[10px] font-bold text-gray-400 uppercase leading-none">Reward</p>
+          <p class="text-xl font-bold text-emerald-600 leading-tight mt-0.5">+{{ "%.2f"|format(task.rate) }}৳</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Mini Flow -->
+    <div class="grid grid-cols-3 gap-2 p-3 bg-orange-50/60 border-b border-orange-100 text-center text-[11px] font-bold text-gray-700 font-sans">
+      <div class="py-1.5 px-2 rounded-xl bg-white border border-orange-100/80">
+        <span class="text-orange-500">1.</span> নিয়ম পড়ুন
+      </div>
+      <div class="py-1.5 px-2 rounded-xl bg-white border border-orange-100/80">
+        <span class="text-orange-500">2.</span> {% if task.category == 'typing_task' %}ছবি দেখে লিখুন{% else %}কাজ সম্পন্ন করুন{% endif %}
+      </div>
+      <div class="py-1.5 px-2 rounded-xl bg-white border border-orange-100/80">
+        <span class="text-emerald-600">3.</span> {% if task.category == 'typing_task' %}সাবমিট দিন{% else %}SS জমা দিন{% endif %}
+      </div>
+    </div>
+
+    <div class="p-5 sm:p-6 space-y-5">
+      <!-- কাজের নিয়মাবলি / Description -->
+      <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
+        <p class="text-[11px] font-bold text-orange-600 uppercase mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>কাজের বিবরণ ও নিয়মাবলি</span>
+        </p>
+        <div class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line font-medium">{{ task.description }}</div>
+      </div>
+
+      <!-- Typing Image Viewer (শুধুমাত্র Typing Task হলে দেখাবে) -->
+      {% if task.category == 'typing_task' %}
+        {% if task.typing_image_url %}
+        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-image text-purple-600"></i>
+              <span>নিচের ছবিটি দেখে হুবহু টাইপ করুন:</span>
+            </p>
+            <button type="button" onclick="openZoomModal('{{ task.typing_image_url }}')"
+                    class="px-3 py-1 rounded-xl bg-white hover:bg-purple-600 text-purple-700 hover:text-white border border-purple-200 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-2xs">
+              <i class="fa-solid fa-magnifying-glass-plus"></i> জুম করুন
+            </button>
+          </div>
+          <div onclick="openZoomModal('{{ task.typing_image_url }}')"
+               class="rounded-2xl overflow-hidden border border-purple-200/80 bg-white p-2 cursor-zoom-in hover:border-purple-400 transition">
+            <img src="{{ task.typing_image_url }}" alt="Typing Image" class="w-full max-h-72 object-contain mx-auto rounded-xl" />
+          </div>
+        </div>
+        {% elif task.typing_text %}
+        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
+          <p class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-keyboard text-purple-600"></i>
+            <span>নিচের টেক্সটটি দেখে টাইপ করুন:</span>
+          </p>
+          <div class="p-3.5 rounded-xl bg-white border border-purple-100 font-mono text-xs sm:text-sm text-gray-800 leading-relaxed select-all">
+            {{ task.typing_text }}
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- External Task Link Button (যদি থাকে) -->
+      {% if task.task_link %}
+      <a href="{{ task.task_link }}" target="_blank" rel="noopener noreferrer"
+         class="w-full py-3.5 px-5 rounded-2xl bg-[#1c1917] hover:bg-gray-800 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-md transition group">
+        <i class="fa-solid fa-globe text-orange-400"></i>
+        <span>কাজের লিংকে প্রবেশ করুন</span>
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-orange-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ৩. সাবমিশন সেকশন (আগে সাবমিট করা থাকলে স্ট্যাটাস, নাহলে ফর্ম) -->
   {% if submission %}
-  <!-- আগের সাবমিশন হিস্ট্রি -->
-  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-2xs">
-    <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
-      <h2 class="font-bold text-gray-900 text-base">আপনার সাবমিশন বিবরণ</h2>
-      <span class="px-3 py-1 rounded-full text-xs font-bold
+  <div class="td-anim-2 bg-white rounded-[28px] p-6 border border-orange-100 shadow-sm space-y-4">
+    <div class="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-lg
+          {% if submission.status == 'approved' %}bg-emerald-50 text-emerald-600
+          {% elif submission.status == 'rejected' %}bg-red-50 text-red-500
+          {% else %}bg-amber-50 text-amber-600{% endif %}">
+          <i class="fa-solid {% if submission.status == 'approved' %}fa-circle-check{% elif submission.status == 'rejected' %}fa-circle-xmark{% else %}fa-hourglass-half fa-spin{% endif %}"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-gray-900 text-base">সাবমিশন স্ট্যাটাস</h2>
+          <p class="text-[11px] text-gray-400 font-sans">{{ submission.created_at[:10] }}</p>
+        </div>
+      </div>
+
+      <span class="px-3.5 py-1.5 rounded-full text-xs font-bold
         {% if submission.status == 'approved' %}bg-emerald-100 text-emerald-700
         {% elif submission.status == 'rejected' %}bg-red-100 text-red-600
         {% else %}bg-amber-100 text-amber-700{% endif %}">
@@ -92,91 +175,115 @@
       </span>
     </div>
 
-    <!-- যদি টাইপিং সাবমিশন হয় -->
     {% if submission.proof_text %}
-    <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 mb-3 text-xs text-gray-700">
-      <p class="font-bold text-gray-500 mb-1">আপনার টাইপ করা টেক্সট:</p>
+    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100 text-xs sm:text-sm text-gray-700">
+      <p class="text-[11px] font-bold text-gray-400 uppercase mb-1.5">আপনার টাইপ করা টেক্সট:</p>
       <p class="whitespace-pre-line font-mono leading-relaxed">{{ submission.proof_text }}</p>
     </div>
     {% endif %}
 
-    <!-- যদি স্ক্রিনশট সাবমিশন হয় -->
     {% if submission.proof_image_url %}
-    <div class="mb-3">
-      <p class="text-xs font-bold text-gray-500 mb-1.5">জমা দেওয়া স্ক্রিনশট (SS):</p>
-      <a href="{{ submission.proof_image_url }}" target="_blank">
-        <img src="{{ submission.proof_image_url }}" alt="Proof SS" class="max-h-64 rounded-2xl border border-orange-100 object-cover shadow-2xs" />
-      </a>
+    <div>
+      <p class="text-xs font-bold text-gray-500 mb-2">জমা দেওয়া স্ক্রিনশট (SS):</p>
+      <img onclick="openZoomModal('{{ submission.proof_image_url }}')" src="{{ submission.proof_image_url }}" alt="Proof SS"
+           class="max-h-64 rounded-2xl border border-orange-100 object-cover shadow-xs cursor-zoom-in hover:opacity-95 transition" />
     </div>
     {% elif submission.is_dummy_proof %}
-    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-700 font-semibold mb-3">
-      <i class="fa-solid fa-circle-check mr-1"></i> আপনার স্ক্রিনশট সফলভাবে জমা হয়েছে।
+    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-700 font-semibold flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-base"></i>
+      <span>আপনার স্ক্রিনশট সফলভাবে জমা হয়েছে এবং রিভিউয়ের জন্য সংরক্ষিত আছে।</span>
     </div>
     {% endif %}
 
     {% if submission.admin_note %}
-    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-      <p class="font-bold mb-0.5">অ্যাডমিন নোট:</p>
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+      <p class="font-bold mb-0.5 flex items-center gap-1"><i class="fa-solid fa-comment-dots"></i> অ্যাডমিন নোট:</p>
       <p>{{ submission.admin_note }}</p>
     </div>
     {% endif %}
   </div>
 
   {% elif task.max_slots and task.completed_slots >= task.max_slots %}
-  <div class="bg-white rounded-3xl p-8 text-center border border-orange-100 shadow-2xs">
-    <div class="w-12 h-12 mx-auto rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center text-xl mb-2">
+  <div class="td-anim-2 bg-white rounded-[28px] p-10 text-center border border-orange-100 shadow-sm">
+    <div class="w-16 h-16 mx-auto rounded-3xl bg-gray-100 text-gray-400 flex items-center justify-center text-2xl mb-3">
       <i class="fa-solid fa-lock"></i>
     </div>
-    <h3 class="font-bold text-gray-800">এই কাজের সকল স্লট পূর্ণ হয়ে গেছে!</h3>
-    <p class="text-xs text-gray-500 mt-1">অনুগ্রহ করে অন্যান্য কাজ সম্পন্ন করুন।</p>
+    <h3 class="font-bold text-gray-900 text-base">এই কাজের সকল স্লট পূর্ণ হয়ে গেছে!</h3>
+    <p class="text-xs text-gray-500 mt-1">অনুগ্রহ করে অন্যান্য টাস্কগুলো দেখুন।</p>
+    <a href="/task" class="inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition">
+      অন্য টাস্ক দেখুন →
+    </a>
   </div>
 
   {% else %}
-  <!-- সাবমিশন ফর্ম -->
-  <div class="bg-white rounded-3xl p-6 border border-orange-100 shadow-2xs">
-    <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100 mb-4">
-      <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-sm font-bold">
+  <!-- প্রুফ সাবমিশন ফর্ম (Typing = Only Text | Others = Only Screenshot) -->
+  <div class="td-anim-2 bg-white rounded-[28px] p-5 sm:p-7 border border-orange-100 shadow-sm">
+    <div class="flex items-center gap-3 pb-4 border-b border-gray-100 mb-5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-base shadow-xs shrink-0">
         <i class="fa-solid {% if task.category == 'typing_task' %}fa-keyboard{% else %}fa-camera{% endif %}"></i>
       </div>
       <div>
-        <h2 class="font-bold text-gray-900 text-base">
+        <h2 class="font-bold text-gray-900 text-base sm:text-lg">
           {% if task.category == 'typing_task' %}ছবি দেখে টেক্সট টাইপ করুন{% else %}কাজের স্ক্রিনশট (SS) জমা দিন{% endif %}
         </h2>
-        <p class="text-[11px] text-gray-500">
-          {% if task.category == 'typing_task' %}নির্ভুলভাবে টাইপ করে জমা দিন{% else %}সঠিক প্রুফ স্ক্রিনশট আপলোড করুন{% endif %}
+        <p class="text-xs text-gray-500">
+          {% if task.category == 'typing_task' %}ভুল না করে নিখুঁতভাবে টাইপ করুন{% else %}কাজ সম্পন্ন হওয়ার পর স্পষ্ট স্ক্রিনশট আপলোড করুন{% endif %}
         </p>
       </div>
     </div>
 
     <form method="POST" action="/task/{{ task.id }}" enctype="multipart/form-data" onsubmit="disableSubmit(this)" class="space-y-4">
-      
-      <!-- ১. যদি টাইপিং টাস্ক হয়: শুধুমাত্র টেক্সট বক্স -->
+
       {% if task.category == 'typing_task' %}
+      <!-- ১. টাইপিং টাস্ক: শুধুমাত্র টেক্সট বক্স + Live Counter -->
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1.5">ছবিতে যা লেখা আছে হুবহু টাইপ করুন *</label>
-        <textarea name="proof_text" rows="5" required
-                  placeholder="উপরের ছবিটি দেখে দেখে প্রতিটি শব্দ নির্ভুলভাবে এখানে টাইপ করুন..."
-                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-xs sm:text-sm font-mono transition leading-relaxed"></textarea>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-bold text-gray-700">ছবিতে যা লেখা আছে হুবহু টাইপ করুন *</label>
+          <span class="text-[11px] font-bold text-purple-600 font-sans" id="typingCounter">0 Words • 0 Chars</span>
+        </div>
+        <textarea name="proof_text" id="typingInputBox" rows="6" required oninput="updateTypingStats(this)"
+                  placeholder="উপরের ছবিটি দেখে দেখে প্রতিটি শব্দ নির্ভুলভাবে এখানে লিখুন..."
+                  class="w-full px-4 py-3.5 rounded-2xl border-2 border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none text-sm font-mono transition leading-relaxed bg-gray-50/40 focus:bg-white"></textarea>
       </div>
 
-      <!-- ২. অন্য সকল টাস্ক হলে: শুধুমাত্র স্ক্রিনশট (SS) আপলোড -->
       {% else %}
+      <!-- ২. অন্যান্য সকল টাস্ক: আধুনিক Dropzone স্ক্রিনশট আপলোড -->
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1.5">কাজের স্ক্রিনশট (SS) আপলোড করুন *</label>
-        <input type="file" name="proof_image" accept="image/*" required onchange="previewProofSS(this)"
-               class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100 border border-gray-200 rounded-2xl p-1.5" />
-        
-        <!-- Live SS Preview -->
-        <div id="ssPreviewContainer" class="hidden mt-3">
-          <p class="text-[11px] text-gray-400 font-bold mb-1">স্ক্রিনশট প্রিভিউ:</p>
-          <img id="ssPreviewImg" class="max-h-52 rounded-2xl border border-orange-100 shadow-2xs" alt="Preview SS" />
+        <label class="block text-xs font-bold text-gray-700 mb-2">কাজের স্ক্রিনশট (SS) সিলেক্ট করুন *</label>
+        <input type="file" name="proof_image" id="proofFileInput" accept="image/*" required onchange="previewProofSS(this)" class="hidden" />
+
+        <!-- Dropzone Trigger Box -->
+        <div id="uploadDropzone" onclick="document.getElementById('proofFileInput').click()"
+             class="border-2 border-dashed border-orange-300 hover:border-orange-500 bg-orange-50/40 hover:bg-orange-50 rounded-3xl p-7 text-center cursor-pointer transition group">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-orange-200 text-orange-500 flex items-center justify-center text-2xl shadow-xs mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <p class="text-sm font-bold text-gray-900">এখানে ট্যাপ করে স্ক্রিনশট আপলোড করুন</p>
+          <p class="text-xs text-gray-500 mt-1">JPG, PNG বা যেকোনো স্পষ্ট স্ক্রিনশট ফাইল</p>
+        </div>
+
+        <!-- Live SS Preview Card -->
+        <div id="ssPreviewContainer" class="hidden space-y-2.5 bg-orange-50/50 p-3.5 rounded-3xl border border-orange-200">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span id="ssFileName" class="truncate max-w-[200px]">Screenshot Selected</span>
+            </span>
+            <button type="button" onclick="document.getElementById('proofFileInput').click()"
+                    class="px-3 py-1 rounded-xl bg-white hover:bg-orange-500 text-orange-600 hover:text-white border border-orange-200 text-[11px] font-bold transition cursor-pointer">
+              পরিবর্তন করুন
+            </button>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-white border border-orange-100 p-1.5">
+            <img id="ssPreviewImg" class="max-h-64 rounded-xl object-contain mx-auto" alt="Preview SS" />
+          </div>
         </div>
       </div>
       {% endif %}
 
       <button type="submit" id="submitBtn"
-              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm shadow-md shadow-orange-200 hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-circle-check"></i>
+              class="shimmer-btn w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-orange-200 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer font-sans">
+        <i class="fa-solid fa-paper-plane"></i>
         <span>
           {% if task.category == 'typing_task' %}টাইপিং সাবমিট করুন{% else %}স্ক্রিনশট সাবমিট করুন{% endif %} (+{{ "%.2f"|format(task.rate) }}৳)
         </span>
@@ -184,30 +291,69 @@
     </form>
   </div>
   {% endif %}
+
+</div>
+
+<!-- In-Page Image Zoom Modal (Lightbox) -->
+<div id="zoomImgModal" style="display: none;" onclick="if(event.target===this) closeZoomModal()"
+     class="fixed inset-0 z-[999] bg-black/80 backdrop-blur-sm items-center justify-center p-3 sm:p-6">
+  <div class="relative max-w-3xl w-full td-zoom-anim flex flex-col items-center">
+    <button type="button" onclick="closeZoomModal()"
+            class="mb-3 self-end w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center text-base cursor-pointer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="zoomModalImgEl" src="" alt="Zoomed View" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/20 bg-white object-contain" />
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+  function updateTypingStats(el) {
+    const val = el.value.trim();
+    const chars = el.value.length;
+    const words = val ? val.split(/\s+/).length : 0;
+    const counter = document.getElementById('typingCounter');
+    if (counter) {
+      counter.innerText = `${words} Words • ${chars} Chars`;
+    }
+  }
+
   function previewProofSS(input) {
+    const dropzone = document.getElementById('uploadDropzone');
     const container = document.getElementById('ssPreviewContainer');
     const preview = document.getElementById('ssPreviewImg');
+    const fileName = document.getElementById('ssFileName');
+
     if (input.files && input.files[0]) {
+      if (fileName) fileName.innerText = input.files[0].name;
       const reader = new FileReader();
       reader.onload = function(e) {
         preview.src = e.target.result;
+        if (dropzone) dropzone.classList.add('hidden');
         container.classList.remove('hidden');
       };
       reader.readAsDataURL(input.files[0]);
-    } else {
-      if (container) container.classList.add('hidden');
     }
+  }
+
+  function openZoomModal(src) {
+    document.getElementById('zoomModalImgEl').src = src;
+    const m = document.getElementById('zoomImgModal');
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeZoomModal() {
+    const m = document.getElementById('zoomImgModal');
+    m.style.display = 'none';
+    document.body.style.overflow = '';
   }
 
   function disableSubmit(form) {
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> প্রুফ জমা হচ্ছে...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>প্রুফ জমা হচ্ছে...</span>';
   }
 </script>
 {% endblock %}
