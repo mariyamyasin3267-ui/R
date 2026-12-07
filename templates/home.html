@@ -81,7 +81,7 @@
 
 <div class="max-w-3xl mx-auto space-y-5 pb-6">
 
-  <!-- ২. মিনিমাল ইউনিক ফিনটেক হিরো ওয়ালেট কার্ড (Warm Ivory + Espresso Charcoal + Burnt Orange) -->
+  <!-- ২. মিনিমাল ফিনটেক হিরো ওয়ালেট কার্ড (Live Pay সরানো হয়েছে + নতুন SVG) -->
   <div class="dash-fade-1 bg-white rounded-[28px] p-5 sm:p-6 border border-orange-200/80 shadow-[0_12px_36px_-14px_rgba(234,88,12,0.16)] relative overflow-hidden">
     <!-- Top User Identity Strip -->
     <div class="flex items-center justify-between gap-3 pb-4 border-b border-orange-100/80">
@@ -108,13 +108,14 @@
         </div>
       </a>
 
-      <a href="/live-payouts" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold shrink-0 hover:bg-emerald-100 transition">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>Live Payouts</span>
+      <!-- Refer Quick Nav Pill -->
+      <a href="/refer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[11px] font-bold shrink-0 hover:bg-orange-100 transition">
+        <i class="fa-solid fa-gift text-orange-500"></i>
+        <span>রেফার ({{ ref_count|default(0) }})</span>
       </a>
     </div>
 
-    <!-- Balance & Minimal Wallet Vector -->
+    <!-- Balance & New Speed Coin Growth SVG -->
     <div class="py-5 flex items-center justify-between gap-4">
       <div>
         <p class="text-xs font-semibold text-gray-500">বর্তমান ব্যালেন্স</p>
@@ -123,18 +124,29 @@
         </h2>
       </div>
 
-      <!-- Unique Warm Orange & Charcoal Wallet SVG -->
-      <svg viewBox="0 0 96 86" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="48" cy="44" r="38" fill="#FFF7ED"/>
-        <rect x="18" y="28" width="60" height="40" rx="12" fill="#1C1917"/>
-        <path d="M54 43H78V53H54C51.2 53 49 50.8 49 48C49 45.2 51.2 43 54 43Z" fill="#F97316"/>
-        <circle cx="55" cy="48" r="2.5" fill="#FFFFFF"/>
-        <circle cx="34" cy="24" r="13" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3"/>
-        <text x="29.5" y="28.5" fill="#FFFFFF" font-size="13" font-weight="bold">৳</text>
+      <!-- নতুন Balance Card SVG (Growth Chart + Speed Coin + Spark) -->
+      <svg viewBox="0 0 110 92" class="w-24 h-20 sm:w-28 sm:h-24 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="58" cy="46" r="40" fill="#FFF7ED"/>
+        <!-- Rising Bars -->
+        <rect x="24" y="54" width="11" height="22" rx="4" fill="#FED7AA"/>
+        <rect x="39" y="42" width="11" height="34" rx="4" fill="#FB923C"/>
+        <rect x="54" y="28" width="11" height="48" rx="4" fill="#F97316"/>
+        <!-- Growth Arrow -->
+        <path d="M26 44L44 28L55 34L76 16" stroke="#1C1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M68 16H76V24" stroke="#1C1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Golden Coin Badge -->
+        <circle cx="80" cy="56" r="18" fill="url(#balCoinGrad)" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="74.5" y="61.5" fill="#FFFFFF" font-size="16" font-weight="bold">৳</text>
+        <defs>
+          <linearGradient id="balCoinGrad" x1="62" y1="38" x2="98" y2="74" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F59E0B"/>
+            <stop offset="1" stop-color="#EA580C"/>
+          </linearGradient>
+        </defs>
       </svg>
     </div>
 
-    <!-- Minimal Compact Action Buttons -->
+    <!-- Minimal Action Buttons -->
     <div class="flex items-center gap-2.5">
       <a href="/withdraw" class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-[#1c1917] hover:bg-orange-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-solid fa-wallet text-orange-400"></i>
@@ -158,7 +170,7 @@
     <span class="text-xs font-bold text-orange-600 shrink-0 group-hover:translate-x-0.5 transition">দেখুন →</span>
   </a>
 
-  <!-- ৪. কুইক মেনু ও কাজসমূহ (Minimal Horizontal Tiles — Clear Text) -->
+  <!-- ৪. কুইক মেনু ও কাজসমূহ (10 Balanced Minimal Tiles — Refer & Earn সহ) -->
   <section class="dash-fade-2">
     <div class="flex items-center justify-between mb-3 px-1">
       <div class="flex items-center gap-2">
@@ -205,7 +217,7 @@
         </div>
         <div class="min-w-0">
           <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">YouTube View</p>
-          <p class="text-[11px] font-semibold text-red-500 truncate">40s ভিডিও ভিউ</p>
+          <p class="text-[11px] font-semibold text-red-500 truncate font-sans">40s ভিডিও ভিউ</p>
         </div>
       </a>
 
@@ -215,7 +227,7 @@
         </div>
         <div class="min-w-0">
           <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">Map Review</p>
-          <p class="text-[11px] font-semibold text-emerald-600 truncate">5★ রিভিউ কাজ</p>
+          <p class="text-[11px] font-semibold text-emerald-600 truncate font-sans">5★ রিভিউ কাজ</p>
         </div>
       </a>
 
@@ -248,38 +260,31 @@
           <p class="text-[11px] font-semibold text-orange-600 truncate font-sans">20% রিচার্জ বোনাস</p>
         </div>
       </a>
+
+      <a href="/specail" class="bg-white hover:border-amber-300 p-3.5 rounded-2xl border border-orange-100/90 shadow-2xs flex items-center gap-3 transition">
+        <div class="w-10 h-10 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">Special Task</p>
+          <p class="text-[11px] font-semibold text-amber-600 truncate">হাই-রেট সহজ কাজ</p>
+        </div>
+      </a>
+
+      <!-- Refer & Earn Nav Tile -->
+      <a href="/refer" class="bg-gradient-to-br from-emerald-50/70 to-white hover:border-emerald-300 p-3.5 rounded-2xl border border-emerald-200/80 shadow-2xs flex items-center gap-3 transition">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">Refer &amp; Earn</p>
+          <p class="text-[11px] font-semibold text-emerald-600 truncate font-sans">{{ settings.referrer_bonus|int }}৳ + {{ settings.withdraw_commission_percent|int }}% আয়</p>
+        </div>
+      </a>
     </div>
   </section>
 
-  <!-- ৫. ৩টি সহজ ধাপে দ্রুত আয় (Minimal 3-Step Card) -->
-  <section class="dash-fade-2 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/70 rounded-[26px] p-4 sm:p-5 border border-orange-100">
-    <div class="flex items-center justify-between mb-3.5">
-      <h3 class="text-xs sm:text-sm font-bold text-gray-900">কীভাবে দ্রুত আয় বাড়াবেন?</h3>
-      <span class="px-2.5 py-0.5 rounded-full bg-white border border-orange-200 text-[10px] font-bold text-orange-700 font-sans">3 সহজ ধাপ</span>
-    </div>
-    <div class="grid grid-cols-3 gap-2.5 text-center font-sans">
-      <div class="bg-white rounded-2xl p-3 border border-orange-100">
-        <div class="w-8 h-8 mx-auto rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-xs mb-1.5">
-          <i class="fa-solid fa-hand-pointer"></i>
-        </div>
-        <p class="text-[11px] sm:text-xs font-bold text-gray-800">1. কাজ বাছুন</p>
-      </div>
-      <div class="bg-white rounded-2xl p-3 border border-orange-100">
-        <div class="w-8 h-8 mx-auto rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-xs mb-1.5">
-          <i class="fa-solid fa-circle-check"></i>
-        </div>
-        <p class="text-[11px] sm:text-xs font-bold text-gray-800">2. জমা দিন</p>
-      </div>
-      <div class="bg-[#1c1917] rounded-2xl p-3 text-white">
-        <div class="w-8 h-8 mx-auto rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-xs mb-1.5">
-          <i class="fa-solid fa-wallet"></i>
-        </div>
-        <p class="text-[11px] sm:text-xs font-bold">3. 0% ফি পেমেন্ট</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ৬. App Install CTA (যদি অ্যাপ ইন্সটল করা না থাকে তবেই দেখাবে) -->
+  <!-- ৫. App Install CTA (যদি অ্যাপ ইন্সটল করা না থাকে তবেই দেখাবে) -->
   <div id="dashInstallBanner" class="hidden dash-fade-2 bg-white rounded-2xl p-3.5 border border-orange-200 shadow-2xs flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <img src="https://i.ibb.co.com/xSdrHK5L/Add-Text-12-04-12-40-16.jpg" alt="RushEarn" class="w-10 h-10 rounded-xl object-cover border border-orange-100 shrink-0" />
@@ -293,18 +298,21 @@
     </a>
   </div>
 
-  <!-- ৭. মিনিমাল রেফার বক্স -->
+  <!-- ৬. মিনিমাল রেফার বক্স + সরাসরি /refer ন্যাভ বাটন -->
   <section class="dash-fade-3 bg-white rounded-[26px] p-5 border border-orange-100 shadow-2xs space-y-3.5">
-    <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-base shrink-0">
-        <i class="fa-solid fa-share-nodes"></i>
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-base shrink-0">
+          <i class="fa-solid fa-share-nodes"></i>
+        </div>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-gray-900">বন্ধুকে রেফার করে আয় করুন!</h3>
+          <p class="text-xs text-gray-600 mt-0.5 font-sans">
+            আপনি পাবেন <b class="text-orange-600">{{ settings.referrer_bonus|int }}৳</b> ও আপনার বন্ধু পাবে <b class="text-orange-600">{{ settings.referred_user_bonus|int }}৳</b>
+          </p>
+        </div>
       </div>
-      <div>
-        <h3 class="text-sm sm:text-base font-bold text-gray-900">বন্ধুকে রেফার করে আয় করুন!</h3>
-        <p class="text-xs text-gray-600 mt-0.5 font-sans">
-          আপনি পাবেন <b class="text-orange-600">{{ settings.referrer_bonus|int }}৳</b> ও আপনার বন্ধু পাবে <b class="text-orange-600">{{ settings.referred_user_bonus|int }}৳</b> (+{{ settings.withdraw_commission_percent|int }}% কমিশন)
-        </p>
-      </div>
+      <a href="/refer" class="text-xs font-bold text-orange-600 hover:underline shrink-0">টিম দেখুন →</a>
     </div>
 
     <div class="flex items-center gap-2">
@@ -320,52 +328,40 @@
     </div>
   </section>
 
-  <!-- ৮. সাম্প্রতিক কার্যক্রম (Clean Minimal Rows) -->
-  <section class="dash-fade-3 bg-white rounded-[26px] p-5 border border-orange-100 shadow-2xs">
-    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
-      <h3 class="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2">
-        <i class="fa-solid fa-bolt text-orange-500"></i> সাম্প্রতিক কার্যক্রম
-      </h3>
-      <a href="/history" class="text-xs font-bold text-orange-600 hover:underline">সব হিস্ট্রি →</a>
-    </div>
-
-    {% if recent_tx %}
-    <div class="divide-y divide-gray-100">
-      {% for tx in recent_tx %}
-      <div class="py-3 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">{{ tx.type.replace('_', ' ')|title }}</p>
-          <p class="text-[11px] text-gray-500 truncate mt-0.5">{{ tx.description }}</p>
+  <!-- ৭. সম্পূর্ণ নতুন ডিজাইনের ইউজার রিভিউ কার্ড (অফিসিয়াল কমিউনিটির উপরে) -->
+  <a href="/reviews" class="dash-fade-3 block bg-gradient-to-br from-amber-50 via-white to-orange-50/90 hover:border-amber-400 rounded-[28px] p-5 sm:p-6 border border-amber-200/80 shadow-sm hover:shadow-md transition group relative overflow-hidden">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+      <div class="space-y-2">
+        <!-- Stacked Avatars + 3.6k+ Pill -->
+        <div class="flex items-center gap-2.5">
+          <div class="flex -space-x-2">
+            <span class="w-7 h-7 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">R</span>
+            <span class="w-7 h-7 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">T</span>
+            <span class="w-7 h-7 rounded-full bg-[#1c1917] text-amber-400 text-[10px] font-bold flex items-center justify-center ring-2 ring-white">S</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800 text-[10px] font-bold font-sans shadow-2xs">
+            3.6k+ Verified Reviews
+          </span>
         </div>
-        <span class="text-sm font-bold font-sans shrink-0 {% if tx.amount >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
-          {% if tx.amount >= 0 %}+{% endif %}৳{{ "%.2f"|format(tx.amount) }}
+
+        <h3 class="text-lg font-bold text-gray-900 group-hover:text-orange-600 transition">সদস্যদের রিভিউ ও অভিজ্ঞতা পড়ুন</h3>
+
+        <div class="flex items-center gap-1.5 text-amber-400 text-xs">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          <span class="text-xs font-bold text-gray-700 ml-1 font-sans">4.9 / 5.0 Rating</span>
+        </div>
+      </div>
+
+      <div class="shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#1c1917] group-hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition">
+          <span>সব রিভিউ দেখুন</span>
+          <i class="fa-solid fa-arrow-right text-[11px]"></i>
         </span>
       </div>
-      {% endfor %}
     </div>
-    {% else %}
-    <p class="text-center text-xs text-gray-400 py-6">এখনো কোনো লেনদেন হয়নি।</p>
-    {% endif %}
-  </section>
-
-  <!-- ৯. অফিসিয়াল কমিউনিটির উপরে: ইউজার রিভিউ কার্ড -->
-  <a href="/reviews" class="dash-fade-3 block bg-white hover:border-amber-300 rounded-[26px] p-5 border border-orange-100 shadow-2xs flex items-center justify-between gap-4 transition group">
-    <div class="space-y-1">
-      <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">ভেরিফাইড রিভিউ</span>
-      <h3 class="text-base font-bold text-gray-900 group-hover:text-orange-600 transition">ইউজার রিভিউ ও প্রুফ</h3>
-      <p class="text-xs text-gray-500">সদস্যদের মতামত দেখুন ও আপনার রিভিউ দিন</p>
-      <span class="inline-block pt-1 text-xs font-bold text-orange-600">রিভিউ দেখুন →</span>
-    </div>
-    <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0" fill="none">
-      <circle cx="32" cy="32" r="28" fill="#FFF7ED"/>
-      <rect x="17" y="16" width="30" height="34" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2.5"/>
-      <path d="M32 24L34.5 29.2L40 30L36 33.8L37 39.2L32 36.6L27 39.2L28 33.8L24 30L29.5 29.2L32 24Z" fill="#F59E0B"/>
-      <circle cx="46" cy="18" r="8" fill="#10B981" stroke="#FFFFFF" stroke-width="2"/>
-      <path d="M43 18L45 20L49 16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
   </a>
 
-  <!-- ১০. অফিসিয়াল টেলিগ্রাম কমিউনিটি -->
+  <!-- ৮. অফিসিয়াল টেলিগ্রাম কমিউনিটি -->
   <div class="dash-fade-3 bg-white rounded-[26px] p-4 sm:p-5 border border-sky-100 shadow-2xs flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl shrink-0">
@@ -389,12 +385,12 @@
     </div>
   </div>
 
-  <!-- ১১. ডার্ক ট্রান্সপারেন্সি কার্ড ("আমরা কীভাবে আপনাদের টাকা দেবো?") -->
+  <!-- ৯. ডার্ক ট্রান্সপারেন্সি কার্ড ("আমরা কীভাবে আপনাদের টাকা দেবো?") -->
   <a href="/io" class="dash-fade-3 block bg-[#1c1917] rounded-[26px] p-5 sm:p-6 text-white shadow-lg flex items-center justify-between gap-4 hover:bg-gray-900 transition">
     <div class="space-y-1.5">
       <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-900 text-[10px] font-bold font-sans">100% স্বচ্ছ সিস্টেম</span>
       <h3 class="text-lg sm:text-xl font-bold leading-snug">আমরা কীভাবে আপনাদের টাকা দেবো?</h3>
-      <p class="text-xs text-gray-300">বিদেশি কাজ, Map রিভিউ ও 0% ফ্রি উইথড্র সম্পর্কে জানুন</p>
+      <p class="text-xs text-gray-300 font-sans">বিদেশি কাজ, Map রিভিউ ও 0% ফ্রি উইথড্র সম্পর্কে জানুন</p>
       <span class="inline-block pt-1 text-xs font-bold text-amber-400">বিস্তারিত জানুন →</span>
     </div>
 
@@ -408,7 +404,7 @@
     </svg>
   </a>
 
-  <!-- ১২. একদম শেষে: VIP Boost CTA + নোট -->
+  <!-- ১০. একদম শেষে: VIP Boost CTA + নোট -->
   <div class="dash-fade-3 bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 rounded-[26px] p-5 sm:p-6 text-white shadow-lg shadow-orange-200/70">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-2">
